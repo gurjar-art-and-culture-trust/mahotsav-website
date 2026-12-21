@@ -1,0 +1,51 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { NAV, HERO, TRUST } from '../data/site';
+---
+
+<aside class="topbar" aria-label="Contact the Trust">
+  <div class="wrap topbar__inner">
+    <span>
+      {TRUST.name} · {TRUST.tag}
+    </span>
+    <span>
+      <a href={`mailto:${TRUST.emails[0]}`}>{TRUST.emails[0]}</a> ·
+      <a href={`tel:${TRUST.phones[0]!.tel}`}>{TRUST.phones[0]!.label.replaceAll(' ', '\u00a0')}</a>
+    </span>
+  </div>
+</aside>
+<header class="site-header" data-header>
+  <div class="stitch-band" aria-hidden="true"></div>
+  <div class="wrap site-header__inner">
+    <a class="brand" href="#home">
+      <Image class="brand__logo" src={logo} alt="" width={52} height={52} densities={[1, 2]} loading="eager" />
+      <span class="brand__text">
+        <span class="brand__name">Gurjar Mahotsav</span>
+        <span class="brand__tag">{HERO.tagline}</span>
+      </span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" hidden>
+      <span class="nav-toggle__bars" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+      <span class="visually-hidden">Menu</span>
+    </button>
+    <nav id="primary-nav" class="primary-nav" aria-label="Primary">
+      <ul>
+        {NAV.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))}
+        <li class="primary-nav__cta">
+          <a class="btn btn--primary" href="#register">
+            Join the Mahotsav
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>

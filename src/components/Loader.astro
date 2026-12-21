@@ -1,0 +1,20 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { HERO } from '../data/site';
+---
+
+<div class="loader" aria-hidden="true" data-loader>
+  <div class="loader__center">
+    <div class="loader__mark">
+      <svg class="loader__ring" viewBox="0 0 120 120" width="120" height="120">
+        <circle cx="60" cy="60" r="56"></circle>
+      </svg>
+      <Image class="loader__logo" src={logo} alt="" width={88} height={88} densities={[1, 2]} loading="eager" />
+    </div>
+    <p class="loader__word" lang="hi">
+      गुर्जर महोत्सव
+    </p>
+    <p class="loader__sub">{HERO.tagline}</p>
+  </div>
+</div>

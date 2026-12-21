@@ -1,0 +1,109 @@
+---
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import { HERO, EVENT, COUNTDOWN } from '../data/site';
+import { asset } from '../lib/assets';
+const photos = {
+  main: asset('photos/mahotsav5.jpg'),
+  a: asset('photos/mahotsav4.jpg'),
+  b: asset('photos/mahotsav6.jpg'),
+};
+---
+
+<section class="hero" id="home" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <p class="kicker">{HERO.kicker}</p>
+      <h1 id="hero-title" class="hero__title">
+        <span class="hero__hi" lang="hi">
+          <span class="line">{HERO.titleHi[0]}</span> <span class="line line--accent">{HERO.titleHi[1]}</span>
+        </span>
+        <span class="hero__en">
+          {HERO.titleEn} <span>{HERO.subtitle}</span>
+        </span>
+      </h1>
+      <p class="hero__lede">{HERO.lede}</p>
+      <dl class="hero__facts">
+        <div>
+          <dt>Dates</dt>
+          <dd>{EVENT.dates}</dd>
+        </div>
+        <div>
+          <dt>Venue</dt>
+          <dd>{EVENT.venueShort}</dd>
+        </div>
+        <div>
+          <dt>Opening Hours</dt>
+          <dd>{EVENT.hours}</dd>
+        </div>
+      </dl>
+      <div class="hero__actions">
+        <a class="btn btn--primary btn--lg" href="#schedule">
+          {HERO.primary} <Icon name="arrow" />
+        </a>
+        <a class="btn btn--ghost btn--lg" href="#about">
+          {HERO.secondary}
+        </a>
+      </div>
+    </div>
+    <div class="hero__collage">
+      <figure class="frame frame--a">
+        <Photo
+          src={photos.a}
+          widths={[240, 480]}
+          sizes="(max-width: 640px) 40vw, 260px"
+          alt="Folk dancers in traditional dress performing outdoors"
+        />
+      </figure>
+      <figure class="frame frame--main">
+        <Photo
+          src={photos.main}
+          widths={[320, 480, 720]}
+          sizes="(max-width: 640px) 45vw, 340px"
+          alt="Women in yellow odhnis and traditional attire dancing at Gurjar Mahotsav"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </figure>
+      <figure class="frame frame--b">
+        <Photo src={photos.b} widths={[240, 480]} sizes="260px" alt="Guests in turbans honoured on stage alongside folk performers" />
+      </figure>
+      <div class="badge" aria-hidden="true">
+        <svg viewBox="0 0 160 160" class="badge__ring">
+          <text>
+            <textPath href="#badge-circle">{HERO.badge}</textPath>
+          </text>
+        </svg>
+        <span class="badge__core">2026</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="countdown" data-countdown data-start={EVENT.start} data-end={EVENT.end}>
+    <div class="wrap countdown__inner">
+      <p class="countdown__label">{COUNTDOWN.label}</p>
+      <p class="countdown__fallback">
+        {EVENT.dates} · {EVENT.hours}
+      </p>
+      <ol class="countdown__units" aria-hidden="true">
+        <li>
+          <b data-unit="days">--</b>
+          <span>Days</span>
+        </li>
+        <li>
+          <b data-unit="hours">--</b>
+          <span>Hours</span>
+        </li>
+        <li>
+          <b data-unit="minutes">--</b>
+          <span>Minutes</span>
+        </li>
+        <li>
+          <b data-unit="seconds">--</b>
+          <span>Seconds</span>
+        </li>
+      </ol>
+      <p class="countdown__status" data-status role="status"></p>
+    </div>
+  </div>
+</section>

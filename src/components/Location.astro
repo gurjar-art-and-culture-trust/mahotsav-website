@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+import { SECTIONS, EVENT } from '../data/site';
+const s = SECTIONS.location;
+---
+
+<section class="section location" id="location" aria-labelledby="location-title">
+  <div class="wrap location__grid">
+    <div class="reveal">
+      <p class="kicker">{s.kicker}</p>
+      <h2 id="location-title" class="display">
+        {s.title}
+      </h2>
+      <p class="lead">{s.lead}</p>
+      <dl class="facts">
+        <div>
+          <dt>Dates</dt>
+          <dd>{EVENT.dates}</dd>
+        </div>
+        <div>
+          <dt>Opening Hours</dt>
+          <dd>{EVENT.hoursAllDays}</dd>
+        </div>
+        <div>
+          <dt>Venue</dt>
+          <dd>{EVENT.venue}</dd>
+        </div>
+        <div>
+          <dt>Organiser</dt>
+          <dd>{EVENT.organiser}</dd>
+        </div>
+        <div>
+          <dt>Event Email</dt>
+          <dd>
+            <a href={`mailto:${EVENT.email}`}>{EVENT.email}</a>
+          </dd>
+        </div>
+      </dl>
+      <a class="btn btn--primary btn--lg" href={EVENT.mapsUrl} rel="noopener">
+        {s.button} <Icon name="arrow" />
+      </a>
+    </div>
+    <div class="map reveal">
+      <iframe
+        src={EVENT.mapEmbedUrl}
+        title={`Google Map: ${EVENT.venue}`}
+        width="600"
+        height="600"
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,837 @@
+/* Mitti theme: clay, terracotta, wheat and mehendi green on a plastered mud wall.
+   Originally design variation 3 · Mitti
+   Earth and hearth: clay, terracotta, wheat and deep mehendi green on raw sand.
+   The Trust logo opens the page, the hero is a scrapbook of polaroids, initiatives are
+   pinned photo cards and the legacy is a grid of keepsakes. */
+
+/* Schemes */
+
+:is(.topbar, .stages, .legacy, .register, .footer) {
+  --bg: #26301a;
+  --surface: #323e22;
+  --text: #f7efe2;
+  --muted: #dcd2bb;
+  --accent: #e9b872;
+  --primary: #e9b872;
+  --on-primary: #26301a;
+  --line: rgb(247 239 226 / 0.18);
+  --dot: rgb(233 184 114 / 0.1);
+}
+:is(.marquee, .news) {
+  --bg: #9c3d1c;
+  --surface: #fbf3e8;
+  --text: #fff7ee;
+  --muted: #ffe3cf;
+  --accent: #ffd9a6;
+  --primary: #ffd9a6;
+  --on-primary: #4a1a08;
+  --line: rgb(255 247 238 / 0.25);
+}
+
+/* Loader: the Gurjar Art & Culture Trust logo inside a stitched ring */
+.loader {
+  --loader-bg: #26301a;
+}
+.loader.is-done {
+  opacity: 0;
+  visibility: hidden;
+}
+.loader__mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 0.8rem;
+}
+.loader__ring {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: #e9b872;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 352;
+  stroke-dashoffset: 352;
+  rotate: -90deg;
+  animation: draw 1.2s var(--ease) 0.1s forwards;
+}
+.loader__logo {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: #fff;
+  padding: 4px;
+  animation: logo-in 0.7s var(--ease) both;
+}
+
+@keyframes logo-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+.loader__word {
+  color: #f7efe2;
+}
+.loader__sub {
+  color: #e9b872;
+}
+
+/* Hero: centred type with scattered polaroids */
+.hero__grid {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+}
+.hero__hi {
+  font-weight: 900;
+  font-size: clamp(3.2rem, 9.5vw, 8rem);
+  line-height: 1.05;
+}
+.hero__hi .line {
+  display: inline;
+}
+.hero__en {
+  justify-items: center;
+}
+.hero__lede {
+  margin-inline: auto;
+  max-width: 44rem;
+}
+.hero__actions {
+  justify-content: center;
+}
+.hero__collage {
+  aspect-ratio: auto;
+  width: min(100%, 60rem);
+  height: 15rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.frame {
+  position: relative;
+  inset: auto;
+  height: 88%;
+  width: auto;
+  aspect-ratio: 4 / 5;
+  background: #fffdf8;
+  padding: 7px 7px 28px;
+  border: 0;
+  outline: 0;
+  border-radius: 4px;
+  box-shadow: 0 24px 50px -20px rgb(43 29 20 / 0.55);
+}
+.frame img {
+  border-radius: 2px;
+}
+.frame--a {
+  order: 1;
+  transform: rotate(-6deg) translateX(8%);
+  z-index: 1;
+}
+.frame--main {
+  order: 2;
+  transform: rotate(2deg);
+  z-index: 2;
+}
+.frame--b {
+  display: none;
+  order: 3;
+  transform: rotate(8deg) translateX(-14%);
+  z-index: 1;
+}
+.frame::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 70px;
+  height: 20px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgb(233 184 114 / 0.75);
+}
+.js .frame {
+  animation: none;
+}
+.badge {
+  right: 0;
+  bottom: 4%;
+  z-index: 3;
+  width: 6.5rem;
+}
+.badge__core {
+  border-radius: 8px;
+  transform: rotate(-8deg);
+  background: #26301a;
+  color: #e9b872;
+}
+.badge__ring text {
+  fill: #26301a;
+}
+.countdown {
+  border-top: 0;
+}
+.countdown__inner {
+  background: #26301a;
+  color: #f7efe2;
+  border-radius: var(--r);
+  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
+
+  --surface: #323e22;
+  --accent: #e9b872;
+  --muted: #dcd2bb;
+  --line: rgb(247 239 226 / 0.18);
+  margin-bottom: 2rem;
+}
+.marquee__hi {
+  font-weight: 800;
+}
+
+/* About */
+
+.stats__item--big b,
+.stats__item--big > span {
+  color: #f7efe2;
+}
+.purpose {
+  background: #fffdf8;
+  transform: rotate(-0.8deg);
+  box-shadow: 0 20px 40px -26px rgb(43 29 20 / 0.6);
+}
+
+/* Stages: on green with clay play buttons */
+
+.stage__play {
+  background: #b4532a;
+  color: #fff7ee;
+  box-shadow: 0 0 0 6px rgb(180 83 42 / 0.35);
+}
+
+/* Initiatives: pinned polaroid cards */
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1.75rem;
+}
+.pillar {
+  position: relative;
+  padding: 12px 12px 1.6rem;
+  border-radius: 6px;
+  background: #fffdf8;
+  color: var(--text);
+  box-shadow: 0 24px 50px -26px rgb(43 29 20 / 0.6);
+  transition: transform 0.4s var(--ease);
+}
+.pillar:nth-child(odd) {
+  transform: rotate(-1.5deg);
+}
+.pillar:nth-child(even) {
+  transform: rotate(1.5deg);
+}
+.pillar:hover,
+.pillar:focus-within {
+  transform: rotate(0) translateY(-6px);
+}
+.pillar__img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 3px;
+  margin-bottom: 1.1rem;
+}
+.pillar__glyph {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--accent);
+  padding-inline: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+.pillar__body {
+  padding-inline: 0.5rem;
+}
+.pillar h3 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+}
+.pillar p {
+  color: var(--muted);
+}
+.pillar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  font-weight: 800;
+  color: var(--accent);
+  text-decoration: none;
+}
+.pillar a svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Legacy: keepsake grid */
+.legacy__word {
+  opacity: 0.12;
+}
+.timeline {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  overflow: visible;
+  padding: 0;
+  width: min(100% - 2.5rem, var(--wrap));
+  margin-inline: auto;
+  scroll-snap-type: none;
+}
+.timeline::before {
+  display: none;
+}
+.tl__year {
+  font-size: 2.6rem;
+  margin-bottom: 1rem;
+  font-weight: 900;
+}
+.tl__year::after {
+  display: none;
+}
+
+/* News: cream clippings on terracotta */
+.paper {
+  --text: #2b1d14;
+  --muted: #5d4636;
+  --accent: #9c3d1c;
+  color: #2b1d14;
+}
+.news .paper__meta {
+  color: #9c3d1c;
+}
+.paper::before {
+  background: rgb(233 184 114 / 0.8);
+}
+.paper :focus-visible {
+  outline-color: #9c3d1c;
+}
+.tabs [role='tab'],
+.btn {
+  border-radius: 12px;
+}
+
+@media (min-width: 640px) {
+  .timeline {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .tl--now {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 1100px) {
+  .timeline {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.tl--now {
+  background: #b4532a;
+
+  --on-primary: #fff7ee;
+  --primary: #b4532a;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.hero__copy {
+  display: grid;
+  justify-items: center;
+  max-width: 60rem;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 641px) {
+  .hero__collage {
+    height: clamp(16rem, 34vw, 26rem);
+  }
+  .frame {
+    height: 92%;
+    padding: 10px 10px 42px;
+  }
+  .frame--main {
+    height: 100%;
+  }
+  .frame--b {
+    display: block;
+  }
+  .frame--a {
+    transform: rotate(-7deg) translateX(14%);
+  }
+  .badge {
+    width: 8rem;
+    right: 6%;
+  }
+}
+
+/* =====================================================================
+   Mitti · round 2: the plastered mud wall
+   ===================================================================== */
+:root {
+  --font-display: 'Martel', Georgia, serif;
+  --font-serif: 'Martel', Georgia, serif;
+  --font-body: 'Mukta', system-ui, sans-serif;
+  --r: 18px;
+  --bg: #f5ece0;
+  --surface: #eadbc6;
+  --text: #2b1d14;
+  --muted: #5d4636;
+  --accent: #9c3d1c;
+  --primary: #9c3d1c;
+  --on-primary: #fff7ee;
+  --line: rgb(43 29 20 / 0.15);
+  --dot: rgb(156 61 28 / 0.07);
+  --overlay: 38 26 16;
+  --font-hand: 'Kalam', 'Mukta', cursive;
+  --chalk: #fff7ea;
+  --geru: #8a3517;
+}
+:is(.stages, .register, .legacy)::before {
+  background: var(--chalk);
+  opacity: 0.07;
+}
+.about::before {
+  left: -12rem;
+  bottom: -10rem;
+}
+.schedule::before {
+  right: -13rem;
+  top: -9rem;
+  width: 40rem;
+}
+.stages::before {
+  right: -10rem;
+  top: -10rem;
+}
+.gallery::before {
+  left: -14rem;
+  top: -8rem;
+}
+.partners::before {
+  right: -9rem;
+  bottom: -14rem;
+  width: 30rem;
+}
+.location::before {
+  left: -11rem;
+  top: -6rem;
+  width: 30rem;
+}
+.legacy::before {
+  left: -12rem;
+  bottom: -12rem;
+  width: 38rem;
+}
+.section > .wrap {
+  position: relative;
+  z-index: 1;
+}
+.legacy .timeline {
+  position: relative;
+  z-index: 1;
+}
+.footer {
+  position: relative;
+  z-index: 2;
+  margin-top: -17px;
+  -webkit-mask:
+    url('./img/edge-top.svg') top left / 240px 18px repeat-x,
+    linear-gradient(#000 0 0) bottom / 100% calc(100% - 17px) no-repeat;
+  mask:
+    url('./img/edge-top.svg') top left / 240px 18px repeat-x,
+    linear-gradient(#000 0 0) bottom / 100% calc(100% - 17px) no-repeat;
+}
+.footer__border {
+  display: none;
+}
+
+/* 4 · Chalk border band on the footer (geru wall skirting) */
+.footer::before {
+  content: '';
+  display: block;
+  height: 26px;
+  margin-top: 2.4rem;
+  opacity: 0.35;
+  background: #e9b872;
+  -webkit-mask: url('./img/border.svg') left / 40px 26px repeat-x;
+  mask: url('./img/border.svg') left / 40px 26px repeat-x;
+}
+/* Word band: a woven strip with a kantha running stitch along each edge */
+.marquee {
+  background: var(--geru);
+  padding: 0.7rem 0;
+  transform: rotate(-1.2deg);
+  margin: 0.5rem -2rem 0;
+  box-shadow: 0 14px 30px -14px rgb(43 29 20 / 0.6);
+}
+.marquee::before,
+.marquee::after {
+  content: '';
+  display: block;
+  height: 6px;
+  opacity: 0.55;
+  background:
+    linear-gradient(var(--chalk) 0 0) top / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--chalk) 0 10px, transparent 10px 17px) bottom / 100% 2px no-repeat;
+}
+.marquee::after {
+  transform: scaleY(-1);
+}
+.marquee__track {
+  padding-block: 0.85rem 0.7rem;
+}
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
+}
+
+/* 5 · Handwritten accents */
+
+:is(.stages, .legacy, .register, .footer, .news) .kicker,
+.hero .kicker {
+  background-image: url('./img/squiggle-wheat.svg');
+}
+.hero .kicker {
+  background-image: url('./img/squiggle-clay.svg');
+  background-position: center bottom;
+}
+.kicker svg {
+  display: none;
+}
+.countdown__label {
+  font-family: var(--font-hand);
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+/* 6 · Stitched (kantha) buttons and stamps */
+.btn {
+  border-radius: 10px;
+}
+.btn--primary {
+  outline: 1.5px dashed color-mix(in srgb, var(--on-primary) 60%, transparent);
+  outline-offset: -7px;
+}
+.btn:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+.tag,
+.tiers li {
+  border-radius: 4px;
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  background: transparent;
+  transform: rotate(-2deg);
+  font-weight: 800;
+  box-shadow:
+    inset 0 0 0 2px var(--bg),
+    inset 0 0 0 3px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+.tiers li:nth-child(even) {
+  transform: rotate(1.5deg);
+}
+.tag--accent {
+  background: var(--accent);
+  color: var(--on-primary);
+  box-shadow: none;
+}
+
+/* 7 · Hero: clay seal date */
+.hero__hi .line--accent {
+  position: relative;
+}
+.hero__facts {
+  justify-content: center;
+  border-top: 0;
+  padding: 1rem 1.4rem;
+  border-radius: 14px;
+  background: rgb(255 253 248 / 0.7);
+  outline: 1.5px dashed rgb(156 61 28 / 0.35);
+  outline-offset: -6px;
+}
+
+/* 8 · Programme as a bahi-khata (red-cloth ledger) */
+.tabs {
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+  margin-bottom: 0;
+  padding-left: 0.5rem;
+}
+.tabs [role='tab'] {
+  -webkit-mask: none;
+  mask: none;
+  border-radius: 10px 10px 0 0;
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.4rem 0.7rem;
+  background: #e3cfb1;
+}
+.tabs [role='tab'][aria-selected='true'] {
+  background: #8a2a10;
+  color: #fff7ee;
+  box-shadow:
+    inset 0 0 0 5px #8a2a10,
+    inset 0 0 0 6.5px rgb(255 217 166 / 0.5);
+}
+.tabs [role='tab'][aria-selected='true'] small {
+  color: #ffd9a6;
+}
+.tabs [role='tab'] b {
+  font-size: 2rem;
+}
+.panels {
+  position: relative;
+  padding: 2.2rem clamp(1.25rem, 3vw, 2.8rem) 2rem clamp(1.5rem, 4vw, 3.6rem);
+  background: #fffcf4;
+  border-radius: 6px 18px 18px 6px;
+  border-left: 16px solid #8a2a10;
+  box-shadow:
+    0 30px 60px -30px rgb(43 29 20 / 0.55),
+    inset 4px 0 0 #6d200c;
+  background-image: repeating-linear-gradient(transparent 0 31px, rgb(120 90 60 / 0.13) 31px 32px);
+}
+.panels::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  top: 14px;
+  bottom: 14px;
+  border-left: 2px dashed rgb(255 217 166 / 0.55);
+}
+.panel__title {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.slots li {
+  border-color: rgb(120 90 60 / 0.18);
+}
+.slots time {
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #9c3d1c;
+}
+
+@media (min-width: 561px) {
+  .tabs {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-left: 1rem;
+  }
+  .tabs [role='tab'] {
+    flex: 0 1 auto;
+    min-width: 6.8rem;
+    padding: 0.7rem 1.4rem 0.8rem;
+  }
+  .tabs [role='tab'] b {
+    font-size: 2.5rem;
+  }
+}
+
+/* The ledger's red margin rule only fits once the time column sits beside the slot text. */
+@media (min-width: 820px) {
+  .panels {
+    background-image:
+      linear-gradient(
+        90deg,
+        transparent calc(clamp(1.5rem, 4vw, 3.6rem) + 12.4rem),
+        rgb(179 38 30 / 0.35) 0 calc(clamp(1.5rem, 4vw, 3.6rem) + 12.5rem),
+        transparent 0 calc(clamp(1.5rem, 4vw, 3.6rem) + 12.8rem),
+        rgb(179 38 30 / 0.35) 0 calc(clamp(1.5rem, 4vw, 3.6rem) + 12.9rem),
+        transparent 0
+      ),
+      repeating-linear-gradient(transparent 0 31px, rgb(120 90 60 / 0.13) 31px 32px);
+  }
+  .tabs {
+    padding-left: 2.4rem;
+  }
+}
+
+/* 9 · About: stamped clay tokens */
+.stats__item:not(.stats__item--big) {
+  background: #fbf3e6;
+  outline: 1.5px dashed rgb(156 61 28 / 0.35);
+  outline-offset: -7px;
+  border: 0;
+  box-shadow: 0 10px 24px -16px rgb(43 29 20 / 0.5);
+}
+.stats__item--big {
+  background: #26301a;
+  color: #f7efe2;
+  position: relative;
+  overflow: hidden;
+}
+.stats__item--big::after {
+  content: '';
+  position: absolute;
+  right: -4rem;
+  top: -4rem;
+  width: 14rem;
+  aspect-ratio: 1;
+  background:
+    repeating-linear-gradient(45deg, #e9b872 0 2px, transparent 2px 12px),
+    repeating-linear-gradient(-45deg, #e9b872 0 2px, transparent 2px 12px);
+  opacity: 0.14;
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(closest-side, #000 55%, transparent);
+  mask: radial-gradient(closest-side, #000 55%, transparent);
+}
+
+/* 10 · Stages: chalk-stitched cards */
+.stage a {
+  background: #323e22;
+  outline: 1.5px dashed rgb(233 184 114 / 0.35);
+  outline-offset: -8px;
+  border-color: transparent;
+}
+
+/* 12 · Legacy: chalk-outlined keepsakes */
+.tl {
+  padding: 1.2rem 1.2rem 1.6rem;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  outline: 1.5px dashed rgb(233 184 114 / 0.28);
+  outline-offset: -7px;
+}
+.tl img {
+  border-radius: 4px;
+}
+
+/* 14 · Gallery: taped prints */
+.m {
+  position: relative;
+  overflow: visible;
+  padding: 8px;
+  background: #fffdf8;
+  border-radius: 4px;
+  box-shadow: 0 18px 36px -20px rgb(43 29 20 / 0.55);
+  transition: transform 0.45s var(--ease);
+}
+.m img {
+  border-radius: 2px;
+}
+.m--tall {
+  border-radius: 4px;
+}
+.m:nth-child(3n + 1) {
+  transform: rotate(-1.2deg);
+}
+.m:nth-child(3n + 2) {
+  transform: rotate(0.9deg);
+}
+.m:hover {
+  transform: rotate(0) scale(1.02);
+  z-index: 2;
+}
+.m:hover img {
+  transform: none;
+}
+.m::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 64px;
+  height: 18px;
+  translate: -50% 0;
+  rotate: -4deg;
+  background: rgb(233 184 114 / 0.8);
+}
+.m:nth-child(even)::after {
+  left: 20%;
+  rotate: 5deg;
+}
+
+/* 15 · Partners: taped logo cards */
+.logos a {
+  position: relative;
+  border-radius: 6px;
+  background: #fffdf8;
+  box-shadow: 0 14px 30px -20px rgb(43 29 20 / 0.5);
+}
+.logos a::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 46px;
+  height: 16px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: rgb(156 61 28 / 0.22);
+}
+
+/* 16 · Location: paper map with a stitched edge */
+.map {
+  background: #fbf2e2 url('./img/grain.svg');
+  padding: 10px;
+  outline: 1.5px dashed rgb(156 61 28 / 0.4);
+  outline-offset: -5px;
+  border-radius: 18px;
+  box-shadow: 0 30px 60px -34px rgb(43 29 20 / 0.6);
+  rotate: 1deg;
+}
+.map iframe {
+  border-radius: 10px;
+}
+
+.kicker {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  padding-bottom: 0.45rem;
+  background: url('./img/squiggle-clay.svg') left bottom / 64px 10px no-repeat;
+  display: inline-block;
+}
+
+/* Join: centred on the green wall, framed by chalk borders */
+.register {
+  padding-block: clamp(6rem, 11vw, 9rem);
+}
+.register::before {
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  width: 46rem;
+  opacity: 0.06;
+}
+.register .cta::before,
+.register .cta::after {
+  content: '';
+  display: block;
+  width: min(22rem, 70%);
+  height: 26px;
+  background: #e9b872;
+  opacity: 0.5;
+  -webkit-mask: url('./img/border.svg') left / 40px 26px repeat-x;
+  mask: url('./img/border.svg') left / 40px 26px repeat-x;
+}
+.register .cta::before {
+  margin-bottom: 2.2rem;
+}
+.register .cta::after {
+  margin-top: 2.6rem;
+  transform: scaleY(-1);
+}
+.register .kicker {
+  background-position: center bottom;
+}

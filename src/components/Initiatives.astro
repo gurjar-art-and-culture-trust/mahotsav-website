@@ -1,0 +1,40 @@
+---
+import Photo from './Photo.astro';
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+import { SECTIONS } from '../data/site';
+import { asset } from '../lib/assets';
+const items = await getCollection('initiatives');
+const s = SECTIONS.initiatives;
+---
+
+<section class="section activities" id="activities" aria-labelledby="activities-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">{s.kicker}</p>
+      <h2 id="activities-title" class="display">
+        {s.title[0]}
+        <br />
+        <em>{s.title[1]}</em>
+      </h2>
+      <p class="lead">{s.lead}</p>
+    </div>
+    <ul class="pillars">
+      {items.map(({ data }) => (
+        <li class="pillar reveal">
+          <Photo class="pillar__img" src={asset(data.image)} widths={[320, 560]} sizes="(max-width: 640px) 90vw, 280px" alt="" />
+          <span class="pillar__glyph" lang="hi" aria-hidden="true">
+            {data.hi}
+          </span>
+          <div class="pillar__body">
+            <h3>{data.title}</h3>
+            <p>{data.text}</p>
+            <a href={data.href}>
+              {data.title} <Icon name="arrow" />
+            </a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,10 @@
+dist/
+.astro/
+node_modules/
+package-lock.json
+src/assets/
+src/styles/img/
+public/
+.lighthouseci/
+playwright-report/
+test-results/

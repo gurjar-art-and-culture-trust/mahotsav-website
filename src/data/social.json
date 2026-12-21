@@ -1,0 +1,40 @@
+[
+  {
+    "id": "instagram",
+    "label": "Instagram",
+    "href": "https://www.instagram.com/gurjarartandculturetrust/",
+    "source": "https://linktr.ee/Gurjarmahotsav"
+  },
+  {
+    "id": "instagram-mahotsav",
+    "label": "Instagram · Gurjar Mahotsav",
+    "href": "https://www.instagram.com/gurjarmahotsav/",
+    "source": "https://linktr.ee/Gurjarmahotsav"
+  },
+  {
+    "id": "facebook",
+    "label": "Facebook",
+    "href": "https://www.facebook.com/gurjarartandculturetrust",
+    "source": "https://linktr.ee/Gurjarmahotsav"
+  },
+  { "id": "youtube", "label": "YouTube", "href": "https://www.youtube.com/@gurjarmahotsav_", "source": "https://linktr.ee/Gurjarmahotsav" },
+  { "id": "x", "label": "X", "href": "https://x.com/gurjarmahotsav", "source": "https://linktr.ee/Gurjarmahotsav" },
+  {
+    "id": "threads",
+    "label": "Threads",
+    "href": "https://www.threads.com/gurjarartandculturetrust",
+    "source": "https://linktr.ee/Gurjarmahotsav"
+  },
+  {
+    "id": "pinterest",
+    "label": "Pinterest",
+    "href": "https://www.pinterest.com/gurjarmahotsav",
+    "source": "https://linktr.ee/Gurjarmahotsav"
+  },
+  {
+    "id": "whatsapp",
+    "label": "WhatsApp",
+    "href": "https://api.whatsapp.com/send?phone=919911990031",
+    "source": "https://linktr.ee/Gurjarmahotsav"
+  }
+]

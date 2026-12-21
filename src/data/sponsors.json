@@ -1,0 +1,44 @@
+[
+  {
+    "id": "paras-dairy",
+    "name": "Paras Dairy",
+    "href": "https://www.parasdairy.com/",
+    "logo": "sponsors/paras.jpg",
+    "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
+    "id": "paras-health",
+    "name": "Paras Health",
+    "href": "https://www.parashospitals.com/",
+    "logo": "sponsors/Parashealth.jpg",
+    "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
+    "id": "dhanshri",
+    "name": "Dhanshri Foods",
+    "href": "https://dhanshrifoods.com/",
+    "logo": "sponsors/Dhanshri.jpeg",
+    "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
+    "id": "17-heritage",
+    "name": "17 Heritage",
+    "href": "https://www.instagram.com/17heritage/",
+    "logo": "sponsors/17heritage.png",
+    "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
+    "id": "squatfire",
+    "name": "Squatfire",
+    "href": "https://www.instagram.com/squatfireofficial",
+    "logo": "sponsors/SF.png",
+    "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
+    "id": "ssr-prism",
+    "name": "SSR Prism",
+    "href": "https://www.facebook.com/SSRPRISM",
+    "logo": "sponsors/SSR.jpg",
+    "source": "https://gurjarartandculturetrust.com/"
+  }
+]

@@ -1,0 +1,81 @@
+---
+import '@fontsource/mukta/400.css';
+import '@fontsource/mukta/500.css';
+import '@fontsource/mukta/700.css';
+import '@fontsource/mukta/800.css';
+import '@fontsource/martel/400.css';
+import '@fontsource/martel/800.css';
+import '@fontsource/martel/900.css';
+import '@fontsource/kalam/700.css';
+import '../styles/base.css';
+import '../styles/theme.css';
+import { getImage } from 'astro:assets';
+import Icons from '../components/Icons.astro';
+import Loader from '../components/Loader.astro';
+import { META } from '../data/site';
+import { asset } from '../lib/assets';
+
+interface Props {
+  title?: string;
+  description?: string;
+  loader?: boolean;
+}
+const { title = META.title, description = META.description, loader = true } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = await getImage({ src: asset('photos/mahotsav5.jpg'), width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const ogUrl = new URL(og.src, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#26301a" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Event',
+        name: 'Gurjar Mahotsav 2026',
+        startDate: '2026-12-25T10:00:00+05:30',
+        endDate: '2026-12-27T19:00:00+05:30',
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        eventStatus: 'https://schema.org/EventScheduled',
+        location: { '@type': 'Place', name: 'Surajkund Mela Ground', address: 'Surajkund Mela Ground, Faridabad, Haryana, India' },
+        image: [ogUrl.href],
+        description,
+        organizer: { '@type': 'Organization', name: 'Gurjar Art & Culture Trust', url: 'https://gurjarartandculturetrust.com/' },
+      })}
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to main content
+    </a>
+    {loader && <Loader />}
+    <Icons />
+    <slot name="header" />
+    <main id="main">
+      <slot />
+    </main>
+    <slot name="footer" />
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

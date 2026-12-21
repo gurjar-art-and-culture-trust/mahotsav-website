@@ -1,0 +1,58 @@
+---
+import { getCollection } from 'astro:content';
+import { SECTIONS } from '../data/site';
+const days = await getCollection('programme');
+const s = SECTIONS.programme;
+---
+
+<section class="section schedule" id="schedule" aria-labelledby="schedule-title">
+  <div class="wrap">
+    <div class="section-head section-head--split reveal">
+      <div>
+        <p class="kicker">{s.kicker}</p>
+        <h2 id="schedule-title" class="display">
+          {s.title}
+        </h2>
+      </div>
+      <p class="lead">{s.lead}</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Festival days">
+      {days.map(({ id, data }, i) => (
+        <button
+          role="tab"
+          type="button"
+          id={`tab-${id}`}
+          aria-controls={`panel-${id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          <small>{data.day}</small>
+          <b>{data.date}</b>
+          <span>{data.month}</span>
+        </button>
+      ))}
+    </div>
+    <div class="panels">
+      {days.map(({ id, data }) => (
+        <div role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} tabindex="0">
+          <h3 class="panel__title">
+            {data.day} · {data.date} {data.month}
+          </h3>
+          <ol class="slots">
+            {data.slots.map((slot) => (
+              <li>
+                <time>{slot.time}</time>
+                <div>
+                  <h4>{slot.title}</h4>
+                  <p>{slot.text}</p>
+                </div>
+                <span class:list={['tag', { 'tag--accent': slot.highlight }]}>{slot.tag}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+    <p class="note">{s.note}</p>
+  </div>
+</section>

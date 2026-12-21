@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import { TRUST, FOOTER_NAV, HERO } from '../data/site';
+const social = await getCollection('social');
+---
+
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <div class="footer__about">
+      <Image src={logo} alt="" width={64} height={64} densities={[1, 2]} />
+      <p class="footer__name">{TRUST.name}</p>
+      <p class="footer__tag">{TRUST.tag}</p>
+      <p>{TRUST.about}</p>
+    </div>
+    <nav aria-label="Footer">
+      <h2 class="footer__h">Explore</h2>
+      <ul>
+        {FOOTER_NAV.map((l) => (
+          <li>
+            <a href={l.href}>{l.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div>
+      <h2 class="footer__h">Contact the Trust</h2>
+      <address>
+        {TRUST.emails.map((e) => (
+          <>
+            <a href={`mailto:${e}`}>{e}</a>
+            <br />
+          </>
+        ))}
+        {TRUST.phones.map((p) => (
+          <>
+            <a href={`tel:${p.tel}`}>{p.label.replaceAll(' ', '\u00a0')}</a>
+            <br />
+          </>
+        ))}
+        {TRUST.address}
+      </address>
+    </div>
+    <nav aria-label="Social media">
+      <h2 class="footer__h">Follow</h2>
+      <ul class="social">
+        {social.map(({ data }) => (
+          <li>
+            <a href={data.href} rel="noopener">
+              {data.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+  <p class="footer__mark" aria-hidden="true" lang="hi">
+    गुर्जर महोत्सव
+  </p>
+  <p class="wrap footer__legal">
+    © {TRUST.name}. All rights reserved. · {HERO.tagline}
+  </p>
+</footer>

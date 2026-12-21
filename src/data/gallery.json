@@ -1,0 +1,58 @@
+[
+  {
+    "id": "g1",
+    "image": "photos/mahotsav5.jpg",
+    "alt": "Women in yellow odhnis and traditional attire dancing together",
+    "shape": "tall",
+    "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
+    "id": "g2",
+    "image": "photos/mahotsav4.jpg",
+    "alt": "Folk dancers in bright traditional dress performing outdoors",
+    "shape": "wide",
+    "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
+    "id": "g3",
+    "image": "photos/mahotsav6.jpg",
+    "alt": "Guests in turbans honoured on stage alongside folk performers",
+    "shape": "square",
+    "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
+    "id": "g4",
+    "image": "photos/mahotsav2.jpg",
+    "alt": "Young performers on the Mahotsav stage",
+    "shape": "square",
+    "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
+    "id": "g5",
+    "image": "photos/mahotsav1.jpg",
+    "alt": "A large crowd of families watching the festival stage",
+    "shape": "wide",
+    "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
+    "id": "g6",
+    "image": "photos/gurjarthali1.jpg",
+    "alt": "Young volunteers holding certificates at the Gurjari Thali stall",
+    "shape": "wide",
+    "source": "https://gurjarartandculturetrust.com/gurjarthaliall.html"
+  },
+  {
+    "id": "g7",
+    "image": "photos/krantiyatra1-3.jpg",
+    "alt": "Kranti Yatra 2024",
+    "shape": "square",
+    "source": "https://gurjarartandculturetrust.com/krantiyatraall.html"
+  },
+  {
+    "id": "g8",
+    "image": "photos/mahotsav9.jpg",
+    "alt": "Guests presented with mementos at the Mahotsav",
+    "shape": "square",
+    "source": "https://gurjarartandculturetrust.com/"
+  }
+]

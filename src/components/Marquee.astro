@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+import { MARQUEE } from '../data/site';
+const words = [...MARQUEE, ...MARQUEE];
+const isHi = (w: string) => /[\u0900-\u097F]/.test(w);
+---
+
+<div class="marquee-band" aria-hidden="true">
+  <div class="marquee">
+    <div class="marquee__track">
+      {words.map((w) =>
+        isHi(w) ? (
+          <span class="marquee__hi" lang="hi">
+            {w}
+          </span>
+        ) : (
+          <>
+            <span class="marquee__en">{w}</span>
+            <Icon name="diamond" />
+          </>
+        ),
+      )}
+    </div>
+  </div>
+</div>

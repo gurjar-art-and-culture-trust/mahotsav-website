@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import { SECTIONS } from '../data/site';
+const s = SECTIONS.join;
+---
+
+<section class="section register" id="register" aria-labelledby="register-title">
+  <div class="wrap cta reveal">
+    <p class="kicker">{s.kicker}</p>
+    <h2 id="register-title" class="display">
+      {s.title}
+    </h2>
+    <p class="lead">{s.lead}</p>
+    <div class="cta__actions">
+      {s.actions.map((a) => (
+        <a class:list={['btn btn--lg', 'primary' in a ? 'btn--primary' : 'btn--ghost']} href={a.href}>
+          {a.label}
+          {'arrow' in a && <Icon name="arrow" />}
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

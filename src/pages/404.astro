@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Base title="Page not found | Gurjar Mahotsav 2026" loader={false}>
+  <Header slot="header" />
+  <section class="section">
+    <div class="wrap cta">
+      <p class="kicker">404</p>
+      <h1 class="display">Page not found</h1>
+      <p class="lead">
+        <a class="btn btn--primary btn--lg" href="/">
+          Gurjar Mahotsav 2026
+        </a>
+      </p>
+    </div>
+  </section>
+  <Footer slot="footer" />
+</Base>

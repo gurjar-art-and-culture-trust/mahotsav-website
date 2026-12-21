@@ -1,0 +1,36 @@
+---
+import Photo from './Photo.astro';
+import { getCollection } from 'astro:content';
+import { SECTIONS } from '../data/site';
+import { asset } from '../lib/assets';
+const photos = await getCollection('gallery');
+const s = SECTIONS.gallery;
+const sizes = { tall: '(max-width: 900px) 46vw, 300px', wide: '(max-width: 900px) 92vw, 600px', square: '(max-width: 900px) 46vw, 300px' };
+---
+
+<section class="section gallery" id="gallery" aria-labelledby="gallery-title">
+  <div class="wrap">
+    <div class="section-head section-head--split reveal">
+      <div>
+        <p class="kicker">{s.kicker}</p>
+        <h2 id="gallery-title" class="display">
+          {s.title}
+        </h2>
+      </div>
+      <p class="lead">{s.lead}</p>
+    </div>
+    <ul class="masonry">
+      {photos.map(({ data }) => (
+        <li class:list={['m reveal', { 'm--tall': data.shape === 'tall', 'm--wide': data.shape === 'wide' }]}>
+          <Photo
+            src={asset(data.image)}
+            widths={data.shape === 'wide' ? [480, 900] : [320, 600]}
+            sizes={sizes[data.shape]}
+            alt={data.alt}
+          />
+        </li>
+      ))}
+    </ul>
+    <p class="note">{s.note}</p>
+  </div>
+</section>
