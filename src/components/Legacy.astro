@@ -23,7 +23,7 @@ const word = await getImage({ src: asset('photos/krantiyatra1.jpg'), width: 1200
       </h2>
     </div>
   </div>
-  <ol class="timeline">
+  <ol class="timeline" data-slider>
     {entries.map(({ data }) => (
       <li class="tl reveal">
         <span class="tl__year">{data.year}</span>
@@ -38,7 +38,7 @@ const word = await getImage({ src: asset('photos/krantiyatra1.jpg'), width: 1200
       <p>
         {EVENT.dates} · {EVENT.venueShort}
       </p>
-      <a class="btn btn--primary" href="#register">
+      <a class="btn btn--primary" href="#register" data-open-enquiry>
         Join the Mahotsav
       </a>
     </li>

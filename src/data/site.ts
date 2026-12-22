@@ -134,6 +134,7 @@ export const SECTIONS = {
         href: 'mailto:gurjarmahotsav@gmail.com?subject=Gurjar%20Mahotsav%202026%20Enquiry',
         primary: true,
         arrow: true,
+        enquiry: true,
       },
       { label: 'Trust Website', href: 'https://gurjarartandculturetrust.com/', arrow: true },
       { label: 'Support the Trust', href: 'https://gurjarartandculturetrust.com/donateQR.html' },
@@ -144,6 +145,15 @@ export const SECTIONS = {
     title: 'Meet Us Where Heritage Comes Alive.', // GM
     lead: 'Join us at the Surajkund Mela Ground in Faridabad, Haryana, for three days of culture and community.', // GM
     button: 'Get Directions', // GM
+  },
+  /* The enquiry pop-up: kicker and title are the Join section's own words; the rest are plain form labels. */
+  enquiry: {
+    kicker: 'Be Part of the Celebration', // GM
+    title: 'Event Enquiry', // GM (button label)
+    lead: 'Tell us a little about yourself and the team will get back to you.', // UI
+    button: 'Send Enquiry', // UI
+    sent: 'Thank you. Your enquiry has been sent, and we will get back to you soon.', // UI
+    failed: 'Sorry, your enquiry could not be sent. Please try again, or email us directly.', // UI
   },
 } as const;
 

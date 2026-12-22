@@ -97,12 +97,19 @@ describe('colour rules', () => {
   };
 
   it('contains no blue, indigo or purple', () => {
+    /* Exceptions: the GACT logo's own sky-blue on the brand stripes only: the loader stripe (#12b0e2, as on
+       the Trust website) and the four-leaf-colour bands under the header and on the enquiry pop-up (#17b0e4). */
+    const site = css
+      .replace(/(\.loader__band \{[^}]*?)#12b0e2/, '$1')
+      .replace(/(\.stitch-band::after \{[^}]*?)#17b0e4/, '$1')
+      .replace(/(\.enquiry__band \{[^}]*?)#17b0e4/, '$1');
+    expect(site.length).toBe(css.length - 21);
     const colours = [
-      ...[...css.matchAll(/#([0-9a-f]{6})\b/gi)].map((m) => {
+      ...[...site.matchAll(/#([0-9a-f]{6})\b/gi)].map((m) => {
         const x = m[1]!;
         return [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16)] as const;
       }),
-      ...[...css.matchAll(/rgb\((\d+) (\d+) (\d+)/g)].map((m) => [Number(m[1]), Number(m[2]), Number(m[3])] as const),
+      ...[...site.matchAll(/rgb\((\d+) (\d+) (\d+)/g)].map((m) => [Number(m[1]), Number(m[2]), Number(m[3])] as const),
     ];
     expect(colours.length).toBeGreaterThan(20);
     const blue = colours.filter(([r, g, b]) => {
@@ -146,5 +153,19 @@ describe('no festival imagery', () => {
       .filter(({ text }) => /\b(diya|toran|petal|marigold|rangoli|mandana|mandala|flicker)\b/i.test(text))
       .map((f) => f.file);
     expect(found).toEqual([]);
+  });
+});
+
+describe('security headers', () => {
+  it('allows the one inline head script by its exact hash', async () => {
+    const { createHash } = await import('node:crypto');
+    const layout = readFileSync(join(import.meta.dirname, '../../src/layouts/Base.astro'), 'utf8');
+    const code = layout.match(/<script is:inline>([^<]*)<\/script>/)?.[1];
+    expect(code).toBe(
+      "document.documentElement.classList.add('js');try{if(sessionStorage.getItem('gact-loader-seen'))document.documentElement.classList.add('seen')}catch{/* storage blocked */}",
+    );
+    const hash = createHash('sha256').update(code!).digest('base64');
+    const headers = readFileSync(join(import.meta.dirname, '../../vercel.json'), 'utf8');
+    expect(headers).toContain(`script-src 'self' 'sha256-${hash}'`);
   });
 });

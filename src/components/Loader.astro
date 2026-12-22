@@ -1,20 +1,12 @@
 ---
-import { Image } from 'astro:assets';
-import logo from '../assets/logo.png';
-import { HERO } from '../data/site';
+/* First visit per session: the GACT logo grows like a tree on deep green, then flies into the header logo
+   (the same loader as the Trust website). The animation lives inside the SVG; main.ts runs the exit. */
+import treeUrl from '../assets/loader-tree.svg?url';
 ---
 
 <div class="loader" aria-hidden="true" data-loader>
-  <div class="loader__center">
-    <div class="loader__mark">
-      <svg class="loader__ring" viewBox="0 0 120 120" width="120" height="120">
-        <circle cx="60" cy="60" r="56"></circle>
-      </svg>
-      <Image class="loader__logo" src={logo} alt="" width={88} height={88} densities={[1, 2]} loading="eager" />
-    </div>
-    <p class="loader__word" lang="hi">
-      गुर्जर महोत्सव
-    </p>
-    <p class="loader__sub">{HERO.tagline}</p>
+  <div class="loader__bg">
+    <span class="loader__band"></span>
   </div>
+  <img class="loader__tree" src={treeUrl} alt="" width="1000" height="1000" decoding="async" data-loader-tree />
 </div>

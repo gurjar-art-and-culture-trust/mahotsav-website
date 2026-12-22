@@ -2,7 +2,7 @@
 module.exports = {
   ci: {
     collect: {
-      staticDistDir: './dist',
+      staticDistDir: './dist/client',
       url: ['http://localhost/', 'http://localhost/404.html'],
       numberOfRuns: 3,
       settings: { chromeFlags: '--no-sandbox --headless=new' },

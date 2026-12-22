@@ -9,6 +9,12 @@ import '@fontsource/martel/900.css';
 import '@fontsource/kalam/700.css';
 import '../styles/base.css';
 import '../styles/theme.css';
+// Fonts that size the first screen: preloaded so text does not reflow when they arrive (keeps CLS low).
+import muktaLatin400 from '@fontsource/mukta/files/mukta-latin-400-normal.woff2?url';
+import muktaLatin700 from '@fontsource/mukta/files/mukta-latin-700-normal.woff2?url';
+import muktaLatin800 from '@fontsource/mukta/files/mukta-latin-800-normal.woff2?url';
+import martelLatin400 from '@fontsource/martel/files/martel-latin-400-normal.woff2?url';
+import kalamLatin700 from '@fontsource/kalam/files/kalam-latin-700-normal.woff2?url';
 import { getImage } from 'astro:assets';
 import Icons from '../components/Icons.astro';
 import Loader from '../components/Loader.astro';
@@ -30,11 +36,18 @@ const ogUrl = new URL(og.src, Astro.site);
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- Marks JS as available before the first paint, so the phone menu never shows unfolded and shifts the page.
+         Allowed by its hash in vercel.json (CSP); a unit test keeps the two in step. -->
+    <!-- prettier-ignore -->
+    <script is:inline>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('gact-loader-seen'))document.documentElement.classList.add('seen')}catch{/* storage blocked */}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#26301a" />
+    {[muktaLatin400, muktaLatin700, muktaLatin800, martelLatin400, kalamLatin700].map((href) => (
+      <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
+    ))}
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />

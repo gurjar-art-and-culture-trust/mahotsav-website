@@ -1,20 +1,170 @@
 /* Progressive enhancement only: without JS every section is visible and usable. */
 import { getCountdown, pad } from '../lib/countdown';
+import { checkEnquiry, FIELDS, type Field } from '../lib/enquiry';
 
 const root = document.documentElement;
 root.classList.add('js');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* Loader: fades out soon after the page is interactive (CSS removes it at 1.6s regardless). */
+/* Loader (first visit per session), as on the Trust website: the logo draws itself (4.9s, inside the SVG),
+   the progress settles (0.65s more), then it flies
+   into the header logo while the green screen slides up. CSS hides it at 9s whatever happens. */
 const loader = document.querySelector<HTMLElement>('[data-loader]');
 if (loader) {
-  setTimeout(
+  const finish = () => {
+    loader.remove();
+    root.classList.remove('intro');
+    try {
+      sessionStorage.setItem('gact-loader-seen', '1');
+    } catch {
+      /* storage blocked: the loader simply plays again next time */
+    }
+  };
+  const tree = loader.querySelector<HTMLImageElement>('[data-loader-tree]');
+  if (reduce || !tree || getComputedStyle(loader).display === 'none') finish();
+  else {
+    root.classList.add('intro');
+    const drawn = new Promise<void>((done) => {
+      if (tree.complete) done();
+      else {
+        tree.addEventListener('load', () => done(), { once: true });
+        tree.addEventListener('error', () => done(), { once: true });
+      }
+    }).then(() => new Promise((done) => setTimeout(done, 4900)));
+    const settled = (p: Promise<unknown>) => p.then(() => new Promise((done) => setTimeout(done, 650)));
+    const loaded = new Promise<void>((done) => {
+      if (document.readyState === 'complete') done();
+      else addEventListener('load', () => done(), { once: true });
+    });
+    void settled(Promise.all([drawn, loaded])).then(() => {
+      const logo = document.querySelector('.brand__logo');
+      if (logo) {
+        /* Same maths as the Trust website: centre to centre, SVG width to logo width. */
+        const a = tree.getBoundingClientRect();
+        const b = logo.getBoundingClientRect();
+        const s = b.width / a.width;
+        const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+        const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+        loader.style.setProperty('--dx', `${dx}px`);
+        loader.style.setProperty('--dy', `${dy}px`);
+        loader.style.setProperty('--s', String(s));
+      }
+      loader.classList.add('is-leaving');
+      setTimeout(finish, 1250);
+    });
+  }
+}
+
+/* Header band: scroll progress. Browsers with scroll-driven animations do it in CSS; others get --progress. */
+const band = document.querySelector<HTMLElement>('.stitch-band');
+if (band && !CSS.supports('animation-timeline: scroll()')) {
+  let queued = false;
+  const paint = () => {
+    queued = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    band.style.setProperty('--progress', String(max > 0 ? Math.min(1, scrollY / max) : 0));
+  };
+  addEventListener(
+    'scroll',
     () => {
-      loader.classList.add('is-done');
-      setTimeout(() => loader.remove(), 700);
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(paint);
+      }
     },
-    reduce ? 0 : 450,
+    { passive: true },
   );
+  addEventListener('resize', paint);
+  paint();
+}
+
+/* Enquiry pop-up: "Join the Mahotsav" and "Event Enquiry" open it; it checks fields in place and sends
+   without leaving the page. */
+const dialog = document.querySelector<HTMLDialogElement>('[data-enquiry-dialog]');
+const form = dialog?.querySelector<HTMLFormElement>('[data-enquiry]');
+if (dialog && form && typeof dialog.showModal === 'function') {
+  const status = form.querySelector<HTMLElement>('[data-enquiry-status]')!;
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const say = (message: string, tone: 'ok' | 'error' | '') => {
+    status.textContent = message;
+    status.dataset['tone'] = tone;
+  };
+  const showErrors = (errors: Partial<Record<Field, string>>) => {
+    for (const name of FIELDS) {
+      const input = form.elements.namedItem(name) as HTMLInputElement | null;
+      if (!input) continue;
+      const id = `${input.id}-error`;
+      document.getElementById(id)?.remove();
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+      const message = errors[name];
+      if (message) {
+        const note = document.createElement('p');
+        note.className = 'field__error';
+        note.id = id;
+        note.textContent = message;
+        input.after(note);
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', id);
+      }
+    }
+    const first = FIELDS.find((f) => errors[f]);
+    if (first) (form.elements.namedItem(first) as HTMLElement | null)?.focus();
+  };
+
+  for (const trigger of document.querySelectorAll<HTMLElement>('[data-open-enquiry]')) {
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault();
+      /* Close the phone menu first if the button was inside it. */
+      const navToggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+      if (navToggle?.getAttribute('aria-expanded') === 'true') navToggle.click();
+      dialog.showModal();
+    });
+  }
+  dialog.querySelector('[data-enquiry-close]')?.addEventListener('click', () => dialog.close());
+  /* A click on the dimmed backdrop (outside the panel) closes it too. */
+  dialog.addEventListener('click', (event) => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    const inside = event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
+    if (!inside) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    if (status.dataset['tone'] === 'ok') say('', '');
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    const checked = checkEnquiry(data);
+    if (!checked.ok && !checked.spam) {
+      showErrors(checked.errors);
+      say('', '');
+      return;
+    }
+    showErrors({});
+    button.disabled = true;
+    say('Sending…', '');
+    fetch(form.action, {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    })
+      .then(async (res) => {
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; errors?: Partial<Record<Field, string>> };
+        if (res.ok && body.ok) {
+          form.reset();
+          say(form.dataset['sent'] ?? 'Sent.', 'ok');
+        } else {
+          if (body.errors) showErrors(body.errors);
+          say(form.dataset['failed'] ?? 'Not sent.', 'error');
+        }
+      })
+      .catch(() => say(form.dataset['failed'] ?? 'Not sent.', 'error'))
+      .finally(() => {
+        button.disabled = false;
+      });
+  });
 }
 
 /* Countdown */
@@ -55,16 +205,46 @@ if ('IntersectionObserver' in window && !reduce) {
       entries.forEach((e) => {
         if (e.isIntersecting) {
           e.target.classList.add('is-in');
+          if (e.target.hasAttribute('data-slider')) e.target.querySelectorAll(':scope > .reveal').forEach((c) => c.classList.add('is-in'));
           io.unobserve(e.target);
         }
       });
     },
     { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
   );
-  reveals.forEach((el) => io.observe(el));
+  // Cards in a slider sit side by side off-screen on phones, so reveal them with the slider.
+  const targets = new Set<HTMLElement>();
+  reveals.forEach((el) => {
+    const slider = el.parentElement?.closest<HTMLElement>('[data-slider]');
+    targets.add(slider && el.parentElement === slider ? slider : el);
+  });
+  targets.forEach((el) => io.observe(el));
 } else {
   reveals.forEach((el) => el.classList.add('is-in'));
 }
+
+/* Slider dots: show which card is in view on phones (decorative; swiping does the work). */
+document.querySelectorAll<HTMLElement>('[data-slider]').forEach((slider) => {
+  const items = [...slider.children] as HTMLElement[];
+  if (items.length < 2) return;
+  const dots = document.createElement('div');
+  dots.className = 'slider-dots';
+  dots.setAttribute('aria-hidden', 'true');
+  dots.innerHTML = '<i></i>'.repeat(items.length);
+  slider.after(dots);
+  const marks = [...dots.children];
+  let frame = 0;
+  const update = (): void => {
+    frame = 0;
+    const max = slider.scrollWidth - slider.clientWidth;
+    const start = slider.getBoundingClientRect().left + parseFloat(getComputedStyle(slider).paddingLeft);
+    let on = items.findIndex((it) => it.getBoundingClientRect().right > start + it.offsetWidth / 2);
+    if (slider.scrollLeft >= max - 4) on = items.length - 1;
+    marks.forEach((m, i) => m.classList.toggle('is-on', i === Math.max(on, 0)));
+  };
+  slider.addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), { passive: true });
+  update();
+});
 
 /* Count-up numbers when the stats come into view. */
 const counters = document.querySelectorAll<HTMLElement>('[data-count]');
