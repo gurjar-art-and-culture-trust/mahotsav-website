@@ -4,6 +4,9 @@
    the colour is. Further layers are lighter, nearer ones darker. A family walks across in front
    of the tents. Motion runs only while the section is on screen and stops with reduced motion. */
 main .register {
+  /* Height of the mela band; it shrinks on short screens so the section still fits one screen. */
+  --base: clamp(5.5rem, min(9vw, 13svh), 7.5rem);
+
   position: relative;
   overflow: hidden;
   padding-bottom: clamp(9.5rem, 17vw, 12rem);
@@ -16,8 +19,6 @@ main .register {
   position: absolute;
   inset: 0;
   pointer-events: none;
-
-  --base: clamp(5.5rem, 9vw, 7.5rem);
 }
 .join-scene > *,
 .join-scene__walk > * {
@@ -161,6 +162,24 @@ main .register {
   .join-scene__drummer,
   .join-scene__dancer {
     display: block;
+  }
+}
+
+/* From 900px the section is one screen tall below the sticky header: the words sit centred in the
+   space above the mela band, and the whole band is in view with them. */
+@media (min-width: 900px) {
+  main .register {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100svh - 4.8rem);
+    padding-block: clamp(1.75rem, 4svh, 3.5rem) calc(var(--base) * 1.4);
+  }
+  main .register .cta::before {
+    margin-bottom: clamp(1.1rem, 2.6svh, 2.2rem);
+  }
+  main .register .cta::after {
+    margin-top: clamp(1.3rem, 3svh, 2.6rem);
   }
 }
 
