@@ -1031,91 +1031,6 @@ html:not(.js) .site-header__inner {
   }
 }
 
-/* Phones: a swipe slider (see .slider). Larger screens: a grid. */
-.stage {
-  flex: 0 0 84%;
-}
-
-@media (min-width: 701px) {
-  .stage-grid {
-    display: grid;
-    gap: 1.25rem;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  }
-}
-.stage a {
-  display: grid;
-  height: 100%;
-  text-decoration: none;
-  border-radius: var(--r);
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  transition:
-    transform 0.4s var(--ease),
-    box-shadow 0.4s;
-}
-.stage a:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.6);
-}
-.stage__media {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-}
-.stage__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 1s var(--ease);
-}
-.stage a:hover img {
-  transform: scale(1.06);
-}
-.stage__play {
-  position: absolute;
-  left: 1rem;
-  bottom: 1rem;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--primary);
-  color: var(--on-primary);
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 35%, transparent);
-}
-.stage__play svg {
-  width: 22px;
-  height: 22px;
-  margin-left: 3px;
-}
-.stage__body {
-  display: grid;
-  gap: 0.5rem;
-  padding: 1.3rem 1.4rem 1.6rem;
-}
-.stage__body strong {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.6rem;
-  line-height: 1.2;
-  color: var(--accent);
-}
-.stage__body span {
-  color: var(--muted);
-  line-height: 1.75;
-}
-.sign-off {
-  margin-top: 2.5rem;
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: clamp(1.4rem, 2.6vw, 2rem);
-  color: var(--accent);
-}
-
 /* Legacy timeline */
 .legacy__word {
   position: absolute;
@@ -1220,43 +1135,6 @@ html:not(.js) .site-header__inner {
   background: var(--on-primary);
   color: var(--primary);
   border-color: var(--on-primary);
-}
-
-/* Gallery */
-.masonry {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(2, 1fr);
-  grid-auto-rows: 11rem;
-  grid-auto-flow: dense;
-}
-
-@media (min-width: 900px) {
-  .masonry {
-    grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: 14rem;
-  }
-}
-.m {
-  overflow: hidden;
-  border-radius: 22px;
-  background: var(--surface);
-}
-.m--tall {
-  grid-row: span 2;
-  border-radius: 999px 999px 22px 22px;
-}
-.m--wide {
-  grid-column: span 2;
-}
-.m img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 1.1s var(--ease);
-}
-.m:hover img {
-  transform: scale(1.06);
 }
 
 /* News: four stories on the home page, every story on /news */

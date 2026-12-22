@@ -5,7 +5,7 @@
 
 /* Schemes */
 
-:is(.topbar, .stages, .gallery, .register, .footer, .speakers) {
+:is(.topbar, .gallery, .register, .footer, .speakers) {
   --bg: #26301a;
   --surface: #323e22;
   --text: #f7efe2;
@@ -108,14 +108,6 @@
   background: #fffdf8;
   transform: rotate(-0.8deg);
   box-shadow: 0 20px 40px -26px rgb(43 29 20 / 0.6);
-}
-
-/* Stages: on green with clay play buttons */
-
-.stage__play {
-  background: #b4532a;
-  color: #fff7ee;
-  box-shadow: 0 0 0 6px rgb(180 83 42 / 0.35);
 }
 
 /* Legacy (blogs): a swipe slider on phones, a keepsake grid from 701px */
@@ -234,17 +226,13 @@
   --chalk: #fff7ea;
   --geru: #8a3517;
 }
-:is(.stages, .register, .gallery)::before {
+:is(.register, .gallery)::before {
   background: var(--chalk);
   opacity: 0.07;
 }
 .about::before {
   left: -12rem;
   bottom: -10rem;
-}
-.stages::before {
-  right: -10rem;
-  top: -10rem;
 }
 .gallery::before {
   left: -14rem;
@@ -297,7 +285,7 @@
 
 /* 5 · Handwritten accents */
 
-:is(.stages, .gallery, .register, .footer, .news, .speakers) .kicker,
+:is(.gallery, .register, .footer, .news, .speakers) .kicker,
 .hero .kicker {
   background-image: url('./img/squiggle-wheat.svg');
 }
@@ -355,14 +343,6 @@
   border: 0;
   box-shadow: 0 10px 24px -16px rgb(43 29 20 / 0.5);
 }
-/* 10 · Stages: chalk-stitched cards */
-.stage a {
-  background: #323e22;
-  outline: 1.5px dashed rgb(233 184 114 / 0.35);
-  outline-offset: -8px;
-  border-color: transparent;
-}
-
 /* 12 · Legacy: chalk-outlined keepsakes */
 .tl {
   flex: 0 0 84%;
@@ -461,51 +441,6 @@
   .timeline {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-}
-
-/* 14 · Gallery: taped prints */
-.m {
-  position: relative;
-  overflow: visible;
-  padding: 8px;
-  background: #fffdf8;
-  border-radius: 4px;
-  box-shadow: 0 18px 36px -20px rgb(43 29 20 / 0.55);
-  transition: transform 0.45s var(--ease);
-}
-.m img {
-  border-radius: 2px;
-}
-.m--tall {
-  border-radius: 4px;
-}
-.m:nth-child(3n + 1) {
-  transform: rotate(-1.2deg);
-}
-.m:nth-child(3n + 2) {
-  transform: rotate(0.9deg);
-}
-.m:hover {
-  transform: rotate(0) scale(1.02);
-  z-index: 2;
-}
-.m:hover img {
-  transform: none;
-}
-.m::after {
-  content: '';
-  position: absolute;
-  top: -9px;
-  left: 50%;
-  width: 64px;
-  height: 18px;
-  translate: -50% 0;
-  rotate: -4deg;
-  background: rgb(233 184 114 / 0.8);
-}
-.m:nth-child(even)::after {
-  left: 20%;
-  rotate: 5deg;
 }
 
 /* 16 · Location: paper map with a stitched edge */
@@ -1893,5 +1828,271 @@ html:not(.js) .schedule__panel + .schedule__panel {
 @media (prefers-reduced-motion: reduce) {
   .person:hover .person__photo img {
     transform: none;
+  }
+}
+
+/* 21 · Gallery: a bento grid of festival photos on the green wall, with a full-screen viewer.
+   The whole section fits one screen below the sticky header: the grid takes the height left after
+   the heading and the footer row, split into three rows.
+   Phones: two columns; one wide photo, then four squares (five photos).
+   From 900px: four columns; a big 2×2 photo, an arched tall one and five more (seven photos). */
+.gallery {
+  --gal-h: clamp(20rem, 100svh - 28rem, 34rem);
+
+  padding-block: 2rem 1.75rem;
+}
+.gallery .section-head {
+  margin-bottom: 1.1rem;
+}
+.gallery .section-head .lead {
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+}
+.gallery .display {
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
+}
+.bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 0;
+  height: var(--gal-h);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bento__item {
+  min-width: 0;
+  min-height: 0;
+}
+.bento__item:first-child {
+  grid-column: span 2;
+}
+.bento__item:nth-child(n + 6) {
+  display: none;
+}
+.bento__btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  cursor: zoom-in;
+  box-shadow: 0 18px 36px -24px rgb(0 0 0 / 0.7);
+}
+.bento__btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform 0.9s var(--ease),
+    filter 0.5s;
+}
+.bento__btn:hover img,
+.bento__btn:focus-visible img {
+  transform: scale(1.06);
+  filter: saturate(1.15);
+}
+.bento__btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.bento__cap {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  padding: 1.75rem 0.65rem 0.55rem;
+  background: linear-gradient(transparent, rgb(20 12 6 / 0.82));
+  color: #fbf3e6;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: start;
+  transition: transform 0.4s var(--ease);
+}
+.bento__cap b {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #e9b872;
+  color: #26301a;
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+}
+.gallery__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 2rem;
+  margin-top: 1rem;
+}
+.gallery__foot .note {
+  margin: 0;
+  font-size: 0.72rem;
+}
+
+@media (min-width: 900px) {
+  .gallery {
+    --gal-h: clamp(24rem, 100svh - 21.25rem, 40rem);
+
+    padding-block: 2.25rem 2rem;
+  }
+  .gallery .section-head {
+    grid-template-columns: auto minmax(16rem, 26rem);
+    justify-content: space-between;
+  }
+  .gallery .section-head .lead {
+    margin-top: 0;
+  }
+  .gallery .display {
+    font-size: clamp(2rem, 3.3vw, 3rem);
+    white-space: nowrap;
+  }
+  .bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+  .bento__item:nth-child(n + 6) {
+    display: block;
+  }
+  .bento__item:nth-child(n + 8) {
+    display: none;
+  }
+  .bento__item--big {
+    grid-row: span 2;
+  }
+  .bento__item--wide {
+    grid-column: span 2;
+  }
+  .bento__item--tall {
+    grid-row: span 2;
+  }
+  .bento__item--tall .bento__btn {
+    border-radius: 999px 999px 14px 14px;
+  }
+  .bento__item--big .bento__btn {
+    outline: 1.5px dashed rgb(233 184 114 / 0.45);
+    outline-offset: -9px;
+  }
+  .bento__item--big .bento__cap {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 1.8vw, 1.35rem);
+    font-weight: 400;
+  }
+  .bento__cap {
+    transform: translateY(0.35rem);
+  }
+  .bento__btn:hover .bento__cap,
+  .bento__btn:focus-visible .bento__cap {
+    transform: none;
+  }
+}
+
+/* Gallery viewer */
+.gal-view {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(16 10 6 / 0.94);
+  color: #fbf3e6;
+}
+.gal-view[open] {
+  display: grid;
+  place-items: center;
+}
+.gal-view::backdrop {
+  background: rgb(16 10 6 / 0.6);
+}
+.gal-view__figure {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 3.5rem 1rem 1.25rem;
+}
+.gal-view__figure img {
+  display: block;
+  max-width: min(92vw, 1400px);
+  max-height: calc(100dvh - 9rem);
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.9);
+}
+.gal-view__cap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  font-size: 0.95rem;
+  text-align: center;
+}
+.gal-view__count {
+  color: #e9b872;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.gal-view__nav,
+.gal-view__close {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgb(251 243 230 / 0.3);
+  border-radius: 50%;
+  background: rgb(38 48 26 / 0.8);
+  color: #fbf3e6;
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.gal-view__nav:hover,
+.gal-view__close:hover {
+  background: #b4532a;
+}
+.gal-view__nav:focus-visible,
+.gal-view__close:focus-visible {
+  outline: 3px solid #e9b872;
+  outline-offset: 2px;
+}
+.gal-view__nav {
+  bottom: 1rem;
+}
+.gal-view__nav--prev {
+  left: 1rem;
+}
+.gal-view__nav--next {
+  right: 1rem;
+}
+.gal-view__close {
+  top: 1rem;
+  right: 1rem;
+}
+
+@media (min-width: 900px) {
+  .gal-view__nav {
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+  }
+  .gal-view__nav--prev {
+    left: 1.5rem;
+  }
+  .gal-view__nav--next {
+    right: 1.5rem;
   }
 }

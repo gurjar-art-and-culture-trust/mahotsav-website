@@ -113,12 +113,6 @@ export const PEOPLE = {
 } as const;
 
 export const SECTIONS = {
-  moments: {
-    kicker: 'Relive the Celebration', // GM
-    title: 'Gurjar Mahotsav · Official Moments', // GM
-    lead: 'Original event footage from the Gurjar Mahotsav channel.', // GM
-    signOff: 'जय गुर्जर समाज – जय गुर्जर संस्कृति', // YT
-  },
   programme: {
     // Design canvas (design-ui); the note keeps GM's disclaimer.
     kicker: 'Festival programme · कार्यक्रम',
@@ -136,6 +130,11 @@ export const SECTIONS = {
     title: 'Moments That Bring Us Together.', // GM
     lead: 'Celebrating the colours, people, performances and traditions of Gurjar culture.', // GM
     note: 'Images are displayed without retouching, filters or face alteration.', // GM
+    all: 'See all photos',
+    open: 'Open photo',
+    prev: 'Previous photo',
+    next: 'Next photo',
+    close: 'Close',
   },
   news: {
     kicker: 'In the News', // GM

@@ -17,7 +17,7 @@ const collections = readdirSync(DATA)
 describe('content collections', () => {
   it('finds every collection', () => {
     expect(collections.map((c) => c.file).sort()).toEqual(
-      ['gallery', 'news', 'people', 'programme', 'social', 'sponsors', 'stages', 'timeline'].map((n) => `${n}.json`),
+      ['gallery', 'news', 'people', 'programme', 'social', 'sponsors', 'timeline'].map((n) => `${n}.json`),
     );
   });
 
