@@ -57,35 +57,23 @@ export const ABOUT = {
   kickerHi: 'संस्कृति · विरासत · गौरव', // GM
   title: 'What is Gurjar Mahotsav?', // GM
   subtitle: ['A Community of Pride.', 'A Heritage to Celebrate.'], // GM
-  paragraphs: [
-    'Gurjar Mahotsav is a cultural platform created to bring the Gurjar community together and introduce its rich traditions, history, art and way of life to a wider audience. It celebrates the authentic art and artisanship, crafts and culture, dress and dishes, dance and dialect, trade and traditions of Gurjars.',
-    'Organised by Gurjar Art & Culture Trust, the Mahotsav aims to strengthen community identity, encourage participation across generations and create meaningful opportunities in culture, education, history, medical education and manufacturing.',
-  ],
-  points: [
-    'Showcase Gurjar culture, folk music, dance, cuisine and attire',
-    'Preserve history, traditions and stories for future generations',
-    'Promote unity, learning, entrepreneurship and social participation',
-    'Build a platform for artists, students, professionals and businesses',
-  ],
-  link: 'About the Trust', // GM
+  /* One short paragraph, cut down from the GM text, as the organisers asked: less text, more festival. */
+  lead: 'A celebration that brings the Gurjar community together and shares its art and crafts, dress and dishes, dance and dialect with the world.', // GM
+  organiser: { label: 'Organised by', name: 'Gurjar Art & Culture Trust' }, // GM
   /* Editions: 2022 and 2023 on the Trust's events page, GM'24 on the Mahotsav Instagram, 2025 in the event media. */
   since: { label: 'Celebrating since', years: ['2022', '2023', '2024', '2025', '2026'] },
-  photo: {
-    image: 'photos/gm25-avenue.jpg',
-    alt: 'Visitors fill the decorated avenue at Gurjar Mahotsav 2025, under strings of coloured buntings and the festival banner',
+  /* 12 s of the folk-dance reel from Mahotsav 2025 (event media, the Trust's Instagram), muted and looped. */
+  video: {
+    src: '/video/mahotsav-2025-folk-dance.mp4',
+    poster: '/video/mahotsav-2025-folk-dance.jpg',
+    caption: 'Folk dance on the main stage, Mahotsav 2025',
+    label: 'Video: a dancer in an orange ghagra and navy odhni performs a folk dance on the Gurjar Mahotsav 2025 stage',
   },
   stats: [
     { value: 15, prefix: '', suffix: ' Lakh+', label: 'Visitors & community reach', big: true },
     { value: 13, prefix: '', suffix: '+', label: 'Regional cultures showcased' },
     { value: 3, prefix: '', suffix: ' Days', label: 'Of culture & celebration' },
-    { value: 1, prefix: '', suffix: ' Legacy', label: 'Shared heritage & identity', static: true },
   ],
-  purpose: {
-    // TRUST about page
-    title: 'हमारा उद्देश्य',
-    text: 'गुर्जर आर्ट एंड कल्चर ट्रस्ट एक ऐसा संगठन है जो गुर्जर समुदाय की समृद्ध विरासत, इतिहास और संस्कृति को संरक्षित करने और अगली पीढ़ियों तक पहुंचाने के लिए समर्पित है। हमारा मुख्य उद्देश्य गुर्जर समुदाय के गौरव, एकता और पहचान का प्रतीक बनना है, जिससे गुर्जर समुदाय एक सशक्त और संगठित इकाई के रूप में उभरे।',
-    cite: 'गुर्जर आर्ट एंड कल्चर ट्रस्ट',
-  },
 } as const;
 
 /** Speakers and organisers of 2026, from speakers-2026 (the Mahotsav's Instagram announcements). */
