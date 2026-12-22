@@ -131,6 +131,8 @@ export const SECTIONS = {
     lead: 'Celebrating the colours, people, performances and traditions of Gurjar culture.', // GM
     note: 'Images are displayed without retouching, filters or face alteration.', // GM
     all: 'See all photos',
+    pause: 'Pause the moving photos',
+    play: 'Play the moving photos',
     open: 'Open photo',
     prev: 'Previous photo',
     next: 'Next photo',

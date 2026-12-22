@@ -1,6 +1,9 @@
 ---
-/* Gallery: a bento grid of festival photos (2025 first). Each tile opens the photo in a full-screen viewer
-   with previous / next, arrow keys and swipe. Phones show the first six tiles and a "See all" button. */
+/* Gallery: two rows of festival photos that drift slowly in opposite directions (a moving wall).
+   Each row holds its photos twice so the loop is seamless; the second copy is hidden from screen
+   readers and the keyboard. Hovering or focusing a row stops it, a button stops both, and with
+   reduced motion the rows stand still and scroll sideways instead. Each photo opens in a
+   full-screen viewer with previous / next, arrow keys and swipe. */
 import { Picture, getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import Icon from './Icon.astro';
@@ -8,57 +11,80 @@ import { SECTIONS } from '../data/site';
 import { asset } from '../lib/assets';
 const s = SECTIONS.gallery;
 const photos = await getCollection('gallery');
-const sizes = {
-  big: '(min-width: 900px) 600px, 92vw',
-  wide: '(min-width: 900px) 600px, 92vw',
-  tall: '(min-width: 900px) 300px, 46vw',
-  square: '(min-width: 900px) 300px, 46vw',
-};
 const items = await Promise.all(
-  photos.map(async ({ data }) => {
+  photos.map(async ({ data }, i) => {
     const src = asset(data.image);
     const full = await getImage({ src, width: Math.min(1600, src.width), format: 'webp' });
-    return { ...data, src, full: full.src };
+    return { ...data, i, src, full: full.src };
   }),
 );
 const viewer = JSON.stringify(items.map((p) => ({ src: p.full, alt: p.alt, caption: p.caption, year: p.year ?? '' })));
+const half = Math.ceil(items.length / 2);
+const rows = [items.slice(0, half), items.slice(half)];
+/* The last two words of the title are set in italics. */
+const words = s.title.split(' ');
+const titleHead = words.slice(0, -2).join(' ');
+const titleTail = words.slice(-2).join(' ');
 ---
 
-<section class="section gallery" id="gallery" aria-labelledby="gallery-title">
+<section class="section gallery" id="gallery" aria-labelledby="gallery-title" data-wall>
   <div class="wrap">
-    <div class="section-head section-head--split reveal">
-      <div>
-        <p class="kicker">{s.kicker}</p>
-        <h2 id="gallery-title" class="display">
-          {s.title}
-        </h2>
-      </div>
+    <div class="section-head gallery__head reveal">
+      <p class="kicker">{s.kicker}</p>
+      <h2 id="gallery-title" class="display">
+        {titleHead} <em>{titleTail}</em>
+      </h2>
       <p class="lead">{s.lead}</p>
     </div>
-    <ul class="bento reveal">
-      {items.map((p, i) => (
-        <li class:list={['bento__item', `bento__item--${p.shape}`]}>
-          <button type="button" class="bento__btn" data-gal-open={i} aria-label={`${s.open}: ${p.caption}`}>
-            <Picture
-              src={p.src}
-              alt={p.alt}
-              widths={p.shape === 'big' || p.shape === 'wide' ? [480, 900] : [320, 640]}
-              sizes={sizes[p.shape]}
-              formats={['avif', 'webp']}
-            />
-            <span class="bento__cap" aria-hidden="true">
-              {p.year && <b>{p.year}</b>}
-              {p.caption}
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
+  </div>
+
+  <div class="wall reveal">
+    {rows.map((row, r) => (
+      <div class:list={['wall__row', { 'wall__row--rev': r === 1 }]}>
+        <div class="wall__track">
+          {[false, true].map((copy) => (
+            <ul class="wall__set" aria-hidden={copy ? 'true' : undefined}>
+              {row.map((p) => (
+                <li class:list={['wall__tile', `wall__tile--${p.shape}`]}>
+                  <button
+                    type="button"
+                    class="wall__btn"
+                    data-gal-open={p.i}
+                    tabindex={copy ? -1 : undefined}
+                    aria-label={`${s.open}: ${p.caption}`}
+                  >
+                    <Picture
+                      src={p.src}
+                      alt={copy ? '' : p.alt}
+                      widths={[360, 720]}
+                      sizes="(min-width: 900px) 460px, 70vw"
+                      formats={['avif', 'webp']}
+                      loading="lazy"
+                    />
+                    <span class="wall__cap" aria-hidden="true">
+                      {p.year && <b>{p.year}</b>}
+                      <span>{p.caption}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="wrap">
     <div class="gallery__foot">
       <button type="button" class="btn btn--primary gallery__all" data-gal-open="0">
         {s.all} ({items.length}) <Icon name="arrow" />
       </button>
       <p class="note">{s.note}</p>
+      <button type="button" class="wall__toggle" aria-pressed="false" data-wall-toggle data-pause={s.pause} data-play={s.play}>
+        <span class="wall__toggle-icon" aria-hidden="true"></span>
+        <span data-wall-label>{s.pause}</span>
+      </button>
     </div>
   </div>
 
@@ -83,6 +109,18 @@ const viewer = JSON.stringify(items.map((p) => ({ src: p.full, alt: p.alt, capti
 </section>
 
 <script>
+  const wall = document.querySelector<HTMLElement>('[data-wall]');
+  const toggle = wall?.querySelector<HTMLButtonElement>('[data-wall-toggle]');
+  if (wall && toggle) {
+    const label = toggle.querySelector<HTMLElement>('[data-wall-label]')!;
+    toggle.addEventListener('click', () => {
+      const paused = toggle.getAttribute('aria-pressed') !== 'true';
+      toggle.setAttribute('aria-pressed', String(paused));
+      wall.toggleAttribute('data-paused', paused);
+      label.textContent = (paused ? toggle.dataset.play : toggle.dataset.pause) ?? '';
+    });
+  }
+
   const view = document.querySelector<HTMLDialogElement>('[data-gal-view]');
   if (view) {
     type Item = { src: string; alt: string; caption: string; year: string };
