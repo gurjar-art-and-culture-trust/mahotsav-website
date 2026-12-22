@@ -1,0 +1,169 @@
+/* Enquiry form: validation, the email it becomes, and sending it through Resend's REST API.
+   Shared by the pop-up form (fields, limits, roles) and the /api/enquiry endpoint; no browser or server globals here. */
+
+export const LIMITS = { name: 100, email: 200, phone: 20, city: 80, organisation: 120, message: 3000 } as const;
+
+/* The ways to take part, as the Mahotsav site lists them ("as a visitor, volunteer, artist, exhibitor,
+   institution or partner"), plus a catch-all for anything else. */
+export const ROLES = ['Visitor', 'Volunteer', 'Artist', 'Exhibitor', 'Institution', 'Partner', 'General enquiry'] as const;
+export type Role = (typeof ROLES)[number];
+
+export const FIELDS = ['name', 'phone', 'email', 'city', 'role', 'organisation', 'message'] as const;
+export type Field = (typeof FIELDS)[number];
+
+export interface Enquiry {
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  role: Role;
+  organisation: string;
+  message: string;
+}
+
+export type Checked = { ok: true; enquiry: Enquiry } | { ok: false; spam?: true; errors: Partial<Record<Field, string>> };
+
+const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/;
+const PHONE = /^\+?[\d\s()-]{7,}$/;
+
+const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+const line = (v: unknown) => text(v).replace(/\s+/g, ' ');
+
+export function checkEnquiry(input: Record<string, unknown>): Checked {
+  /* The hidden "website" field is a trap for bots: people never see it. */
+  if (text(input['website'])) return { ok: false, spam: true, errors: {} };
+  const role = line(input['role']);
+  const enquiry: Enquiry = {
+    name: line(input['name']),
+    phone: line(input['phone']),
+    email: text(input['email']),
+    city: line(input['city']),
+    role: (ROLES as readonly string[]).includes(role) ? (role as Role) : ('' as Role),
+    organisation: line(input['organisation']),
+    message: text(input['message']).replace(/\r\n?/g, '\n'),
+  };
+  const errors: Partial<Record<Field, string>> = {};
+  const digits = enquiry.phone.replace(/\D/g, '').length;
+  if (!enquiry.name) errors.name = 'Please enter your name.';
+  else if (enquiry.name.length > LIMITS.name) errors.name = `Please keep your name under ${LIMITS.name} characters.`;
+  if (!PHONE.test(enquiry.phone) || digits < 7 || digits > 15 || enquiry.phone.length > LIMITS.phone)
+    errors.phone = 'Please enter a valid phone number.';
+  if (!EMAIL.test(enquiry.email) || enquiry.email.length > LIMITS.email) errors.email = 'Please enter a valid email address.';
+  if (!enquiry.city) errors.city = 'Please enter your city or state.';
+  else if (enquiry.city.length > LIMITS.city) errors.city = `Please keep this under ${LIMITS.city} characters.`;
+  if (!enquiry.role) errors.role = 'Please choose how you would like to join.';
+  if (enquiry.organisation.length > LIMITS.organisation) errors.organisation = `Please keep this under ${LIMITS.organisation} characters.`;
+  if (enquiry.message.length > LIMITS.message) errors.message = `Please keep your message under ${LIMITS.message} characters.`;
+  return Object.keys(errors).length ? { ok: false, errors } : { ok: true, enquiry };
+}
+
+const escape = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+/* WhatsApp needs the full international number; a 10-digit Indian mobile gets +91. */
+export function whatsappNumber(phone: string) {
+  const d = phone.replace(/\D/g, '').replace(/^0+/, '');
+  if (d.length === 10 && /^[6-9]/.test(d)) return `91${d}`;
+  return d.length >= 11 ? d : '';
+}
+
+const when = (date: Date) =>
+  new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(date) + ' IST';
+
+/* A branded, table-based email (what mail apps render reliably): leaf-colour band, the person's details,
+   their message, and one-tap Reply / Call / WhatsApp buttons. */
+export function enquiryEmail(e: Enquiry, sentAt = new Date()) {
+  const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ');
+  const subject = oneLine(`New enquiry: ${e.role} · ${e.name}${e.city ? ` (${e.city})` : ''}`).slice(0, 140);
+  const rows: [string, string, string?][] = [
+    ['Name', e.name],
+    ['Phone', e.phone, `tel:${e.phone.replace(/[^\d+]/g, '')}`],
+    ['Email', e.email, `mailto:${e.email}`],
+    ['City / State', e.city],
+    ['Joining as', e.role],
+    ['Organisation', e.organisation || '—'],
+  ];
+  const stamp = when(sentAt);
+  const wa = whatsappNumber(e.phone);
+  const reply = `mailto:${e.email}?subject=${encodeURIComponent('Re: Gurjar Mahotsav 2026 enquiry')}`;
+
+  const text = [
+    `New enquiry for Gurjar Mahotsav 2026`,
+    `${'='.repeat(36)}`,
+    ...rows.map(([k, v]) => `${`${k}:`.padEnd(14)}${v}`),
+    '',
+    'Message:',
+    e.message || '(no message)',
+    '',
+    `Received ${stamp} from the enquiry form on gurjarmahotsav.com.`,
+    'Reply to this email to answer them directly.',
+  ].join('\n');
+
+  const font = "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+  const button = (href: string, label: string, bg: string) =>
+    `<td style="padding:0 8px 8px 0"><a href="${escape(href)}" style="display:inline-block;padding:11px 18px;border-radius:8px;background:${bg};color:#ffffff;${font};font-size:14px;font-weight:700;text-decoration:none">${label}</a></td>`;
+  const detail = rows
+    .map(
+      ([k, v, href], i) =>
+        `<tr><td style="padding:10px 14px;${font};font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7a5a3a;background:${i % 2 ? '#ffffff' : '#fbf5ec'};width:130px;vertical-align:top">${k}</td><td style="padding:10px 14px;${font};font-size:15px;color:#1e1b16;background:${i % 2 ? '#ffffff' : '#fbf5ec'}">${
+          href ? `<a href="${escape(href)}" style="color:#9c3d1c;text-decoration:none;font-weight:600">${escape(v)}</a>` : escape(v)
+        }</td></tr>`,
+    )
+    .join('');
+
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(subject)}</title></head>
+<body style="margin:0;padding:0;background:#f3e7d4">
+<div style="display:none;max-height:0;overflow:hidden">${escape(`${e.role} enquiry from ${e.name}, ${e.city}`)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3e7d4"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(60,30,10,.12)">
+<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td height="6" style="background:#329570;font-size:0;line-height:0">&nbsp;</td><td height="6" style="background:#f5b218;font-size:0;line-height:0">&nbsp;</td><td height="6" style="background:#ea3e69;font-size:0;line-height:0">&nbsp;</td><td height="6" style="background:#17b0e4;font-size:0;line-height:0">&nbsp;</td>
+</tr></table></td></tr>
+<tr><td style="background:#1d3315;padding:26px 28px">
+<div style="${font};font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#f2c47f">Gurjar Mahotsav 2026 · New enquiry</div>
+<div style="${font};font-size:24px;font-weight:700;color:#fbf3e6;margin-top:6px">${escape(e.name)}</div>
+<div style="margin-top:12px"><span style="display:inline-block;padding:5px 12px;border-radius:999px;background:#f5b218;color:#1d3315;${font};font-size:13px;font-weight:700">${escape(e.role)}</span>${
+    e.city ? `<span style="${font};font-size:14px;color:#efe4d0;margin-left:10px">${escape(e.city)}</span>` : ''
+  }</div>
+</td></tr>
+<tr><td style="padding:24px 28px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #eadcc6;border-radius:10px;overflow:hidden">${detail}</table></td></tr>
+<tr><td style="padding:18px 28px 4px">
+<div style="${font};font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7a5a3a;margin-bottom:8px">Message</div>
+<div style="${font};font-size:15px;line-height:1.6;color:#1e1b16;white-space:pre-wrap;border-left:4px solid #9c3d1c;background:#fbf5ec;padding:12px 16px;border-radius:0 8px 8px 0">${
+    e.message ? escape(e.message) : '<span style="color:#8a7a66">No message added.</span>'
+  }</div>
+</td></tr>
+<tr><td style="padding:18px 28px 12px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>${button(reply, 'Reply by email', '#9c3d1c')}${button(
+    `tel:${e.phone.replace(/[^\d+]/g, '')}`,
+    'Call',
+    '#1d3315',
+  )}${wa ? button(`https://wa.me/${wa}`, 'WhatsApp', '#1f7a57') : ''}</tr></table></td></tr>
+<tr><td style="padding:14px 28px 24px;border-top:1px solid #f0e6d6;${font};font-size:12px;line-height:1.6;color:#8a7a66">
+Received ${escape(stamp)} from the enquiry form on gurjarmahotsav.com.<br>Replying to this email answers ${escape(e.name)} directly.
+</td></tr>
+</table>
+<div style="${font};font-size:12px;color:#8a7a66;margin-top:14px">Gurjar Art &amp; Culture Trust · Gurjar Mahotsav 2026</div>
+</td></tr></table>
+</body></html>`;
+  return { subject, text, html };
+}
+
+export interface MailConfig {
+  apiKey: string;
+  to: string;
+  from: string;
+}
+
+/* Until gurjarmahotsav.com is verified in Resend, mail goes out from Resend's test sender. That sender only
+   delivers to the address that owns the Resend account (set ENQUIRY_TO to it). */
+export const DEFAULT_TO = 'gurjarmahotsav@gmail.com';
+export const DEFAULT_FROM = 'Gurjar Mahotsav <onboarding@resend.dev>';
+
+export async function sendEnquiry(e: Enquiry, config: MailConfig, fetcher: typeof fetch = fetch) {
+  const { subject, text, html } = enquiryEmail(e);
+  const res = await fetcher('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${config.apiKey}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: config.from, to: [config.to], reply_to: e.email, subject, text, html }),
+  });
+  if (!res.ok) throw new Error(`Resend answered ${res.status}: ${(await res.text()).slice(0, 300)}`);
+}

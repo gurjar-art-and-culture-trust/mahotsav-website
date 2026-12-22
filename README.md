@@ -55,5 +55,24 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, unit tests, the build, HT
 
 ## Deploying
 
-`dist/` is a plain static site and can be hosted anywhere. `public/_headers` sets security headers (CSP, HSTS) and long-term caching on Cloudflare Pages or Netlify.
-Set `SITE_URL` if the site is not served from `https://gurjarmahotsav.com`.
+The site is built for **Vercel**. Every page is prerendered as static HTML; the only server code is
+`src/pages/api/enquiry.ts`, which becomes a Vercel function. `vercel.json` sets the security headers (CSP, HSTS)
+and long-term caching. Set `SITE_URL` if the site is not served from `https://gurjarmahotsav.com`.
+
+### Enquiry form (Resend)
+
+The enquiry form posts to `/api/enquiry`, which emails it through [Resend](https://resend.com) with the visitor's
+address as Reply-To. Set these environment variables in the Vercel project:
+
+| Variable         | Required | Default                                   |
+| ---------------- | -------- | ----------------------------------------- |
+| `RESEND_API_KEY` | yes      | none: without it the form says it failed  |
+| `ENQUIRY_TO`     | no       | `gurjarmahotsav@gmail.com`                |
+| `ENQUIRY_FROM`   | no       | `Gurjar Mahotsav <onboarding@resend.dev>` |
+
+Resend cannot send _from_ a Gmail address. Until a domain is verified in Resend, mail goes out from Resend's test
+sender `onboarding@resend.dev`, which only delivers to the email address that owns the Resend account, so create
+the Resend account with `gurjarmahotsav@gmail.com`. Once `gurjarmahotsav.com` is verified in Resend, set
+`ENQUIRY_FROM` to an address on it (for example `Gurjar Mahotsav <enquiry@gurjarmahotsav.com>`).
+
+For local testing, put the variables in a `.env` file (never committed).

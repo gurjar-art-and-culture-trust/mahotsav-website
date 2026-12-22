@@ -19,7 +19,7 @@ const s = SECTIONS.initiatives;
       </h2>
       <p class="lead">{s.lead}</p>
     </div>
-    <ul class="pillars">
+    <ul class="pillars slider" data-slider>
       {items.map(({ data }) => (
         <li class="pillar reveal">
           <Photo class="pillar__img" src={asset(data.image)} widths={[320, 560]} sizes="(max-width: 640px) 90vw, 280px" alt="" />

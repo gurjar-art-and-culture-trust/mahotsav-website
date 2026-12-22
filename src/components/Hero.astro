@@ -1,5 +1,6 @@
 ---
 import Photo from './Photo.astro';
+import { getImage } from 'astro:assets';
 import Icon from './Icon.astro';
 import { HERO, EVENT, COUNTDOWN } from '../data/site';
 import { asset } from '../lib/assets';
@@ -8,10 +9,26 @@ const photos = {
   a: asset('photos/mahotsav4.jpg'),
   b: asset('photos/mahotsav6.jpg'),
 };
+// Hero backdrop: the Mahotsav crowd, shown clearly under a warm dark overlay.
+const backdrop = asset('photos/mahotsav7.jpg');
+const [bdWideAvif, bdWideWebp, bdPhoneAvif, bdPhoneWebp] = await Promise.all([
+  getImage({ src: backdrop, width: 960, format: 'avif', quality: 55 }),
+  getImage({ src: backdrop, width: 960, format: 'webp', quality: 70 }),
+  getImage({ src: backdrop, width: 480, format: 'avif', quality: 38 }),
+  getImage({ src: backdrop, width: 480, format: 'webp', quality: 50 }),
+]);
 ---
 
 <section class="hero" id="home" aria-labelledby="hero-title">
   <div class="wrap hero__grid">
+    <div class="hero__backdrop" aria-hidden="true">
+      <picture>
+        <source media="(min-width: 701px)" srcset={bdWideAvif.src} type="image/avif" />
+        <source media="(min-width: 701px)" srcset={bdWideWebp.src} type="image/webp" />
+        <source srcset={bdPhoneAvif.src} type="image/avif" />
+        <img src={bdPhoneWebp.src} alt="" width="960" height="640" fetchpriority="high" />
+      </picture>
+    </div>
     <div class="hero__copy">
       <p class="kicker">{HERO.kicker}</p>
       <h1 id="hero-title" class="hero__title">

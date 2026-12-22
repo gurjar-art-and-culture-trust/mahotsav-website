@@ -29,56 +29,38 @@
 }
 
 /* Loader: the Gurjar Art & Culture Trust logo inside a stitched ring */
-.loader {
-  --loader-bg: #26301a;
-}
-.loader.is-done {
-  opacity: 0;
-  visibility: hidden;
-}
-.loader__mark {
+/* Hero: centred type with scattered polaroids */
+/* Photo hero: the Mahotsav crowd behind the title, under a warm dark overlay.
+   The backdrop shares the copy's grid cell, bleeds to the screen edges and fades into the
+   mud wall at the bottom, where the polaroids overlap it. */
+.hero__backdrop {
+  grid-area: 1 / 1;
+  place-self: stretch;
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 120px;
-  height: 120px;
-  margin: 0 auto 0.8rem;
+  z-index: -1;
+  margin-inline: calc(50% - 50vw);
+  margin-top: calc(-1 * clamp(3.5rem, 7vw, 6rem));
+  margin-bottom: -5.5rem;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 5.5rem), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 5.5rem), transparent);
 }
-.loader__ring {
+.hero__backdrop img {
   position: absolute;
   inset: 0;
-  fill: none;
-  stroke: #e9b872;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-dasharray: 352;
-  stroke-dashoffset: 352;
-  rotate: -90deg;
-  animation: draw 1.2s var(--ease) 0.1s forwards;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
 }
-.loader__logo {
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  background: #fff;
-  padding: 4px;
-  animation: logo-in 0.7s var(--ease) both;
+.hero__backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 45%, rgb(34 22 12 / 0.35), transparent 80%),
+    linear-gradient(rgb(38 26 16 / 0.72), rgb(52 30 16 / 0.64) 70%, rgb(52 30 16 / 0.6));
 }
-
-@keyframes logo-in {
-  from {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-}
-.loader__word {
-  color: #f7efe2;
-}
-.loader__sub {
-  color: #e9b872;
-}
-
-/* Hero: centred type with scattered polaroids */
 .hero__grid {
   grid-template-columns: 1fr;
   justify-items: center;
@@ -103,6 +85,7 @@
   justify-content: center;
 }
 .hero__collage {
+  grid-row: 2;
   aspect-ratio: auto;
   width: min(100%, 60rem);
   height: 15rem;
@@ -185,8 +168,9 @@
   --line: rgb(247 239 226 / 0.18);
   margin-bottom: 2rem;
 }
-.marquee__hi {
-  font-weight: 800;
+.marquee__hi,
+.marquee__en {
+  font-weight: 700;
 }
 
 /* About */
@@ -210,14 +194,39 @@
 }
 
 /* Initiatives: pinned polaroid cards */
-.pillars {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 1.75rem;
+/* Phones: less space around the section so it fits in fewer screens */
+.activities {
+  padding-block: 3.5rem 3rem;
+}
+.activities .section-head {
+  margin-bottom: 1.5rem;
+}
+.activities .section-head .lead {
+  margin-top: 0.8rem;
+}
+
+@media (min-width: 701px) {
+  .activities {
+    padding-block: clamp(5rem, 10vw, 8.5rem);
+  }
+  .activities .section-head {
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .activities .section-head .lead {
+    margin-top: 1.2rem;
+  }
+}
+
+@media (min-width: 701px) {
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.75rem;
+  }
 }
 .pillar {
   position: relative;
-  padding: 12px 12px 1.6rem;
+  padding: 8px 8px 0.6rem;
   border-radius: 6px;
   background: #fffdf8;
   color: var(--text);
@@ -236,30 +245,60 @@
 }
 .pillar__img {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   border-radius: 3px;
-  margin-bottom: 1.1rem;
+  margin-bottom: 0.7rem;
 }
 .pillar__glyph {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.6rem;
+  font-size: 1.15rem;
   line-height: 1.2;
   color: var(--accent);
-  padding-inline: 0.5rem;
-  margin-bottom: 0.3rem;
+  padding-inline: 0.4rem;
+  margin-bottom: 0.1rem;
 }
 .pillar__body {
-  padding-inline: 0.5rem;
+  padding-inline: 0.4rem;
 }
 .pillar h3 {
   font-family: var(--font-display);
-  font-size: 1.4rem;
-  margin-bottom: 0.5rem;
+  font-size: 1.15rem;
+  margin-bottom: 0.3rem;
 }
 .pillar p {
+  margin-bottom: 0.2rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
   color: var(--muted);
+}
+
+@media (min-width: 701px) {
+  .pillar {
+    padding: 12px 12px 1.6rem;
+  }
+  .pillar__img {
+    aspect-ratio: 4 / 3;
+    margin-bottom: 1.1rem;
+  }
+  .pillar__glyph {
+    font-size: 1.6rem;
+    padding-inline: 0.5rem;
+    margin-bottom: 0.3rem;
+  }
+  .pillar__body {
+    padding-inline: 0.5rem;
+  }
+  .pillar h3 {
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+  .pillar p {
+    margin-bottom: 1em;
+    font-size: inherit;
+    line-height: inherit;
+  }
 }
 .pillar a {
   display: inline-flex;
@@ -275,27 +314,46 @@
   height: 16px;
 }
 
-/* Legacy: keepsake grid */
+/* Legacy (blogs): a swipe slider on phones, a keepsake grid from 701px */
 .legacy__word {
   opacity: 0.12;
 }
 .timeline {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
-  overflow: visible;
-  padding: 0;
-  width: min(100% - 2.5rem, var(--wrap));
-  margin-inline: auto;
-  scroll-snap-type: none;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem 1.5rem;
+  scroll-padding-inline: 1.25rem;
+  scrollbar-width: none;
+}
+.timeline::-webkit-scrollbar {
+  display: none;
 }
 .timeline::before {
   display: none;
 }
 .tl__year {
-  font-size: 2.6rem;
-  margin-bottom: 1rem;
+  font-size: 2.1rem;
+  margin-bottom: 0.7rem;
   font-weight: 900;
+}
+
+@media (min-width: 701px) {
+  .timeline {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    overflow: visible;
+    padding: 0;
+    width: min(100% - 2.5rem, var(--wrap));
+    margin-inline: auto;
+    scroll-snap-type: none;
+  }
+  .tl--now {
+    grid-column: span 2;
+  }
+  .tl__year {
+    font-size: 2.6rem;
+    margin-bottom: 1rem;
+  }
 }
 .tl__year::after {
   display: none;
@@ -322,15 +380,6 @@
   border-radius: 12px;
 }
 
-@media (min-width: 640px) {
-  .timeline {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .tl--now {
-    grid-column: span 2;
-  }
-}
-
 @media (min-width: 1100px) {
   .timeline {
     grid-template-columns: repeat(4, 1fr);
@@ -347,6 +396,14 @@
   align-items: flex-start;
 }
 .hero__copy {
+  --text: #fbf3e6;
+  --muted: #efe4d0;
+  --accent: #f2c47f;
+  --line: rgb(251 243 230 / 0.3);
+
+  grid-area: 1 / 1;
+  color: var(--text);
+  text-shadow: 0 1px 12px rgb(20 12 6 / 0.35);
   display: grid;
   justify-items: center;
   max-width: 60rem;
@@ -469,29 +526,21 @@
   -webkit-mask: url('./img/border.svg') left / 40px 26px repeat-x;
   mask: url('./img/border.svg') left / 40px 26px repeat-x;
 }
-/* Word band: a woven strip with a kantha running stitch along each edge */
+/* Word band: a plain clay strip with one fine chalk line inside each edge */
 .marquee {
   background: var(--geru);
-  padding: 0.7rem 0;
+  padding: 0;
   transform: rotate(-1.2deg);
   margin: 0.5rem -2rem 0;
-  box-shadow: 0 14px 30px -14px rgb(43 29 20 / 0.6);
-}
-.marquee::before,
-.marquee::after {
-  content: '';
-  display: block;
-  height: 6px;
-  opacity: 0.55;
-  background:
-    linear-gradient(var(--chalk) 0 0) top / 100% 1px no-repeat,
-    repeating-linear-gradient(90deg, var(--chalk) 0 10px, transparent 10px 17px) bottom / 100% 2px no-repeat;
-}
-.marquee::after {
-  transform: scaleY(-1);
+  box-shadow:
+    inset 0 6px 0 var(--geru),
+    inset 0 7px 0 rgb(255 247 234 / 0.35),
+    inset 0 -6px 0 var(--geru),
+    inset 0 -7px 0 rgb(255 247 234 / 0.35),
+    0 14px 30px -14px rgb(43 29 20 / 0.6);
 }
 .marquee__track {
-  padding-block: 0.85rem 0.7rem;
+  padding-block: 1rem;
 }
 .marquee:hover .marquee__track {
   animation-play-state: paused;
@@ -504,7 +553,7 @@
   background-image: url('./img/squiggle-wheat.svg');
 }
 .hero .kicker {
-  background-image: url('./img/squiggle-clay.svg');
+  background-image: url('./img/squiggle-wheat.svg');
   background-position: center bottom;
 }
 .kicker svg {
@@ -560,8 +609,9 @@
   border-top: 0;
   padding: 1rem 1.4rem;
   border-radius: 14px;
-  background: rgb(255 253 248 / 0.7);
-  outline: 1.5px dashed rgb(156 61 28 / 0.35);
+  background: rgb(30 20 12 / 0.38);
+  backdrop-filter: blur(6px);
+  outline: 1.5px dashed rgb(242 196 127 / 0.45);
   outline-offset: -6px;
 }
 
@@ -704,6 +754,7 @@
 
 /* 12 · Legacy: chalk-outlined keepsakes */
 .tl {
+  flex: 0 0 84%;
   padding: 1.2rem 1.2rem 1.6rem;
   border-radius: var(--r);
   background: var(--surface);

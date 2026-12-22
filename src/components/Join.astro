@@ -13,7 +13,11 @@ const s = SECTIONS.join;
     <p class="lead">{s.lead}</p>
     <div class="cta__actions">
       {s.actions.map((a) => (
-        <a class:list={['btn btn--lg', 'primary' in a ? 'btn--primary' : 'btn--ghost']} href={a.href}>
+        <a
+          class:list={['btn btn--lg', 'primary' in a ? 'btn--primary' : 'btn--ghost']}
+          href={a.href}
+          data-open-enquiry={'enquiry' in a ? '' : undefined}
+        >
           {a.label}
           {'arrow' in a && <Icon name="arrow" />}
         </a>
