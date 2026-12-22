@@ -80,12 +80,13 @@ const socialIcon = (id: string) => `i-${id.split('-')[0]}` as IconName;
     />
   </div>
   <div class="footer__partner">
-    <a class="partner-badge" href={TECH_PARTNER.href} rel="noopener">
+    <a class="partner-badge" href={TECH_PARTNER.href} target="_blank" rel="noopener">
       <span class="partner-badge__label">{TECH_PARTNER.label}</span>
       <span class="partner-badge__name">
         {TECH_PARTNER.name}
         <Icon name="arrow" />
       </span>
+      <span class="visually-hidden"> (opens in a new tab)</span>
     </a>
   </div>
   <div class="wrap footer__legal">
