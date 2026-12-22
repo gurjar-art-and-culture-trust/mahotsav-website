@@ -146,6 +146,22 @@ const cabins = Array.from({ length: 12 }, (_, i) => {
     <span style={`background-image: url(${img('crowd-front')})`}></span>
   </div>
 
+  <button type="button" class="scene__tilt" aria-label="फ़ोन घुमाकर मेला देखें" title="फ़ोन घुमाकर मेला देखें" data-scene-tilt hidden>
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <rect x="7" y="3" width="10" height="18" rx="2"></rect>
+      <path d="M11 18h2M3.5 9.5a9 9 0 0 0 0 5M20.5 9.5a9 9 0 0 1 0 5"></path>
+    </svg>
+  </button>
   <button type="button" class="scene__pause" aria-label="एनिमेशन रोकें" title="एनिमेशन रोकें" data-scene-pause>
     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
       <path class="scene__icon-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"></path>

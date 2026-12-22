@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const SECTIONS = ['home', 'about', 'schedule', 'speakers', 'organisers', 'moments', 'news', 'register', 'legacy', 'gallery', 'location'];
+const SECTIONS = ['home', 'about', 'schedule', 'speakers', 'organisers', 'gallery', 'news', 'register', 'location'];
 
 test.describe('home page', () => {
   test('loads without console errors and shows every section in order', async ({ page }) => {
@@ -107,6 +107,5 @@ test.describe('without JavaScript', () => {
   test('shows all content, including every programme day', async ({ page }) => {
     await page.goto('/');
     for (const id of ['d1', 'd2', 'd3']) await expect(page.locator(`#panel-${id}`)).toBeVisible();
-    await expect(page.locator('#legacy .tl').first()).toBeVisible();
   });
 });

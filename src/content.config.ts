@@ -4,8 +4,7 @@ import { file } from 'astro/loaders';
 /** Every entry must say where its copy was taken from. */
 const source = z.string().url();
 /** Path of an image inside src/assets, e.g. "photos/mahotsav5.jpg". */
-const asset = z.string().regex(/^(photos|video|sponsors|people|news)\/[\w.-]+\.(jpe?g|png)$/);
-const hi = /[\u0900-\u097F]/;
+const asset = z.string().regex(/^(photos|sponsors|people|news)\/[\w.-]+\.(jpe?g|png)$/);
 
 const programme = defineCollection({
   loader: file('src/data/programme.json'),
@@ -30,19 +29,26 @@ const programme = defineCollection({
   }),
 });
 
-const stages = defineCollection({
-  loader: file('src/data/stages.json'),
-  schema: z.object({ title: z.string().regex(hi), text: z.string().regex(hi), image: asset, source }),
-});
-
 const timeline = defineCollection({
   loader: file('src/data/timeline.json'),
   schema: z.object({ year: z.string().regex(/^\d{4}$/), title: z.string(), text: z.string(), image: asset.optional(), source }),
 });
 
+/** Home gallery: a bento grid of photos, each opening in a full-screen viewer. */
 const gallery = defineCollection({
   loader: file('src/data/gallery.json'),
-  schema: z.object({ image: asset, alt: z.string().min(5), shape: z.enum(['tall', 'wide', 'square']), source }),
+  schema: z.object({
+    image: asset,
+    alt: z.string().min(5),
+    /** Short line shown on the photo and in the viewer. */
+    caption: z.string(),
+    year: z
+      .string()
+      .regex(/^\d{4}$/)
+      .optional(),
+    shape: z.enum(['big', 'tall', 'wide', 'square']),
+    source,
+  }),
 });
 
 /** Press coverage: newspaper clippings kept by the Trust (shown on this site) and stories on other sites (linked). */
@@ -91,4 +97,4 @@ const people = defineCollection({
   }),
 });
 
-export const collections = { programme, stages, timeline, gallery, news, sponsors, social, people };
+export const collections = { programme, timeline, gallery, news, sponsors, social, people };

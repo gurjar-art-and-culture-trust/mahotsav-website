@@ -17,7 +17,7 @@ const collections = readdirSync(DATA)
 describe('content collections', () => {
   it('finds every collection', () => {
     expect(collections.map((c) => c.file).sort()).toEqual(
-      ['gallery', 'news', 'people', 'programme', 'social', 'sponsors', 'stages', 'timeline'].map((n) => `${n}.json`),
+      ['gallery', 'news', 'people', 'programme', 'social', 'sponsors', 'timeline'].map((n) => `${n}.json`),
     );
   });
 
@@ -101,12 +101,18 @@ describe('colour rules', () => {
 
   it('contains no blue, indigo or purple', () => {
     /* Exceptions: the GACT logo's own sky-blue on the brand stripes only: the loader stripe (#12b0e2, as on
-       the Trust website) and the four-leaf-colour bands under the header and on the enquiry pop-up (#17b0e4). */
+       the Trust website) and the four-leaf-colour bands under the header and on the enquiry pop-up (#17b0e4).
+       Also the site palette (the Gurjar Mahotsav logo's leaf colours and the scroll bar colours, which paint
+       the hero and give each section its wall and accent): it sits in one block marked
+       leaf-colours:start / leaf-colours:end in theme.css, and every other sheet uses its variables. */
+    const leaves = /\/\* leaf-colours:start \*\/[\s\S]*?\/\* leaf-colours:end \*\//;
+    expect(css).toMatch(leaves);
     const site = css
+      .replace(leaves, '')
       .replace(/(\.loader__band \{[^}]*?)#12b0e2/, '$1')
       .replace(/(\.stitch-band::after \{[^}]*?)#17b0e4/, '$1')
       .replace(/(\.enquiry__band \{[^}]*?)#17b0e4/, '$1');
-    expect(site.length).toBe(css.length - 21);
+    expect(site.length).toBe(css.replace(leaves, '').length - 21);
     const colours = [
       ...[...site.matchAll(/#([0-9a-f]{6})\b/gi)].map((m) => {
         const x = m[1]!;
