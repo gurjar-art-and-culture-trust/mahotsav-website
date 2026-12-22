@@ -73,8 +73,8 @@ if (band && !CSS.supports('animation-timeline: scroll()')) {
   paint();
 }
 
-/* Enquiry forms: the pop-up ("Join the Mahotsav" and "Event Enquiry" open it) and the registration card in
-   Find Us. Each checks its fields in place and sends without leaving the page. */
+/* Enquiry forms: the pop-up ("Event Enquiry" opens it), the registration card in Find Us and the full form
+   on /join. Each checks its fields in place and sends without leaving the page. */
 function wireEnquiryForm(form: HTMLFormElement) {
   const status = form.querySelector<HTMLElement>('[data-enquiry-status]')!;
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
@@ -84,25 +84,31 @@ function wireEnquiryForm(form: HTMLFormElement) {
   };
   const showErrors = (errors: Partial<Record<Field, string>>) => {
     for (const name of FIELDS) {
-      const input = form.elements.namedItem(name) as HTMLInputElement | null;
-      if (!input) continue;
-      const id = `${input.id}-error`;
+      const el = form.elements.namedItem(name);
+      if (!el) continue;
+      /* A radio group (the role tiles on /join) reports on its fieldset; a single field on itself. */
+      const group = el instanceof RadioNodeList ? form.querySelector<HTMLElement>(`[data-group="${name}"]`) : (el as HTMLElement);
+      if (!group) continue;
+      const id = `${group.id}-error`;
       document.getElementById(id)?.remove();
-      input.removeAttribute('aria-invalid');
-      input.removeAttribute('aria-describedby');
+      group.removeAttribute('aria-invalid');
+      group.removeAttribute('aria-describedby');
       const message = errors[name];
       if (message) {
         const note = document.createElement('p');
         note.className = 'field__error';
         note.id = id;
         note.textContent = message;
-        input.after(note);
-        input.setAttribute('aria-invalid', 'true');
-        input.setAttribute('aria-describedby', id);
+        if (el instanceof RadioNodeList) group.append(note);
+        else {
+          group.after(note);
+          group.setAttribute('aria-invalid', 'true');
+        }
+        group.setAttribute('aria-describedby', id);
       }
     }
-    const first = FIELDS.find((f) => errors[f] && form.elements.namedItem(f));
-    if (first) (form.elements.namedItem(first) as HTMLElement | null)?.focus();
+    /* Focus the first field with an error in page order (on /join the role tiles come before the name). */
+    form.querySelector<HTMLElement>('[aria-invalid="true"], [data-group][aria-describedby] input')?.focus();
   };
 
   form.addEventListener('submit', (event) => {

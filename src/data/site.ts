@@ -185,6 +185,33 @@ export const SECTIONS = {
     sent: 'Thank you. Your enquiry has been sent, and we will get back to you soon.', // UI
     failed: 'Sorry, your enquiry could not be sent. Please try again, or email us directly.', // UI
   },
+  /* The page /join: the full form that "Join the Mahotsav" opens. */
+  joinPage: {
+    kicker: 'Be Part of the Celebration', // GM
+    kickerHi: 'जुड़िए',
+    title: 'Join Gurjar Mahotsav 2026', // UI
+    lead: 'Come as a visitor, volunteer, artist, exhibitor, institution or partner. Tell us how you would like to take part and the team will get back to you.', // UI
+    roleTitle: 'I would like to join as', // UI
+    roleHint: 'Pick the one that fits you best.', // UI
+    roles: {
+      Visitor: 'Come with family and friends',
+      Volunteer: 'Help run the three days',
+      Artist: 'Perform or show your art',
+      Exhibitor: 'Set up a stall or display',
+      Institution: 'School, college or organisation',
+      Partner: 'Support or sponsor the Mahotsav',
+      'General enquiry': 'Anything else you want to ask',
+    },
+    detailsTitle: 'Your details', // UI
+    button: 'Send my details', // UI
+    nextTitle: 'What happens next', // UI
+    next: [
+      'Fill in the form with how you would like to join.',
+      'The Mahotsav team reads every entry and writes back to you.',
+      'Meet us at Surajkund Mela Ground on 25, 26 & 27 December.',
+    ],
+    askTitle: 'Rather write to us?', // UI
+  },
 } as const;
 
 export const TRUST = {
