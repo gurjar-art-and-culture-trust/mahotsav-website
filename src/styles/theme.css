@@ -945,14 +945,44 @@ html:not(.js) .schedule__panel + .schedule__panel {
    Phones: the title stays at the top, the facts, buttons and countdown sit on the ground, so the statue
    shows in between. */
 /* leaf-colours:start */
-/* The Gurjar Mahotsav logo's leaf colours: the one place they are allowed. */
+/* The site palette: the Gurjar Mahotsav logo's leaf colours and the four scroll bar colours, each with a
+   deep shade for text and a light tint for section walls. The one place these colours are written;
+   everything else uses the variables (the hero here, the sections in sections.css). */
+html {
+  --leaf-pink: #e1456e;
+  --leaf-pink-deep: #b43758;
+  --leaf-pink-tint: #fdeef2;
+  --leaf-orange: #e56038;
+  --leaf-orange-deep: #ac482a;
+  --leaf-orange-tint: #fdf0ea;
+  --leaf-gold: #f0b62f;
+  --leaf-gold-deep: #8a5a00;
+  --leaf-gold-tint: #fff6e3;
+  --leaf-sky: #40add8;
+  --leaf-sky-ink: #10242c;
+  --leaf-violet: #7b5da2;
+  --leaf-plum: #8c3d8f;
+  --leaf-maroon: #9a1326;
+  --leaf-green: #124431;
+  --leaf-green-mid: #1f6b4f;
+  --leaf-green-tint: #e6f4ec;
+  --leaf-green-night: #0f3626;
+  --bar-green: #329570;
+  --bar-gold: #f5b218;
+  --bar-gold-tint: #fff4d6;
+  --bar-pink: #ea3e69;
+  --bar-pink-deep: #b8264d;
+  --bar-sky: #17b0e4;
+  --bar-sky-night: #0d3b52;
+  --bar-sky-mist: #cfe6f0;
+}
 .hero {
-  --leaf-1: #e1456e;
-  --leaf-2: #e56038;
-  --leaf-3: #f0b62f;
-  --leaf-4: #40add8;
-  --leaf-5: #7b5da2;
-  --leaf-6: #8c3d8f;
+  --leaf-1: var(--leaf-pink);
+  --leaf-2: var(--leaf-orange);
+  --leaf-3: var(--leaf-gold);
+  --leaf-4: var(--leaf-sky);
+  --leaf-5: var(--leaf-violet);
+  --leaf-6: var(--leaf-plum);
 }
 /* leaf-colours:end */
 .hero__title {

@@ -102,8 +102,9 @@ describe('colour rules', () => {
   it('contains no blue, indigo or purple', () => {
     /* Exceptions: the GACT logo's own sky-blue on the brand stripes only: the loader stripe (#12b0e2, as on
        the Trust website) and the four-leaf-colour bands under the header and on the enquiry pop-up (#17b0e4).
-       Also the Gurjar Mahotsav logo's leaf colours, which paint the hero title and countdown digits: they
-       sit in one block marked leaf-colours:start / leaf-colours:end in theme.css. */
+       Also the site palette (the Gurjar Mahotsav logo's leaf colours and the scroll bar colours, which paint
+       the hero and give each section its wall and accent): it sits in one block marked
+       leaf-colours:start / leaf-colours:end in theme.css, and every other sheet uses its variables. */
     const leaves = /\/\* leaf-colours:start \*\/[\s\S]*?\/\* leaf-colours:end \*\//;
     expect(css).toMatch(leaves);
     const site = css
