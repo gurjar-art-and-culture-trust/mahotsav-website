@@ -6,9 +6,9 @@ const root = document.documentElement;
 root.classList.add('js');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* Loader (first visit per session), as on the Trust website: the logo draws itself (4.9s, inside the SVG),
-   the progress settles (0.65s more), then it flies
-   into the header logo while the green screen slides up. CSS hides it at 9s whatever happens. */
+/* Loader (first visit per session): the Mahotsav logo writes itself in and its leaves bloom (2.6s, in CSS),
+   it rests a moment, then flies into the header logo while the ivory screen slides up.
+   CSS hides it at 9s whatever happens. */
 const loader = document.querySelector<HTMLElement>('[data-loader]');
 if (loader) {
   const finish = () => {
@@ -20,38 +20,33 @@ if (loader) {
       /* storage blocked: the loader simply plays again next time */
     }
   };
-  const tree = loader.querySelector<HTMLImageElement>('[data-loader-tree]');
-  if (reduce || !tree || getComputedStyle(loader).display === 'none') finish();
+  const mark = loader.querySelector<HTMLElement>('[data-loader-logo]');
+  if (reduce || !mark || getComputedStyle(loader).display === 'none') finish();
   else {
     root.classList.add('intro');
-    const drawn = new Promise<void>((done) => {
-      if (tree.complete) done();
-      else {
-        tree.addEventListener('load', () => done(), { once: true });
-        tree.addEventListener('error', () => done(), { once: true });
-      }
-    }).then(() => new Promise((done) => setTimeout(done, 4900)));
-    const settled = (p: Promise<unknown>) => p.then(() => new Promise((done) => setTimeout(done, 650)));
+    const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
     const loaded = new Promise<void>((done) => {
       if (document.readyState === 'complete') done();
       else addEventListener('load', () => done(), { once: true });
     });
-    void settled(Promise.all([drawn, loaded])).then(() => {
-      const logo = document.querySelector('.brand__logo');
-      if (logo) {
-        /* Same maths as the Trust website: centre to centre, SVG width to logo width. */
-        const a = tree.getBoundingClientRect();
-        const b = logo.getBoundingClientRect();
-        const s = b.width / a.width;
-        const dx = b.left + b.width / 2 - (a.left + a.width / 2);
-        const dy = b.top + b.height / 2 - (a.top + a.height / 2);
-        loader.style.setProperty('--dx', `${dx}px`);
-        loader.style.setProperty('--dy', `${dy}px`);
-        loader.style.setProperty('--s', String(s));
-      }
-      loader.classList.add('is-leaving');
-      setTimeout(finish, 1250);
-    });
+    void Promise.all([wait(2600), loaded])
+      .then(() => wait(450))
+      .then(() => {
+        const logo = document.querySelector('.brand__mark');
+        if (logo) {
+          /* Centre to centre, loader logo width to header logo width. */
+          const a = mark.getBoundingClientRect();
+          const b = logo.getBoundingClientRect();
+          const s = b.width / a.width;
+          const dx = b.left + b.width / 2 - (a.left + a.width / 2);
+          const dy = b.top + b.height / 2 - (a.top + a.height / 2);
+          loader.style.setProperty('--dx', `${dx}px`);
+          loader.style.setProperty('--dy', `${dy}px`);
+          loader.style.setProperty('--s', String(s));
+        }
+        loader.classList.add('is-leaving');
+        setTimeout(finish, 1250);
+      });
   }
 }
 
@@ -198,12 +193,13 @@ if ('IntersectionObserver' in window && !reduce) {
   reveals.forEach((el) => {
     const sibs = [...(el.parentElement?.children ?? [])].filter((c) => c.classList.contains('reveal'));
     const i = sibs.indexOf(el);
-    if (i > 0) el.style.setProperty('--d', `${Math.min(i, 6) * 0.08}s`);
+    if (i > 0) el.style.setProperty('--d', `${Math.min(i, 6) * 0.05}s`);
   });
   const io = new IntersectionObserver(
     (entries) => {
       entries.forEach((e) => {
-        if (e.isIntersecting) {
+        // Also reveal anything already scrolled past (anchor jumps, fast scrolling).
+        if (e.isIntersecting || e.boundingClientRect.bottom < 0) {
           e.target.classList.add('is-in');
           if (e.target.hasAttribute('data-slider')) e.target.querySelectorAll(':scope > .reveal').forEach((c) => c.classList.add('is-in'));
           io.unobserve(e.target);
@@ -270,6 +266,24 @@ if (counters.length && 'IntersectionObserver' in window && !reduce) {
   counters.forEach((el) => io.observe(el));
 }
 
+/* Footer logo and wordmark: write the words, open the leaves and draw the outline the first time each comes into view. */
+document.querySelectorAll<HTMLElement>('[data-logo-anim], [data-mark-anim]').forEach((el) => {
+  if (!('IntersectionObserver' in window) || reduce) {
+    el.classList.add('is-in');
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        el.classList.add('is-in');
+        io.disconnect();
+      }
+    },
+    { threshold: 0.4 },
+  );
+  io.observe(el);
+});
+
 /* Tabs: WAI-ARIA pattern with arrow keys, Home and End. */
 document.querySelectorAll<HTMLElement>('[role="tablist"]').forEach((list) => {
   const tabs = [...list.querySelectorAll<HTMLElement>('[role="tab"]')];
@@ -286,7 +300,14 @@ document.querySelectorAll<HTMLElement>('[role="tablist"]').forEach((list) => {
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => select(tab));
     tab.addEventListener('keydown', (e) => {
-      const map: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+      const map: Record<string, number> = {
+        ArrowRight: i + 1,
+        ArrowDown: i + 1,
+        ArrowLeft: i - 1,
+        ArrowUp: i - 1,
+        Home: 0,
+        End: tabs.length - 1,
+      };
       const to = map[e.key];
       if (to === undefined) return;
       e.preventDefault();

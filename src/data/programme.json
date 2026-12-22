@@ -10,19 +10,25 @@
         "time": "10:00 AM – 12:00 PM",
         "title": "Festival Welcome & Heritage Showcase",
         "text": "Welcome visitors and explore the cultural displays, traditional crafts and heritage spaces.",
-        "tag": "Opening experiences"
+        "tag": "Opening experiences",
+        "image": "photos/mahotsav6.jpg",
+        "alt": "Guests in turbans honoured on stage alongside folk performers"
       },
       {
         "time": "12:00 PM – 3:00 PM",
         "title": "Art, Culture & Community Exhibitions",
         "text": "Discover regional traditions, cuisine, attire, folk expressions and community-led showcases.",
-        "tag": "Culture & heritage"
+        "tag": "Culture & heritage",
+        "image": "photos/gurjarthali1.jpg",
+        "alt": "Young volunteers holding certificates at the Gurjari Thali stall"
       },
       {
         "time": "3:00 PM – 7:00 PM",
         "title": "Folk Performances & Festival Stage",
         "text": "Celebrate the music, dance and creative talent that bring Gurjar heritage to life.",
-        "tag": "Live performances"
+        "tag": "Live performances",
+        "image": "photos/mahotsav4.jpg",
+        "alt": "Folk dancers in bright traditional dress performing outdoors"
       }
     ]
   },
@@ -37,19 +43,25 @@
         "time": "10:00 AM – 1:00 PM",
         "title": "History, Heritage & Knowledge Experiences",
         "text": "Explore stories, exhibits and conversations around Gurjar history and identity.",
-        "tag": "Knowledge & history"
+        "tag": "Knowledge & history",
+        "image": "photos/krantiyatra1-3.jpg",
+        "alt": "Kranti Yatra 2024"
       },
       {
         "time": "1:00 PM – 4:00 PM",
         "title": "Education, Enterprise & Opportunities",
         "text": "Platforms and interactions connecting students, professionals, entrepreneurs and institutions.",
-        "tag": "Learning & enterprise"
+        "tag": "Learning & enterprise",
+        "image": "photos/mahotsav9.jpg",
+        "alt": "Guests presented with mementos at the Mahotsav"
       },
       {
         "time": "4:00 PM – 7:00 PM",
         "title": "Cultural Performances & Community Celebration",
         "text": "Enjoy folk traditions, stage performances and the energy of a shared celebration.",
-        "tag": "Stage & community"
+        "tag": "Stage & community",
+        "image": "photos/mahotsav2.jpg",
+        "alt": "Young performers on the Mahotsav stage"
       }
     ]
   },
@@ -64,20 +76,26 @@
         "time": "10:00 AM – 1:00 PM",
         "title": "Regional Culture & Artisan Showcase",
         "text": "Experience traditional art, food, crafts, attire and the diversity of regional communities.",
-        "tag": "Regional showcase"
+        "tag": "Regional showcase",
+        "image": "photos/mahotsav5.jpg",
+        "alt": "Women in yellow odhnis and traditional attire dancing together"
       },
       {
         "time": "1:00 PM – 4:00 PM",
         "title": "Community Dialogue & Future Initiatives",
         "text": "Connect around social progress, education, collaboration and opportunities for the next generation.",
-        "tag": "Community dialogue"
+        "tag": "Community dialogue",
+        "image": "photos/pr01.jpg",
+        "alt": "Speakers and guests at a Trust community dialogue"
       },
       {
         "time": "4:00 PM – 7:00 PM",
         "title": "Grand Cultural Celebration",
         "text": "Conclude three memorable days with performances and a celebration of shared heritage.",
         "tag": "Closing celebration",
-        "highlight": true
+        "highlight": true,
+        "image": "photos/mahotsav1.jpg",
+        "alt": "A large crowd of families watching the festival stage"
       }
     ]
   }

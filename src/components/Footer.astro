@@ -1,53 +1,76 @@
 ---
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
+import Icon, { type IconName } from './Icon.astro';
 import logo from '../assets/logo.png';
-import { TRUST, FOOTER_NAV, HERO } from '../data/site';
+import { mahotsavLogoSvg } from '../lib/mahotsav-logo';
+import { TRUST, FOOTER_NAV, HERO, EVENT, TECH_PARTNER } from '../data/site';
+interface Props {
+  /** False on pages other than home: in-page links then go back to the home page. */
+  home?: boolean;
+}
+const { home = true } = Astro.props;
+const at = (href: string) => (home || !href.startsWith('#') ? href : `/${href}`);
 const social = await getCollection('social');
+/* "instagram-mahotsav" uses the Instagram mark too. */
+const socialIcon = (id: string) => `i-${id.split('-')[0]}` as IconName;
 ---
 
 <footer class="footer">
   <div class="wrap footer__grid">
-    <div class="footer__about">
-      <Image src={logo} alt="" width={64} height={64} densities={[1, 2]} />
-      <p class="footer__name">{TRUST.name}</p>
-      <p class="footer__tag">{TRUST.tag}</p>
-      <p>{TRUST.about}</p>
+    <div class="footer__brand">
+      <a class="gm-logo" href={at('#home')} aria-label="Gurjar Mahotsav · back to top" data-logo-anim set:html={mahotsavLogoSvg} />
+      <p class="footer__when">
+        {EVENT.dates}
+        <br />
+        {EVENT.venueShort}
+      </p>
     </div>
     <nav aria-label="Footer">
       <h2 class="footer__h">Explore</h2>
       <ul>
         {FOOTER_NAV.map((l) => (
           <li>
-            <a href={l.href}>{l.label}</a>
+            <a href={at(l.href)}>{l.label}</a>
           </li>
         ))}
       </ul>
     </nav>
-    <div>
+    <div class="footer__contact">
       <h2 class="footer__h">Contact the Trust</h2>
       <address>
-        {TRUST.emails.map((e) => (
-          <>
-            <a href={`mailto:${e}`}>{e}</a>
-            <br />
-          </>
-        ))}
-        {TRUST.phones.map((p) => (
-          <>
-            <a href={`tel:${p.tel}`}>{p.label.replaceAll(' ', '\u00a0')}</a>
-            <br />
-          </>
-        ))}
-        {TRUST.address}
+        <ul class="footer__contact-list">
+          {TRUST.emails.map((e) => (
+            <li>
+              <Icon name="i-mail" />
+              <a href={`mailto:${e}`}>{e}</a>
+            </li>
+          ))}
+          <li>
+            <Icon name="i-phone" />
+            <span>
+              {TRUST.phones.map((p, i) => (
+                <>
+                  {i > 0 && ' · '}
+                  <a href={`tel:${p.tel}`}>{p.label.replaceAll(' ', '\u00a0')}</a>
+                </>
+              ))}
+            </span>
+          </li>
+          <li>
+            <Icon name="i-pin" />
+            <span>{TRUST.address}</span>
+          </li>
+        </ul>
       </address>
     </div>
     <nav aria-label="Social media">
       <h2 class="footer__h">Follow</h2>
       <ul class="social">
-        {social.map(({ data }) => (
+        {social.map(({ id, data }) => (
           <li>
             <a href={data.href} rel="noopener">
+              <Icon name={socialIcon(id)} />
               {data.label}
             </a>
           </li>
@@ -55,10 +78,34 @@ const social = await getCollection('social');
       </ul>
     </nav>
   </div>
-  <p class="footer__mark" aria-hidden="true" lang="hi">
-    गुर्जर महोत्सव
-  </p>
-  <p class="wrap footer__legal">
-    © {TRUST.name}. All rights reserved. · {HERO.tagline}
-  </p>
+  <div class="footer__mark" aria-hidden="true" data-mark-anim>
+    <svg viewBox="38 -34 1124 372" focusable="false">
+      <text class="footer__mark-ink" x="600" y="212" lang="hi">
+        <tspan class="footer__mark-w1">गुर्जर</tspan> <tspan class="footer__mark-w2">महोत्सव</tspan>
+      </text>
+      <text class="footer__mark-line" x="600" y="212" lang="hi">
+        <tspan class="footer__mark-w1">गुर्जर</tspan> <tspan class="footer__mark-w2">महोत्सव</tspan>
+      </text>
+    </svg>
+  </div>
+  <div class="footer__partner">
+    <a class="partner-badge" href={TECH_PARTNER.href} rel="noopener">
+      <span class="partner-badge__label">{TECH_PARTNER.label}</span>
+      <span class="partner-badge__name">
+        {TECH_PARTNER.name}
+        <Icon name="arrow" />
+      </span>
+    </a>
+  </div>
+  <div class="wrap footer__legal">
+    <p class="footer__trust">
+      <Image src={logo} alt="" width={36} height={36} densities={[1, 2]} />
+      <span>
+        <b>{TRUST.name}</b> · {TRUST.tag}
+      </span>
+    </p>
+    <p>
+      © {TRUST.name}. All rights reserved. · {HERO.tagline}
+    </p>
+  </div>
 </footer>

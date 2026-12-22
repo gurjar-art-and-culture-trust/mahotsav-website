@@ -1,0 +1,49 @@
+---
+/* Everyone organising Gurjar Mahotsav 2026: the leadership first, then the team. */
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import PersonCard from '../components/PersonCard.astro';
+import Icon from '../components/Icon.astro';
+import { PEOPLE } from '../data/site';
+import { getPeople } from '../lib/people';
+const { leads, team } = await getPeople();
+const o = PEOPLE.organisers;
+const groups = [
+  { id: 'leadership', heading: o.leadsTitle, people: leads, size: 'lg' as const },
+  { id: 'team', heading: o.teamTitle, people: team, size: 'md' as const },
+];
+---
+
+<Base title={`${o.pageTitle} | Gurjar Mahotsav 2026`} description={o.pageLead} loader={false}>
+  <Header slot="header" home={false} />
+  <div class="people-page">
+    <header class="people-page__head">
+      <div class="wrap">
+        <a class="text-link people-page__back" href="/#organisers">
+          <Icon name="arrow" /> Gurjar Mahotsav 2026
+        </a>
+        <p class="kicker">
+          {o.kicker} · <span lang="hi">{o.kickerHi}</span>
+        </p>
+        <h1 class="display">{o.pageTitle}</h1>
+        <p class="lead">{o.pageLead}</p>
+      </div>
+    </header>
+    {groups.map((g, i) => (
+      <section class="people-group" id={g.id} aria-labelledby={`${g.id}-h`}>
+        <div class="wrap">
+          <h2 id={`${g.id}-h`} class="people-group__h">
+            {g.heading} <span>{g.people.length}</span>
+          </h2>
+          <ul class:list={['people', { 'people--leads': g.size === 'lg' }]}>
+            {g.people.map((p) => (
+              <PersonCard person={p} size={g.size} eager={i === 0} />
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))}
+  </div>
+  <Footer slot="footer" home={false} />
+</Base>

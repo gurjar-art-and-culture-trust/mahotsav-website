@@ -1,7 +1,12 @@
 ---
-import { Image } from 'astro:assets';
-import logo from '../assets/logo.png';
 import { NAV, HERO, TRUST } from '../data/site';
+import { mahotsavLogoSvg } from '../lib/mahotsav-logo';
+interface Props {
+  /** False on pages other than home: in-page links then go back to the home page. */
+  home?: boolean;
+}
+const { home = true } = Astro.props;
+const at = (href: string) => (home || !href.startsWith('#') ? href : `/${href}`);
 ---
 
 <aside class="topbar" aria-label="Contact the Trust">
@@ -18,11 +23,10 @@ import { NAV, HERO, TRUST } from '../data/site';
 <header class="site-header" data-header>
   <div class="stitch-band" aria-hidden="true"></div>
   <div class="wrap site-header__inner">
-    <a class="brand" href="#home">
-      <Image class="brand__logo" src={logo} alt="" width={52} height={52} densities={[1, 2]} loading="eager" />
-      <span class="brand__text">
-        <span class="brand__name">Gurjar Mahotsav</span>
-        <span class="brand__tag">{HERO.tagline}</span>
+    <a class="brand" href={at('#home')} aria-label="Gurjar Mahotsav · home">
+      <span class="brand__mark" set:html={mahotsavLogoSvg} />
+      <span class="brand__tag" aria-hidden="true">
+        {HERO.tagline}
       </span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" hidden>
@@ -37,11 +41,11 @@ import { NAV, HERO, TRUST } from '../data/site';
       <ul>
         {NAV.map((item) => (
           <li>
-            <a href={item.href}>{item.label}</a>
+            <a href={at(item.href)}>{item.label}</a>
           </li>
         ))}
         <li class="primary-nav__cta">
-          <a class="btn btn--primary" href="#register" data-open-enquiry>
+          <a class="btn btn--primary" href={at('#register')} data-open-enquiry>
             Join the Mahotsav
           </a>
         </li>

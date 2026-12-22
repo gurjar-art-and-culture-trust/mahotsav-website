@@ -1,0 +1,159 @@
+---
+/* Animated mela behind the hero: Raja Mihir Bhoj as a giant statue in the middle of a moving fair.
+   Ported from the mahotsav-hero (Next.js) scene. It has no text of its own; the hero copy sits on top.
+   Everything is sized in --u (about 1% of the scene's height). hero-scene.ts drives the depth,
+   pauses it off screen and runs the pause button. */
+interface Props {
+  /** Where the statue stands above 860px wide. Always centred below that. */
+  position?: 'left' | 'center' | 'right';
+}
+const { position = 'center' } = Astro.props;
+import '../styles/hero-scene.css';
+
+const base = '/mahotsav-hero';
+const img = (name: string) => `${base}/${name}.webp`;
+const figure = {
+  src: img('raja-mihir-bhoj'),
+  width: 576,
+  height: 1479,
+  alt: 'मेले के बीच ऊँचे चबूतरे पर गुर्जर प्रतिहार राजा मिहिर भोज की विशाल प्रतिमा',
+};
+
+type Actor = { sheet: string; cols: number; rows: number; w: number; h: number; loop: number };
+const ACTORS = {
+  dancerA: { sheet: 'dancer-a', cols: 6, rows: 4, w: 260, h: 280, loop: 1.9 },
+  dancerB: { sheet: 'dancer-b', cols: 6, rows: 4, w: 260, h: 280, loop: 2.2 },
+  drummer: { sheet: 'drummer', cols: 4, rows: 3, w: 240, h: 280, loop: 0.75 },
+  man: { sheet: 'walker-man', cols: 4, rows: 3, w: 200, h: 280, loop: 1.05 },
+  woman: { sheet: 'walker-woman', cols: 4, rows: 3, w: 200, h: 340, loop: 1.15 },
+  flag: { sheet: 'flag', cols: 4, rows: 3, w: 440, h: 680, loop: 1.4 },
+} satisfies Record<string, Actor>;
+type Name = keyof typeof ACTORS;
+
+/** actor, x and y and size in % of scene height (x from the statue), phase */
+const PERFORMERS: [Name, number, number, number, number][] = [
+  ['flag', -33, 17, 31, 0.2],
+  ['flag', 31, 17, 31, 0.7],
+  ['drummer', -47, 11, 13, 0.1],
+  ['dancerA', -37.5, 9.5, 14, 0],
+  ['dancerB', 37.5, 9.5, 14, 0.5],
+  ['drummer', 47, 11, 13, 0.6],
+  ['dancerB', -59, 10, 13.5, 0.3],
+  ['dancerA', 58, 10, 13.5, 0.8],
+];
+/** actor, direction, seconds to cross, how far along it starts, y, size */
+const WALKERS: [Name, 1 | -1, number, number, number, number][] = [
+  ['woman', 1, 44, 0.08, 15.5, 10.5],
+  ['woman', 1, 44, 0.12, 15.2, 10.2],
+  ['man', -1, 40, 0.3, 14.6, 9],
+  ['man', 1, 38, 0.62, 15, 9],
+  ['woman', -1, 46, 0.7, 15.8, 10.4],
+];
+const BIRDS = [
+  [20, 30],
+  [42, 18],
+  [60, 36],
+  [84, 12],
+  [104, 28],
+  [132, 20],
+];
+
+const sprite = (name: Name, phase = 0) => {
+  const a = ACTORS[name];
+  return [
+    `background-image: url(${img(a.sheet)})`,
+    `background-size: ${a.cols * 100}% ${a.rows * 100}%`,
+    `aspect-ratio: ${a.w} / ${a.h}`,
+    `--cols: ${a.cols}`,
+    `--rows: ${a.rows}`,
+    `--loop: ${a.loop}s`,
+    `--phase: ${-phase * a.loop}s`,
+  ].join('; ');
+};
+const cabins = Array.from({ length: 12 }, (_, i) => {
+  const a = (i / 12) * Math.PI * 2;
+  return `left: ${(50 + Math.sin(a) * 43.4).toFixed(3)}%; top: ${(50 - Math.cos(a) * 43.4).toFixed(3)}%; background-image: url(${img('cabin')})`;
+});
+---
+
+<div class:list={['scene', `scene--${position}`]} data-scene>
+  <div class="scene__sky"></div>
+  <div class="scene__hills"></div>
+  <div class="scene__at scene__sun">
+    <img src={img('sun')} alt="" />
+  </div>
+  <svg class="scene__birds" viewBox="0 0 200 60" aria-hidden="true">
+    {BIRDS.map(([x, y], i) => (
+      <g transform={`translate(${x} ${y})`}>
+        <path class="scene__wing" style={`animation-delay: ${-i * 0.23}s`} d="M-8-4Q-4-6 0 0Q4-6 8-4Q4-4 0 2Q-4-4-8-4Z" />
+      </g>
+    ))}
+  </svg>
+  <div class="scene__ground"></div>
+
+  <div class="scene__at scene__wheel">
+    <span class="scene__wheel-legs"></span>
+    <div class="scene__wheel-turn">
+      <img src={img('wheel')} alt="" />
+      {cabins.map((style) => (
+        <span class="scene__cabin" style={style} />
+      ))}
+    </div>
+  </div>
+  <div class="scene__at scene__gate">
+    <img src={img('arch')} alt="" />
+  </div>
+  <div class="scene__at scene__tents">
+    <img src={img('tents')} alt="" />
+  </div>
+  <div class="scene__crowd-back" style={`background-image: url(${img('crowd-back')})`}></div>
+  <div class="scene__walkers">
+    {WALKERS.map(([name, dir, time, start, y, size]) => (
+      <span
+        class="scene__walker"
+        style={`bottom: calc(${y} * var(--u)); height: calc(${size} * var(--u)); --dir: ${dir}; animation-duration: ${time}s; animation-delay: ${-start * time}s`}
+      >
+        <span class="scene__sprite" style={sprite(name, start)} />
+      </span>
+    ))}
+  </div>
+
+  <div class="scene__at scene__monument">
+    <div class="scene__pedestal">
+      <img src={img('pedestal')} alt="" />
+    </div>
+    <div class="scene__statue">
+      <span class="scene__shadow"></span>
+      <img src={figure.src} alt={figure.alt} width={figure.width} height={figure.height} fetchpriority="high" />
+      <span
+        class="scene__uplight"
+        style={`aspect-ratio: ${figure.width} / ${figure.height}; mask-image: url(${figure.src}); -webkit-mask-image: url(${figure.src})`}
+      ></span>
+    </div>
+  </div>
+
+  <div class="scene__performers">
+    {PERFORMERS.map(([name, x, y, size, phase]) => (
+      <span
+        class:list={['scene__performer', { 'scene__flag-left': name === 'flag' && x < 0, 'scene__flag-right': name === 'flag' && x > 0 }]}
+        style={`left: calc(${x} * var(--u)); bottom: calc(${y} * var(--u)); height: calc(${size} * var(--u))`}
+      >
+        <span class="scene__sprite" style={sprite(name, phase)} />
+      </span>
+    ))}
+  </div>
+  <div class="scene__crowd-front">
+    <span style={`background-image: url(${img('crowd-front')})`}></span>
+  </div>
+
+  <button type="button" class="scene__pause" aria-label="एनिमेशन रोकें" title="एनिमेशन रोकें" data-scene-pause>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">
+      <path class="scene__icon-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"></path>
+      <path class="scene__icon-play" d="M7 4v16l13-8z"></path>
+    </svg>
+  </button>
+</div>
+
+<script>
+  import '../scripts/hero-scene';
+</script>

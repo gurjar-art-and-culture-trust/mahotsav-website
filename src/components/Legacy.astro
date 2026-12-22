@@ -27,7 +27,7 @@ const word = await getImage({ src: asset('photos/krantiyatra1.jpg'), width: 1200
     {entries.map(({ data }) => (
       <li class="tl reveal">
         <span class="tl__year">{data.year}</span>
-        <Photo src={asset(data.image)} widths={[320, 560]} sizes="(max-width: 640px) 90vw, 280px" alt="" />
+        {data.image && <Photo src={asset(data.image)} widths={[320, 560]} sizes="(max-width: 640px) 90vw, 280px" alt="" />}
         <h3 lang="hi">{data.title}</h3>
         <p lang="hi">{data.text}</p>
       </li>

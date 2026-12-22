@@ -1,58 +1,109 @@
 ---
 import { getCollection } from 'astro:content';
-import { SECTIONS } from '../data/site';
+import Photo from './Photo.astro';
+import { asset } from '../lib/assets';
+import { EVENT, SECTIONS } from '../data/site';
 const days = await getCollection('programme');
 const s = SECTIONS.programme;
+
+const year = EVENT.start.slice(0, 4);
+const weekday = (date: string, month: string): string =>
+  new Intl.DateTimeFormat('en-IN', { weekday: 'long', timeZone: 'Asia/Kolkata' }).format(
+    new Date(`${date} ${month} ${year} 12:00 GMT+0530`),
+  );
+const fullMonth = (date: string, month: string): string =>
+  new Intl.DateTimeFormat('en-IN', { month: 'long', timeZone: 'Asia/Kolkata' }).format(new Date(`${date} ${month} ${year} 12:00 GMT+0530`));
+/** "10:00 AM – 12:00 PM" → big "10:00", small "AM – 12:00 PM". */
+const split = (time: string): [string, string] => {
+  const i = time.indexOf(' ');
+  return i < 0 ? [time, ''] : [time.slice(0, i), time.slice(i + 1)];
+};
+const [open, close] = EVENT.hours.split(' – ');
+/* A strip of festival bunting along the top edge, in the logo's leaf colours. */
+const flags = ['#d71920', '#e9a93a', '#2e9b6a', '#e94b7a'];
 ---
 
-<section class="section schedule" id="schedule" aria-labelledby="schedule-title">
-  <div class="wrap">
-    <div class="section-head section-head--split reveal">
-      <div>
-        <p class="kicker">{s.kicker}</p>
-        <h2 id="schedule-title" class="display">
-          {s.title}
-        </h2>
+<section class="schedule" id="schedule" aria-labelledby="schedule-title">
+  <svg class="schedule__bunting" viewBox="0 0 1440 34" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <path d="M0 4 Q 360 12 720 4 T 1440 4" fill="none" stroke="#f2c66b" stroke-width="1.5"></path>
+    {Array.from({ length: 48 }, (_, i) => (
+      <path d={`M${4.5 + i * 30} 5 L${25.5 + i * 30} 5 L${15 + i * 30} 28Z`} fill={flags[i % flags.length]} fill-opacity="0.9" />
+    ))}
+  </svg>
+  <div class="wrap schedule__grid">
+    <div class="schedule__intro reveal">
+      <p class="schedule__kicker">{s.kicker}</p>
+      <h2 id="schedule-title" class="schedule__title">
+        {s.title}
+      </h2>
+      <p class="schedule__lead">{s.lead}</p>
+      <div class="schedule__days" role="tablist" aria-label="Festival days" aria-orientation="vertical">
+        {days.map(({ id, data }, i) => (
+          <button
+            role="tab"
+            type="button"
+            id={`tab-${id}`}
+            aria-controls={`panel-${id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            <b>{data.date}</b>
+            <span class="day__text">
+              <span class="day__weekday">{weekday(data.date, data.month)}</span>
+              <span class="day__label">
+                <span class="day__month">{fullMonth(data.date, data.month)} · </span>
+                {data.day}
+              </span>
+            </span>
+            <svg
+              class="day__chev"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <polyline points="9 6 15 12 9 18"></polyline>
+            </svg>
+          </button>
+        ))}
       </div>
-      <p class="lead">{s.lead}</p>
+      <p class="schedule__note">{s.note}</p>
     </div>
-    <div class="tabs" role="tablist" aria-label="Festival days">
-      {days.map(({ id, data }, i) => (
-        <button
-          role="tab"
-          type="button"
-          id={`tab-${id}`}
-          aria-controls={`panel-${id}`}
-          aria-selected={i === 0 ? 'true' : 'false'}
-          tabindex={i === 0 ? 0 : -1}
-        >
-          <small>{data.day}</small>
-          <b>{data.date}</b>
-          <span>{data.month}</span>
-        </button>
-      ))}
-    </div>
-    <div class="panels">
+    <div class="schedule__card reveal">
       {days.map(({ id, data }) => (
-        <div role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} tabindex="0">
-          <h3 class="panel__title">
-            {data.day} · {data.date} {data.month}
-          </h3>
-          <ol class="slots">
-            {data.slots.map((slot) => (
-              <li>
-                <time>{slot.time}</time>
-                <div>
-                  <h4>{slot.title}</h4>
-                  <p>{slot.text}</p>
-                </div>
-                <span class:list={['tag', { 'tag--accent': slot.highlight }]}>{slot.tag}</span>
-              </li>
-            ))}
+        <div class="schedule__panel" role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} tabindex="0">
+          <div class="schedule__head">
+            <h3>
+              {data.day} · {weekday(data.date, data.month)}, {data.date} {fullMonth(data.date, data.month)}
+            </h3>
+            <p>
+              Gates open {open} · Close {close}
+            </p>
+          </div>
+          <ol class="schedule__slots">
+            {data.slots.map((slot, i) => {
+              const [from, until] = split(slot.time);
+              return (
+                <li class:list={['slot', `slot--tone${i % 3}`]}>
+                  <p class="slot__time">
+                    <span class="slot__from">{from}</span> <span class="slot__until">{until}</span>
+                  </p>
+                  <span class="slot__dot" aria-hidden="true" />
+                  <div class="slot__body">
+                    <span class="slot__tag">{slot.tag}</span>
+                    <h4>{slot.title}</h4>
+                    <p>{slot.text}</p>
+                  </div>
+                  {slot.image && <Photo class="slot__img" src={asset(slot.image)} alt={slot.alt ?? ''} widths={[160, 320]} sizes="148px" />}
+                </li>
+              );
+            })}
           </ol>
         </div>
       ))}
     </div>
-    <p class="note">{s.note}</p>
   </div>
 </section>
