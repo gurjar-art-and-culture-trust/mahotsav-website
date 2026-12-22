@@ -1,10 +1,24 @@
 ---
 import Icon from './Icon.astro';
 import { SECTIONS } from '../data/site';
+import '../styles/join-scene.css';
 const s = SECTIONS.join;
 ---
 
 <section class="section register" id="register" aria-labelledby="register-title">
+  <div class="join-scene" aria-hidden="true" data-join-scene>
+    <span class="join-scene__wheel"></span>
+    <span class="join-scene__tents"></span>
+    <span class="join-scene__crowd-back"></span>
+    <span class="join-scene__sprite join-scene__drummer join-scene__drummer--left"></span>
+    <span class="join-scene__sprite join-scene__dancer join-scene__dancer--left"></span>
+    <span class="join-scene__sprite join-scene__dancer join-scene__dancer--right"></span>
+    <span class="join-scene__walk">
+      <span class="join-scene__sprite join-scene__man"></span>
+      <span class="join-scene__sprite join-scene__woman"></span>
+    </span>
+    <span class="join-scene__crowd-front"></span>
+  </div>
   <div class="wrap cta reveal">
     <p class="kicker">{s.kicker}</p>
     <h2 id="register-title" class="display">
@@ -25,3 +39,13 @@ const s = SECTIONS.join;
     </div>
   </div>
 </section>
+
+<script>
+  /* Run the background mela only while the section is on screen. */
+  const scene = document.querySelector<HTMLElement>('[data-join-scene]');
+  if (scene && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => scene.toggleAttribute('data-run', e?.isIntersecting ?? false)).observe(scene);
+  } else {
+    scene?.setAttribute('data-run', '');
+  }
+</script>
