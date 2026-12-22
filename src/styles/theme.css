@@ -5,7 +5,7 @@
 
 /* Schemes */
 
-:is(.topbar, .gallery, .register, .footer, .speakers) {
+:is(.topbar, .gallery, .register, .footer) {
   --bg: #26301a;
   --surface: #323e22;
   --text: #f7efe2;
@@ -260,7 +260,7 @@
 
 /* 5 · Handwritten accents */
 
-:is(.gallery, .register, .footer, .news, .speakers) .kicker,
+:is(.gallery, .register, .footer, .news) .kicker,
 .hero .kicker {
   background-image: url('./img/squiggle-wheat.svg');
 }
@@ -1683,7 +1683,7 @@ html {
   }
 }
 
-/* 20 · People: key speakers (green) and organisers (cream) on the home page, and their own pages */
+/* 20 · People: the pages /speakers and /organisers (the home sections are in people-rails.css) */
 .people {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1861,14 +1861,6 @@ html {
 }
 :is(.organisers, .speakers) .team-strip {
   margin-top: 1rem;
-}
-/* On the green Key Speakers wall the cards and the strip take the darker green surface. */
-.speakers :is(.people--compact, .team-strip) {
-  --card: var(--surface);
-  --card-line: rgb(233 184 114 / 0.35);
-}
-.organisers {
-  background: #fffaf1;
 }
 .team-strip {
   display: flex;

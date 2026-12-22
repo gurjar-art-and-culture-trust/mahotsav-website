@@ -1,33 +1,74 @@
 ---
-/* Home: the Trust's leadership as cards, the rest of the team as a row of portraits, and a link to /organisers. */
+/* Home: the organisers as festival passes on lanyards (design canvas "Speakers H · Festival speaker
+   passes"), drifting on one rail over a saffron-to-red wall; under it the team's faces and /organisers. */
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
-import PersonCard from './PersonCard.astro';
 import { PEOPLE } from '../data/site';
 import { getPeople } from '../lib/people';
 import { asset } from '../lib/assets';
+import '../styles/people-rails.css';
 const { leads, team, organisers } = await getPeople();
 const o = PEOPLE.organisers;
+const onRail = [...leads, ...team];
 ---
 
 <section class="section organisers" id="organisers" aria-labelledby="organisers-title">
-  <div class="wrap">
-    <div class="section-head section-head--split reveal">
-      <div>
-        <p class="kicker">
-          {o.kicker} · <span lang="hi">{o.kickerHi}</span>
-        </p>
-        <h2 id="organisers-title" class="display">
-          {o.title}
-        </h2>
-      </div>
-      <p class="lead">{o.lead}</p>
+  <div class="wrap rails-head reveal">
+    <div>
+      <p class="kicker">
+        {o.kicker} · <span lang="hi">{o.kickerHi}</span>
+      </p>
+      <h2 id="organisers-title" class="display">
+        {o.title}
+      </h2>
     </div>
-    <ul class="people people--compact reveal">
-      {leads.map((p) => (
-        <PersonCard person={p} sizes="96px" />
-      ))}
-    </ul>
+    <div class="rails-head__side">
+      <p class="lead">{o.lead}</p>
+      <button class="rails-toggle" type="button" aria-pressed="false" data-rails-toggle data-pause={o.pause} data-play={o.play}>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"></path>
+        </svg>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M8 5v14l11-7z" fill="currentColor"></path>
+        </svg>
+        <span data-rails-label>{o.pause}</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="rails reveal" role="group" aria-label={o.railLabel}>
+    <div class="rail rail--passes">
+      <ul class="rail__track" style={`--dur: ${onRail.length * 4}s`}>
+        {[false, true].map((copy) =>
+          onRail.map((p, i) => (
+            <li class:list={['pass', `tone-${i % 6}`, { 'pass--tilt': i % 2 }]} aria-hidden={copy ? 'true' : undefined}>
+              <span class="pass__strap" aria-hidden="true" />
+              <div class="pass__card">
+                <div class="pass__top">
+                  <span class="pass__slot" aria-hidden="true" />
+                  <span class="pass__kind">{o.pass}</span>
+                  <span class="pass__fest" lang="hi">
+                    गुर्जर महोत्सव
+                  </span>
+                </div>
+                <div class="pass__body">
+                  <Image src={asset(p.image)} alt="" width={150} height={150} densities={[1, 2]} format="webp" />
+                  <h3>{p.name}</h3>
+                  <span class="pass__role">{p.role ?? p.category}</span>
+                </div>
+                <div class="pass__foot">
+                  <span>{o.passWhen}</span>
+                  <span class="pass__code" aria-hidden="true" />
+                </div>
+              </div>
+            </li>
+          )),
+        )}
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
     <div class="team-strip reveal">
       <ul class="team-strip__faces" aria-label={o.teamTitle}>
         {team.map((p) => (
@@ -38,9 +79,13 @@ const o = PEOPLE.organisers;
           </li>
         ))}
       </ul>
-      <a class="btn btn--ghost" href="/organisers">
+      <a class="btn btn--primary" href="/organisers">
         {o.all} ({organisers.length}) <Icon name="arrow" />
       </a>
     </div>
   </div>
 </section>
+
+<script>
+  import '../scripts/rails';
+</script>

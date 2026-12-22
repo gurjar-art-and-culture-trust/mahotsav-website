@@ -73,11 +73,9 @@ if (band && !CSS.supports('animation-timeline: scroll()')) {
   paint();
 }
 
-/* Enquiry pop-up: "Join the Mahotsav" and "Event Enquiry" open it; it checks fields in place and sends
-   without leaving the page. */
-const dialog = document.querySelector<HTMLDialogElement>('[data-enquiry-dialog]');
-const form = dialog?.querySelector<HTMLFormElement>('[data-enquiry]');
-if (dialog && form && typeof dialog.showModal === 'function') {
+/* Enquiry forms: the pop-up ("Join the Mahotsav" and "Event Enquiry" open it) and the registration card in
+   Find Us. Each checks its fields in place and sends without leaving the page. */
+function wireEnquiryForm(form: HTMLFormElement) {
   const status = form.querySelector<HTMLElement>('[data-enquiry-status]')!;
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const say = (message: string, tone: 'ok' | 'error' | '') => {
@@ -103,30 +101,9 @@ if (dialog && form && typeof dialog.showModal === 'function') {
         input.setAttribute('aria-describedby', id);
       }
     }
-    const first = FIELDS.find((f) => errors[f]);
+    const first = FIELDS.find((f) => errors[f] && form.elements.namedItem(f));
     if (first) (form.elements.namedItem(first) as HTMLElement | null)?.focus();
   };
-
-  for (const trigger of document.querySelectorAll<HTMLElement>('[data-open-enquiry]')) {
-    trigger.addEventListener('click', (event) => {
-      event.preventDefault();
-      /* Close the phone menu first if the button was inside it. */
-      const navToggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
-      if (navToggle?.getAttribute('aria-expanded') === 'true') navToggle.click();
-      dialog.showModal();
-    });
-  }
-  dialog.querySelector('[data-enquiry-close]')?.addEventListener('click', () => dialog.close());
-  /* A click on the dimmed backdrop (outside the panel) closes it too. */
-  dialog.addEventListener('click', (event) => {
-    if (event.target !== dialog) return;
-    const r = dialog.getBoundingClientRect();
-    const inside = event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
-    if (!inside) dialog.close();
-  });
-  dialog.addEventListener('close', () => {
-    if (status.dataset['tone'] === 'ok') say('', '');
-  });
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -160,7 +137,38 @@ if (dialog && form && typeof dialog.showModal === 'function') {
         button.disabled = false;
       });
   });
+  return say;
 }
+
+const dialog = document.querySelector<HTMLDialogElement>('[data-enquiry-dialog]');
+const dialogForm = dialog?.querySelector<HTMLFormElement>('[data-enquiry]');
+if (dialog && dialogForm && typeof dialog.showModal === 'function') {
+  const say = wireEnquiryForm(dialogForm);
+  const status = dialogForm.querySelector<HTMLElement>('[data-enquiry-status]')!;
+  for (const trigger of document.querySelectorAll<HTMLElement>('[data-open-enquiry]')) {
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault();
+      /* Close the phone menu first if the button was inside it. */
+      const navToggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+      if (navToggle?.getAttribute('aria-expanded') === 'true') navToggle.click();
+      dialog.showModal();
+    });
+  }
+  dialog.querySelector('[data-enquiry-close]')?.addEventListener('click', () => dialog.close());
+  /* A click on the dimmed backdrop (outside the panel) closes it too. */
+  dialog.addEventListener('click', (event) => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    const inside = event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
+    if (!inside) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    if (status.dataset['tone'] === 'ok') say('', '');
+  });
+}
+document.querySelectorAll<HTMLFormElement>('[data-enquiry]').forEach((f) => {
+  if (f !== dialogForm) wireEnquiryForm(f);
+});
 
 /* Countdown. Each digit rolls: the old one slides up and out, the new one rolls in, and every change
    takes the next of the logo's six leaf colours (data-c, styled in theme.css). */

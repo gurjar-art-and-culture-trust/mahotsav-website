@@ -85,6 +85,9 @@ export const PEOPLE = {
     lead: 'Leaders, achievers and artists from across the Gurjar community take the Mahotsav stages this year.',
     all: 'See all speakers & artists',
     facesLabel: 'More speakers and artists, one from each category',
+    railsLabel: 'Key speakers of 2026, moving past in two rows',
+    pause: 'Pause the speakers',
+    play: 'Play the speakers',
     pageTitle: 'Speakers & Artists',
     pageLead: 'Everyone announced for Gurjar Mahotsav 2026, grouped by what they do. Tap a category to jump to it.',
   },
@@ -94,6 +97,11 @@ export const PEOPLE = {
     title: 'Organisers',
     lead: 'Gurjar Art & Culture Trust and Team Gurjar Mahotsav, who plan, build and run the three days.',
     all: 'Meet the full team',
+    railLabel: 'The organising team, as festival passes moving past',
+    pass: 'Organiser pass · 2026',
+    passWhen: '25–27 Dec · Surajkund',
+    pause: 'Pause the passes',
+    play: 'Play the passes',
     pageTitle: 'Organisers',
     pageLead: 'The Trust and the team that put Gurjar Mahotsav 2026 together.',
     leadsTitle: 'Leadership',
@@ -163,6 +171,10 @@ export const SECTIONS = {
     title: 'Meet Us Where Heritage Comes Alive.', // GM
     lead: 'Join us at the Surajkund Mela Ground in Faridabad, Haryana, for three days of culture and community.', // GM
     button: 'Get Directions', // GM
+    contactTitle: 'Contact details', // UI
+    mapTitle: 'Find the ground', // UI
+    formTitle: 'Register your interest', // UI
+    formButton: 'Register', // UI
   },
   /* The enquiry pop-up: kicker and title are the Join section's own words; the rest are plain form labels. */
   enquiry: {

@@ -1,0 +1,256 @@
+/* Find Us (#location), kept short: head on one row, a pink contact strip (tone-0), then the map (tone-2
+   green) and the registration form (tone-1 gold) side by side. The tones live in sections.css. The wall
+   keeps the section's own plain tint. Selectors start with
+   "main .location" (or "main .loc-") so they win over the section colours in sections.css. */
+
+main .location {
+  padding-block: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+/* Head: title left, lead right, one row from 900px */
+main .location .location__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 3rem;
+  margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+main .location .location__head .display {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  line-height: 1.05;
+}
+main .location .location__head .lead {
+  margin: 0;
+  max-width: 26rem;
+  font-size: 1rem;
+}
+
+/* Shared card look */
+main .loc-strip,
+main .loc-card {
+  min-width: 0;
+  border-radius: 22px;
+  background: var(--c-bg);
+  color: var(--c-fg);
+  box-shadow: 0 22px 44px -30px rgb(60 20 0 / 0.55);
+}
+main .loc-card__title {
+  margin: 0;
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--c-fg);
+}
+main .loc-strip a,
+main .loc-card a {
+  color: inherit;
+}
+
+/* Contact strip: heading, then five facts in a row on wide screens */
+main .loc-strip {
+  display: grid;
+  gap: 0.9rem 1.5rem;
+  padding: 1.1rem clamp(1.1rem, 2.5vw, 1.6rem);
+  margin-bottom: 1rem;
+}
+main .loc-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem 1.25rem;
+  margin: 0;
+}
+main .loc-facts div {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+main .loc-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--c-sub);
+}
+main .loc-facts dt svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+main .loc-facts dd {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+main .loc-facts a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* Phones: the email gets its own row so it never breaks mid-word */
+main .loc-facts .loc-facts__email {
+  grid-column: 1 / -1;
+  order: 1;
+}
+
+@media (min-width: 700px) {
+  main .loc-facts .loc-facts__email {
+    grid-column: auto;
+    order: 0;
+  }
+  main .loc-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  main .loc-strip {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+  }
+  main .loc-strip .loc-card__title {
+    padding-right: 1.5rem;
+    border-right: 1px solid color-mix(in srgb, var(--c-fg) 30%, transparent);
+  }
+  main .loc-facts {
+    grid-template-columns: auto auto auto auto auto;
+    justify-content: space-between;
+    gap: 0.8rem 1.5rem;
+  }
+}
+
+/* Map and form side by side */
+main .location__row {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 900px) {
+  main .location__row {
+    grid-template-columns: 1fr 1.1fr;
+    align-items: stretch;
+  }
+}
+main .loc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: clamp(1rem, 2vw, 1.25rem);
+}
+main .loc-card__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  min-height: 2.6rem;
+}
+
+/* The card's own button: light on the dark cards, dark on the gold one. */
+main .loc-card__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.15rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--c-chip);
+  color: var(--c-chip-fg) !important;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease);
+}
+main .loc-card__btn:hover,
+main .loc-card__btn:focus-visible {
+  transform: translateY(-2px);
+}
+main .loc-card__btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+main .loc-card__btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Map fills the rest of its card, as tall as the form beside it */
+main .loc-map {
+  flex: 1 1 auto;
+  min-height: 240px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--c-fg) 60%, transparent);
+}
+main .loc-map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  border: 0;
+}
+
+/* Registration form: two columns, "Join as" and the button share the last row */
+main .loc-form {
+  display: grid;
+  gap: 0.7rem 0.75rem;
+}
+main .loc-form .field {
+  gap: 0.25rem;
+}
+main .loc-form .field label {
+  color: var(--c-sub);
+  font-size: 0.68rem;
+}
+main .loc-form .field input,
+main .loc-form .field select {
+  padding: 0.6rem 0.8rem;
+  border-color: rgb(42 21 18 / 0.22);
+  border-radius: 10px;
+  color: #2a1512;
+}
+main .loc-form .field__error {
+  font-size: 0.8rem;
+  color: #7a0f1f;
+}
+main .loc-form__send {
+  display: flex;
+  align-items: flex-end;
+}
+main .loc-form__send .loc-card__btn {
+  width: 100%;
+  padding-block: 0.72rem;
+}
+main .loc-form .enquiry__status {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--c-fg);
+}
+main .loc-form .enquiry__status:empty {
+  display: none;
+}
+
+@media (min-width: 341px) {
+  main .loc-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main .loc-card__btn:hover {
+    transform: none;
+  }
+}

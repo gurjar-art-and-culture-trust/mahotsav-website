@@ -1,55 +1,145 @@
 ---
+/* Find Us, kept short: a pink strip with the contact details across the top, then the map (green) and a
+   short registration form (gold) side by side. The form sends to the same /api/enquiry as the enquiry
+   pop-up (main.ts wires both). Card colours are the leaf tones in sections.css. */
 import Icon from './Icon.astro';
-import { SECTIONS, EVENT } from '../data/site';
+import { SECTIONS, EVENT, TRUST } from '../data/site';
+import { LIMITS, ROLES } from '../lib/enquiry';
+import '../styles/location.css';
 const s = SECTIONS.location;
+const e = SECTIONS.enquiry;
 ---
 
 <section class="section location" id="location" aria-labelledby="location-title">
-  <div class="wrap location__grid">
-    <div class="reveal">
-      <p class="kicker">{s.kicker}</p>
-      <h2 id="location-title" class="display">
-        {s.title}
-      </h2>
+  <div class="wrap">
+    <div class="location__head reveal">
+      <div>
+        <p class="kicker">{s.kicker}</p>
+        <h2 id="location-title" class="display">
+          {s.title}
+        </h2>
+      </div>
       <p class="lead">{s.lead}</p>
-      <dl class="facts">
+    </div>
+
+    <article class="loc-strip tone-0 reveal" aria-labelledby="loc-contact-title">
+      <h3 id="loc-contact-title" class="loc-card__title">
+        {s.contactTitle}
+      </h3>
+      <dl class="loc-facts">
         <div>
-          <dt>Dates</dt>
+          <dt>
+            <Icon name="i-calendar" /> Dates
+          </dt>
           <dd>{EVENT.dates}</dd>
         </div>
         <div>
-          <dt>Opening Hours</dt>
-          <dd>{EVENT.hoursAllDays}</dd>
+          <dt>
+            <Icon name="i-clock" /> Daily hours
+          </dt>
+          <dd>{EVENT.hours}</dd>
         </div>
         <div>
-          <dt>Venue</dt>
-          <dd>{EVENT.venue}</dd>
+          <dt>
+            <Icon name="i-pin" /> Venue
+          </dt>
+          <dd>{EVENT.venueShort}</dd>
         </div>
-        <div>
-          <dt>Organiser</dt>
-          <dd>{EVENT.organiser}</dd>
-        </div>
-        <div>
-          <dt>Event Email</dt>
+        <div class="loc-facts__email">
+          <dt>
+            <Icon name="i-mail" /> Event email
+          </dt>
           <dd>
             <a href={`mailto:${EVENT.email}`}>{EVENT.email}</a>
           </dd>
         </div>
+        <div>
+          <dt>
+            <Icon name="i-phone" /> Phone
+          </dt>
+          <dd>
+            <a href={`tel:${TRUST.phones[0].tel}`}>{TRUST.phones[0].label}</a>
+          </dd>
+        </div>
       </dl>
-      <a class="btn btn--primary btn--lg" href={EVENT.mapsUrl} rel="noopener">
-        {s.button} <Icon name="arrow" />
-      </a>
-    </div>
-    <div class="map reveal">
-      <iframe
-        src={EVENT.mapEmbedUrl}
-        title={`Google Map: ${EVENT.venue}`}
-        width="600"
-        height="600"
-        loading="lazy"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
-      ></iframe>
+    </article>
+
+    <div class="location__row">
+      <article class="loc-card loc-card--map tone-2 reveal" aria-labelledby="loc-map-title" style="--d: 0.1s">
+        <div class="loc-card__bar">
+          <h3 id="loc-map-title" class="loc-card__title">
+            {s.mapTitle}
+          </h3>
+          <a class="loc-card__btn" href={EVENT.mapsUrl} target="_blank" rel="noopener">
+            {s.button} <Icon name="arrow" />
+          </a>
+        </div>
+        <div class="loc-map">
+          <iframe
+            src={EVENT.mapEmbedUrl}
+            title={`Google Map: ${EVENT.venue}`}
+            width="600"
+            height="400"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </article>
+
+      <article class="loc-card loc-card--form tone-1 reveal" aria-labelledby="loc-form-title" style="--d: 0.2s">
+        <div class="loc-card__bar">
+          <h3 id="loc-form-title" class="loc-card__title">
+            {s.formTitle}
+          </h3>
+        </div>
+        <form
+          class="loc-form"
+          method="post"
+          action="/api/enquiry"
+          data-enquiry
+          data-sent={e.sent}
+          data-failed={`${e.failed} (${EVENT.email})`}
+          novalidate
+        >
+          <div class="field">
+            <label for="reg-name">Full name</label>
+            <input id="reg-name" name="name" type="text" autocomplete="name" required maxlength={LIMITS.name} />
+          </div>
+          <div class="field">
+            <label for="reg-phone">Phone</label>
+            <input id="reg-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength={LIMITS.phone} />
+          </div>
+          <div class="field">
+            <label for="reg-email">Email</label>
+            <input id="reg-email" name="email" type="email" autocomplete="email" required maxlength={LIMITS.email} />
+          </div>
+          <div class="field">
+            <label for="reg-city">City / State</label>
+            <input id="reg-city" name="city" type="text" autocomplete="address-level2" required maxlength={LIMITS.city} />
+          </div>
+          <div class="field">
+            <label for="reg-role">Join as</label>
+            <select id="reg-role" name="role" required>
+              <option value="">Choose one</option>
+              {ROLES.map((r) => (
+                <option value={r}>{r}</option>
+              ))}
+            </select>
+          </div>
+          <!-- Spam trap: hidden from people and screen readers, bots fill it in. -->
+          <div class="field--trap" aria-hidden="true">
+            <label for="reg-website">Website</label>
+            <input id="reg-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <div class="loc-form__send">
+            <button class="loc-card__btn" type="submit">
+              {s.formButton} <Icon name="arrow" />
+            </button>
+          </div>
+          <p class="enquiry__status field--wide" role="status" aria-live="polite" data-enquiry-status></p>
+        </form>
+      </article>
     </div>
   </div>
 </section>
