@@ -70,12 +70,6 @@
   font-size: clamp(3.4rem, 14vw, 6.5rem);
   line-height: 1.05;
 }
-.hero__hi .line {
-  display: inline;
-}
-.hero__en {
-  justify-items: center;
-}
 .hero__lede {
   display: none;
   margin-inline: auto;
@@ -85,21 +79,6 @@
   flex-wrap: nowrap;
   gap: 0.6rem;
   justify-content: center;
-}
-.countdown {
-  border-top: 0;
-}
-.countdown__inner {
-  background: #26301a;
-  color: #f7efe2;
-  border-radius: var(--r);
-  padding-inline: clamp(1.25rem, 3vw, 2.5rem);
-
-  --surface: #323e22;
-  --accent: #e9b872;
-  --muted: #dcd2bb;
-  --line: rgb(247 239 226 / 0.18);
-  margin-bottom: 2rem;
 }
 
 /* About */
@@ -296,13 +275,6 @@
 .kicker svg {
   display: none;
 }
-.countdown__label {
-  font-family: var(--font-hand);
-  text-transform: none;
-  letter-spacing: 0.01em;
-  font-size: 1.3rem;
-  font-weight: 700;
-}
 
 /* 6 · Stitched (kantha) buttons and stamps */
 .btn {
@@ -315,24 +287,6 @@
 .btn:focus-visible {
   outline: 3px solid var(--text);
   outline-offset: 3px;
-}
-/* 7 · Hero: clay seal date */
-.hero__hi .line--accent {
-  position: relative;
-}
-.hero__facts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.2rem 1rem;
-  margin: 1rem 0 1.25rem;
-  border-top: 0;
-  padding: 0.6rem 1rem;
-  border-radius: 14px;
-  background: rgb(30 20 12 / 0.38);
-  backdrop-filter: blur(6px);
-  outline: 1.5px dashed rgb(242 196 127 / 0.45);
-  outline-offset: -6px;
 }
 
 /* 9 · About: stamped clay tokens */
@@ -910,27 +864,6 @@ html:not(.js) .schedule__panel + .schedule__panel {
 .hero__title {
   margin-bottom: 0.4rem;
 }
-/* Phones: title at the top, dates and buttons down on the ground, the statue clear in between. */
-.hero__copy > .hero__facts {
-  margin-top: auto;
-}
-.hero__facts > div,
-.hero__facts > div + div,
-.hero__facts > div:nth-child(3) {
-  padding: 0;
-  border-left: 0;
-}
-.hero__facts dt {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-.hero__facts dd {
-  margin: 0;
-  font-size: 0.92rem;
-}
 .hero__actions .btn {
   min-height: 48px;
   padding: 0.7rem 1.1rem;
@@ -941,31 +874,6 @@ html:not(.js) .schedule__panel + .schedule__panel {
 }
 
 @media (min-width: 641px) {
-  .hero__facts {
-    display: grid;
-    gap: 1rem 0;
-    margin: 1.75rem 0 2rem;
-    padding: 1rem 1.4rem;
-  }
-  .hero__facts > div {
-    padding-right: 1.5rem;
-  }
-  .hero__facts > div + div,
-  .hero__facts > div:nth-child(3) {
-    padding-left: 1.5rem;
-    border-left: 1px solid var(--line);
-  }
-  .hero__facts dt {
-    position: static;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    clip-path: none;
-  }
-  .hero__facts dd {
-    margin-top: 0.15rem;
-    font-size: inherit;
-  }
   .hero__actions {
     flex-wrap: wrap;
     gap: 0.9rem;
@@ -1008,9 +916,6 @@ html:not(.js) .schedule__panel + .schedule__panel {
   .hero__copy {
     display: grid;
   }
-  .hero__copy > .hero__facts {
-    margin-top: 1.25rem;
-  }
 }
 
 /* 16 · Scene hero on wide screens: copy on the left, statue on the right */
@@ -1036,112 +941,347 @@ html:not(.js) .schedule__panel + .schedule__panel {
   .hero__title {
     margin-bottom: 1rem;
   }
-  .hero__facts {
-    margin-block: 1.25rem 1.5rem;
-  }
-  .hero__en {
-    justify-items: start;
-  }
   .hero__lede {
     margin-inline: 0;
-  }
-  .hero__facts,
-  .hero__actions {
-    justify-content: start;
   }
   .hero .kicker {
     background-position: left bottom;
   }
 }
 
-/* 17 · Countdown: on phones a glass card just under the mela scene (so the scene shows in full);
-   from 861px a glass strip laid over the bottom of the scene. Both carry a big gold 2026. */
-.hero .countdown {
-  position: relative;
-  padding-top: 1rem;
-  background: linear-gradient(#2b120d, #1f0d0a);
-  color: #fbf3e6;
+/* 17 · Hero title, facts and countdown.
+   The name is painted in the logo's petal colours, with 2026 beside it and the Hindi tagline under it.
+   Dates, venue and hours are icon cards. The countdown sits under the buttons; main.ts rolls each digit
+   and gives it the next petal colour on every change.
+   Phones: the title stays at the top, the facts, buttons and countdown sit on the ground, so the statue
+   shows in between. */
+/* petals:start (the Gurjar Mahotsav logo's petal colours; the one place they are allowed) */
+.hero {
+  --petal-1: #e1456e;
+  --petal-2: #e56038;
+  --petal-3: #f0b62f;
+  --petal-4: #40add8;
+  --petal-5: #7b5da2;
+  --petal-6: #8c3d8f;
 }
-.hero .countdown__inner {
-  --surface: rgb(255 241 214 / 0.08);
-  --accent: #ffd98f;
-  --muted: #efe4d0;
-  --line: rgb(242 196 127 / 0.32);
-
-  margin-bottom: clamp(1rem, 3vh, 1.75rem);
-  padding-block: 1.1rem;
-  background: rgb(31 13 10 / 0.58);
-  backdrop-filter: blur(10px) saturate(1.2);
-  border: 1px solid rgb(242 196 127 / 0.4);
-  outline: 1.5px dashed rgb(242 196 127 / 0.35);
-  outline-offset: -7px;
-  box-shadow: 0 24px 50px -28px rgb(0 0 0 / 0.8);
-}
-.hero .countdown__label {
+/* petals:end */
+.hero__title {
   display: grid;
-  gap: 0.15rem;
-  max-width: none;
-  font-size: 1.15rem;
-  line-height: 1.2;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
 }
-.countdown__year {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: clamp(3.6rem, 9vw, 6.25rem);
-  line-height: 0.9;
-  letter-spacing: 0.02em;
-  background: linear-gradient(#fff1c9, #f6c063 45%, #e07a2c);
+.hero__hi {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0 0.3em;
+}
+.hero__name {
+  background: linear-gradient(
+    100deg,
+    var(--petal-3),
+    var(--petal-2) 18%,
+    var(--petal-1) 34%,
+    var(--petal-6) 50%,
+    var(--petal-4) 66%,
+    var(--petal-3) 84%,
+    var(--petal-2)
+  );
+  background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 6px 22px rgb(242 166 74 / 0.4));
+  text-shadow: none;
+  filter: drop-shadow(0 2px 0 rgb(31 13 10 / 0.55)) drop-shadow(0 8px 26px rgb(31 13 10 / 0.5));
+  animation: petal-flow 14s linear infinite;
 }
-.hero .countdown__units li {
-  background: rgb(255 241 214 / 0.07);
+.hero__year {
+  font-size: 0.62em;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #fff1d6;
 }
-.hero .countdown__units b {
-  font-size: clamp(2.2rem, 4.6vw, 3.3rem);
+.hero__tag {
+  font-family: var(--font-hand);
+  font-size: clamp(1.35rem, 5.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: #ffd98f;
+}
+
+@keyframes petal-flow {
+  to {
+    background-position: 250% 0;
+  }
+}
+
+/* Facts: chips on phones (label hidden), cards from 641px */
+.hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: auto 0 1rem;
+}
+.fact {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 0.45rem;
+  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+  border-radius: 999px;
+  background: rgb(31 13 10 / 0.55);
+  border: 1px solid rgb(242 196 127 / 0.3);
+  backdrop-filter: blur(8px);
+  text-align: start;
+}
+.fact__icon {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--fact-c);
+  color: #fff;
+}
+.fact__icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+.fact--date {
+  --fact-c: var(--petal-1);
+}
+.fact--venue {
+  --fact-c: var(--petal-2);
+}
+.fact--time {
+  --fact-c: var(--petal-4);
+}
+.fact dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.fact dd {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.fact a {
+  color: inherit;
+  text-decoration: underline dotted rgb(242 196 127 / 0.7);
+  text-underline-offset: 3px;
+}
+.fact a:hover {
+  color: #ffd98f;
+}
+
+/* Countdown */
+.countdown {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  margin-top: 0.9rem;
+  text-shadow: none;
+}
+.countdown__label {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffd98f;
+}
+.countdown__fallback,
+.countdown__status {
+  margin: 0;
+  font-weight: 800;
+}
+.countdown__status:empty {
+  display: none;
+}
+.countdown__units {
+  display: none;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.countdown.is-ticking .countdown__units {
+  display: flex;
+}
+.countdown.is-ticking .countdown__fallback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.countdown.is-live .countdown__units,
+.countdown.is-live .countdown__label {
+  display: none;
+}
+.countdown__units li {
+  display: grid;
+  justify-items: center;
+  min-width: 4.1rem;
+  padding: 0.45rem 0.5rem 0.4rem;
+  border-radius: 14px;
+  background: rgb(31 13 10 / 0.6);
+  border: 1px solid rgb(242 196 127 / 0.35);
+  outline: 1.5px dashed rgb(242 196 127 / 0.25);
+  outline-offset: -5px;
+  backdrop-filter: blur(8px);
+}
+.countdown__units b {
+  display: flex;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #ffd98f;
+}
+.countdown__units span {
+  margin-top: 0.15rem;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #efe4d0;
+}
+
+/* One rolling digit: the old one slides up and out while the new one rolls in, in its own colour. */
+.dg {
+  position: relative;
+  display: inline-block;
+  width: 0.62em;
+  height: 1em;
+  overflow: hidden;
+}
+.dg > i {
+  position: absolute;
+  inset: 0;
+  font-style: normal;
+  text-align: center;
+  color: var(--dc, #ffd98f);
+  transition: color 0.6s;
+}
+.dg > i[data-c='1'] {
+  --dc: var(--petal-1);
+}
+.dg > i[data-c='2'] {
+  --dc: var(--petal-2);
+}
+.dg > i[data-c='3'] {
+  --dc: var(--petal-3);
+}
+.dg > i[data-c='4'] {
+  --dc: var(--petal-4);
+}
+.dg > i[data-c='5'] {
+  --dc: var(--petal-5);
+}
+.dg > i[data-c='6'] {
+  --dc: var(--petal-6);
+}
+.dg > i.is-in {
+  animation: dg-in 0.55s var(--ease) both;
+}
+.dg > i.is-out {
+  animation: dg-out 0.55s var(--ease) both;
+}
+
+@keyframes dg-in {
+  from {
+    transform: translateY(100%) rotateX(-70deg);
+    opacity: 0;
+  }
+}
+
+@keyframes dg-out {
+  to {
+    transform: translateY(-100%) rotateX(70deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__name,
+  .dg > i.is-in,
+  .dg > i.is-out {
+    animation: none;
+  }
+}
+
+@media (min-width: 641px) {
+  .hero__facts {
+    gap: 0.6rem;
+    margin-bottom: 1.4rem;
+  }
+  .fact {
+    padding: 0.5rem 1rem 0.5rem 0.5rem;
+    border-radius: 16px;
+    outline: 1.5px dashed rgb(242 196 127 / 0.22);
+    outline-offset: -5px;
+  }
+  .fact__icon {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+  .fact__icon svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+  .fact dt {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #ffd98f;
+  }
+  .fact dd {
+    font-size: 0.95rem;
+  }
+  .countdown {
+    margin-top: 1.25rem;
+  }
+  .countdown__units {
+    gap: 0.6rem;
+  }
+  .countdown__units li {
+    min-width: 5rem;
+  }
+  .countdown__units b {
+    font-size: 2.4rem;
+  }
 }
 
 @media (min-width: 861px) {
-  .hero {
-    display: grid;
+  .hero__hi {
+    justify-content: start;
   }
-  .hero__stage {
-    grid-area: 1 / 1;
-    padding-bottom: var(--countdown-h, 8.5rem);
+  .hero__tag {
+    font-size: clamp(1.4rem, min(2.2vw, 4vh), 2.1rem);
   }
-  .hero .countdown {
-    grid-area: 1 / 1;
-    align-self: end;
-    z-index: 1;
-    padding-top: 0;
-    background: none;
+  .hero__facts {
+    justify-content: start;
+    margin-block: 1.1rem 1.4rem;
   }
-
-  /* The countdown covers the scene's bottom-right corner, so its pause button moves to the top. */
-  .hero .scene__pause {
-    top: 1rem;
-    bottom: auto;
+  .countdown {
+    justify-items: start;
   }
-  .hero .countdown__inner {
-    flex-wrap: nowrap;
-    padding-block: 0.8rem;
-    margin-bottom: clamp(0.75rem, 2vh, 1.5rem);
-  }
-  .countdown__year {
-    font-size: clamp(3rem, 8.5vh, 5.5rem);
-  }
-  .hero .countdown__units b {
-    font-size: clamp(2rem, 5vh, 3rem);
-  }
-  .hero .countdown__label {
-    grid-template-columns: auto auto;
-    align-items: center;
-    column-gap: 1.25rem;
-  }
-  .hero .countdown__label span {
-    max-width: 11rem;
+  .countdown__units b {
+    font-size: clamp(1.9rem, 4.6vh, 2.6rem);
   }
 }
 
@@ -1149,9 +1289,6 @@ html:not(.js) .schedule__panel + .schedule__panel {
 @media (min-width: 861px) and (max-height: 820px) {
   .hero__lede {
     display: none;
-  }
-  .hero__facts {
-    margin-block: 1rem 1.25rem;
   }
 }
 

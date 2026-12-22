@@ -4,7 +4,7 @@ import { Image } from 'astro:assets';
 import Icon, { type IconName } from './Icon.astro';
 import logo from '../assets/logo.png';
 import { mahotsavLogoSvg } from '../lib/mahotsav-logo';
-import { TRUST, FOOTER_NAV, HERO, EVENT, TECH_PARTNER } from '../data/site';
+import { TRUST, FOOTER_NAV, HERO, TECH_PARTNER } from '../data/site';
 interface Props {
   /** False on pages other than home: in-page links then go back to the home page. */
   home?: boolean;
@@ -18,17 +18,9 @@ const socialIcon = (id: string) => `i-${id.split('-')[0]}` as IconName;
 
 <footer class="footer">
   <div class="wrap footer__grid">
-    <div class="footer__brand">
-      <a class="gm-logo" href={at('#home')} aria-label="Gurjar Mahotsav · back to top" data-logo-anim set:html={mahotsavLogoSvg} />
-      <p class="footer__when">
-        {EVENT.dates}
-        <br />
-        {EVENT.venueShort}
-      </p>
-    </div>
     <nav aria-label="Footer">
       <h2 class="footer__h">Explore</h2>
-      <ul>
+      <ul class="footer__nav">
         {FOOTER_NAV.map((l) => (
           <li>
             <a href={at(l.href)}>{l.label}</a>
@@ -78,15 +70,14 @@ const socialIcon = (id: string) => `i-${id.split('-')[0]}` as IconName;
       </ul>
     </nav>
   </div>
-  <div class="footer__mark" aria-hidden="true" data-mark-anim>
-    <svg viewBox="38 -34 1124 372" focusable="false">
-      <text class="footer__mark-ink" x="600" y="212" lang="hi">
-        <tspan class="footer__mark-w1">गुर्जर</tspan> <tspan class="footer__mark-w2">महोत्सव</tspan>
-      </text>
-      <text class="footer__mark-line" x="600" y="212" lang="hi">
-        <tspan class="footer__mark-w1">गुर्जर</tspan> <tspan class="footer__mark-w2">महोत्सव</tspan>
-      </text>
-    </svg>
+  <div class="footer__emblem">
+    <a
+      class="gm-logo gm-logo--emblem"
+      href={at('#home')}
+      aria-label="Gurjar Mahotsav · back to top"
+      data-logo-anim
+      set:html={mahotsavLogoSvg}
+    />
   </div>
   <div class="footer__partner">
     <a class="partner-badge" href={TECH_PARTNER.href} rel="noopener">

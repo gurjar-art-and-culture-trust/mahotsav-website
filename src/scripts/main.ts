@@ -266,8 +266,8 @@ if (counters.length && 'IntersectionObserver' in window && !reduce) {
   counters.forEach((el) => io.observe(el));
 }
 
-/* Footer logo and wordmark: write the words, open the leaves and draw the outline the first time each comes into view. */
-document.querySelectorAll<HTMLElement>('[data-logo-anim], [data-mark-anim]').forEach((el) => {
+/* Footer logos: write the words and open the leaves the first time each comes into view. */
+document.querySelectorAll<HTMLElement>('[data-logo-anim]').forEach((el) => {
   if (!('IntersectionObserver' in window) || reduce) {
     el.classList.add('is-in');
     return;

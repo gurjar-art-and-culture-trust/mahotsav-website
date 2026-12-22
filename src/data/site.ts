@@ -36,8 +36,9 @@ export const META = {
 export const HERO = {
   kicker: 'Gurjar Art & Culture Trust Presents', // GM
   titleHi: ['गुर्जर', 'महोत्सव'],
-  titleEn: 'Gurjar Mahotsav',
-  subtitle: '2026 · The Grand Cultural Celebration', // GM
+  year: '2026',
+  /** Hindi tagline under the name: "a festival of unity". */
+  taglineHi: 'एकता का उत्सव',
   lede: 'A spectacular celebration of Gurjar art, culture, history and heritage. Three days bringing together communities, traditions, folk expressions, education, enterprise and the spirit of unity.', // GM
   primary: 'Explore the Festival', // GM
   secondary: 'Discover Our Story', // GM
@@ -47,8 +48,8 @@ export const HERO = {
 } as const;
 
 export const COUNTDOWN = {
-  label: 'The Countdown to Gurjar Mahotsav', // GM
-  year: '2026',
+  label: 'Countdown to the Mahotsav',
+  units: ['Days', 'Hours', 'Minutes', 'Seconds'],
 } as const;
 
 export const ABOUT = {

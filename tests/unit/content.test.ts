@@ -101,12 +101,17 @@ describe('colour rules', () => {
 
   it('contains no blue, indigo or purple', () => {
     /* Exceptions: the GACT logo's own sky-blue on the brand stripes only: the loader stripe (#12b0e2, as on
-       the Trust website) and the four-leaf-colour bands under the header and on the enquiry pop-up (#17b0e4). */
+       the Trust website) and the four-leaf-colour bands under the header and on the enquiry pop-up (#17b0e4).
+       Also the Gurjar Mahotsav logo's petal colours, which paint the hero title and countdown digits: they
+       sit in one block marked petals:start / petals:end in theme.css. */
+    const petals = /\/\* petals:start \*\/[\s\S]*?\/\* petals:end \*\//;
+    expect(css).toMatch(petals);
     const site = css
+      .replace(petals, '')
       .replace(/(\.loader__band \{[^}]*?)#12b0e2/, '$1')
       .replace(/(\.stitch-band::after \{[^}]*?)#17b0e4/, '$1')
       .replace(/(\.enquiry__band \{[^}]*?)#17b0e4/, '$1');
-    expect(site.length).toBe(css.length - 21);
+    expect(site.length).toBe(css.replace(petals, '').length - 21);
     const colours = [
       ...[...site.matchAll(/#([0-9a-f]{6})\b/gi)].map((m) => {
         const x = m[1]!;
