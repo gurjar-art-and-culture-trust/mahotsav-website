@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 ---
 
 <Base title="Page not found | Gurjar Mahotsav 2026" loader={false}>
-  <Header slot="header" />
+  <Header slot="header" home={false} />
   <section class="section">
     <div class="wrap cta">
       <p class="kicker">404</p>
@@ -17,5 +17,5 @@ import Footer from '../components/Footer.astro';
       </p>
     </div>
   </section>
-  <Footer slot="footer" />
+  <Footer slot="footer" home={false} />
 </Base>

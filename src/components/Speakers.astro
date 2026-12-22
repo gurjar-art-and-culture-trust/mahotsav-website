@@ -1,0 +1,49 @@
+---
+/* Home: the featured key speakers as compact cards, then one face from every category, and a link to /speakers. */
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import PersonCard from './PersonCard.astro';
+import { PEOPLE } from '../data/site';
+import { getPeople } from '../lib/people';
+import { asset } from '../lib/assets';
+const { featured, groups, speakers } = await getPeople();
+const s = PEOPLE.speakers;
+const featuredIds = new Set(featured.map((p) => p.id));
+/* One person per category (not already featured), so the row hints at the range of the full list. */
+const faces = groups.map((g) => g.people.find((p) => !featuredIds.has(p.id))).filter((p) => p !== undefined);
+---
+
+<section class="section speakers" id="speakers" aria-labelledby="speakers-title">
+  <div class="wrap">
+    <div class="section-head section-head--split reveal">
+      <div>
+        <p class="kicker">
+          {s.kicker} · <span lang="hi">{s.kickerHi}</span>
+        </p>
+        <h2 id="speakers-title" class="display">
+          {s.title}
+        </h2>
+      </div>
+      <p class="lead">{s.lead}</p>
+    </div>
+    <ul class="people people--compact reveal">
+      {featured.map((p) => (
+        <PersonCard person={p} tag={p.category} sizes="96px" />
+      ))}
+    </ul>
+    <div class="team-strip reveal">
+      <ul class="team-strip__faces" aria-label={s.facesLabel}>
+        {faces.map((p) => (
+          <li>
+            <a href={`/speakers#p-${p.id}`} title={`${p.name} · ${p.category}`}>
+              <Image src={asset(p.image)} alt={p.name} width={88} densities={[1, 2]} format="webp" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="btn btn--primary" href="/speakers">
+        {s.all} ({speakers.length}) <Icon name="arrow" />
+      </a>
+    </div>
+  </div>
+</section>

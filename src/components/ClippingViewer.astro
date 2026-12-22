@@ -1,0 +1,51 @@
+---
+/* The newspaper clipping viewer: one dialog per page, filled from the clicked card's data-clip attributes. */
+import { SECTIONS } from '../data/site';
+const s = SECTIONS.news;
+---
+
+<dialog class="clip-view" aria-labelledby="clip-view-title" data-clip-view>
+  <div class="clip-view__panel">
+    <header class="clip-view__head">
+      <div>
+        <p class="clip-view__meta" data-clip-view-meta></p>
+        <h2 id="clip-view-title" class="clip-view__title" lang="hi" data-clip-view-title></h2>
+      </div>
+      <button type="button" class="clip-view__close" aria-label="Close" data-clip-view-close>
+        ×
+      </button>
+    </header>
+    <div class="clip-view__scroll">
+      <img alt="" data-clip-view-img />
+    </div>
+    <a class="text-link clip-view__orig" href="/" target="_blank" rel="noopener" data-clip-view-href>
+      {s.original} ↗
+    </a>
+  </div>
+</dialog>
+
+<script>
+  const view = document.querySelector<HTMLDialogElement>('[data-clip-view]');
+  if (view) {
+    const img = view.querySelector<HTMLImageElement>('[data-clip-view-img]')!;
+    const title = view.querySelector<HTMLElement>('[data-clip-view-title]')!;
+    const meta = view.querySelector<HTMLElement>('[data-clip-view-meta]')!;
+    const href = view.querySelector<HTMLAnchorElement>('[data-clip-view-href]')!;
+    document.addEventListener('click', (event) => {
+      const trigger = (event.target as Element).closest<HTMLElement>('[data-clip]');
+      if (!trigger) return;
+      const d = trigger.dataset;
+      img.src = d.clip!;
+      img.alt = `Newspaper clipping: ${d.clipTitle}`;
+      title.textContent = d.clipTitle!;
+      meta.textContent = d.clipMeta!;
+      href.href = d.clipHref!;
+      view.showModal();
+    });
+    view.querySelector('[data-clip-view-close]')?.addEventListener('click', () => view.close());
+    view.addEventListener('click', (event) => {
+      if (event.target === view) view.close();
+    });
+    view.addEventListener('close', () => img.removeAttribute('src'));
+  }
+</script>

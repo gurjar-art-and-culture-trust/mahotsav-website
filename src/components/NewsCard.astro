@@ -1,0 +1,47 @@
+---
+/* One story. A clipping opens in the viewer on this page; a story on another site opens in a new tab. */
+import { Image, getImage } from 'astro:assets';
+import { SECTIONS } from '../data/site';
+import { asset } from '../lib/assets';
+import { when, type Story } from '../lib/news';
+
+interface Props {
+  story: Story;
+}
+const { story: n } = Astro.props;
+const s = SECTIONS.news;
+const src = asset(n.image);
+const clip = n.kind === 'clipping';
+const full = clip ? await getImage({ src, width: Math.min(1400, src.width), format: 'webp' }) : undefined;
+const meta = `${n.publisher} · ${when(n.date)}`;
+const lang = n.lang === 'hi' ? 'hi' : undefined;
+---
+
+<li class:list={['paper', `paper--${n.kind}`]}>
+  <div class="paper__img">
+    <Image
+      src={src}
+      alt=""
+      widths={[320, 640].filter((w) => w <= src.width)}
+      sizes="(min-width: 1100px) 290px, (min-width: 640px) 45vw, 90vw"
+      format="webp"
+    />
+    {n.kind === 'video' && <span class="paper__play" aria-hidden="true" />}
+  </div>
+  <span class="paper__meta">{meta}</span>
+  <h3 lang={lang}>
+    {clip ? (
+      <button type="button" data-clip={full!.src} data-clip-title={n.title} data-clip-meta={meta} data-clip-href={n.href}>
+        {n.title}
+      </button>
+    ) : (
+      <a href={n.href} target="_blank" rel="noopener">
+        {n.title}
+        <span class="visually-hidden"> (opens {n.publisher} in a new tab)</span>
+      </a>
+    )}
+  </h3>
+  <span class="paper__more" aria-hidden="true">
+    {clip ? s.clipping : `${n.kind === 'video' ? s.video : s.article} ${n.publisher}`}
+  </span>
+</li>

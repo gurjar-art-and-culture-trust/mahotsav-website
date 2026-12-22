@@ -5,6 +5,12 @@ import Icon, { type IconName } from './Icon.astro';
 import logo from '../assets/logo.png';
 import { mahotsavLogoSvg } from '../lib/mahotsav-logo';
 import { TRUST, FOOTER_NAV, HERO, EVENT, TECH_PARTNER } from '../data/site';
+interface Props {
+  /** False on pages other than home: in-page links then go back to the home page. */
+  home?: boolean;
+}
+const { home = true } = Astro.props;
+const at = (href: string) => (home || !href.startsWith('#') ? href : `/${href}`);
 const social = await getCollection('social');
 /* "instagram-mahotsav" uses the Instagram mark too. */
 const socialIcon = (id: string) => `i-${id.split('-')[0]}` as IconName;
@@ -13,7 +19,7 @@ const socialIcon = (id: string) => `i-${id.split('-')[0]}` as IconName;
 <footer class="footer">
   <div class="wrap footer__grid">
     <div class="footer__brand">
-      <a class="gm-logo" href="#home" aria-label="Gurjar Mahotsav · back to top" data-logo-anim set:html={mahotsavLogoSvg} />
+      <a class="gm-logo" href={at('#home')} aria-label="Gurjar Mahotsav · back to top" data-logo-anim set:html={mahotsavLogoSvg} />
       <p class="footer__when">
         {EVENT.dates}
         <br />
@@ -25,7 +31,7 @@ const socialIcon = (id: string) => `i-${id.split('-')[0]}` as IconName;
       <ul>
         {FOOTER_NAV.map((l) => (
           <li>
-            <a href={l.href}>{l.label}</a>
+            <a href={at(l.href)}>{l.label}</a>
           </li>
         ))}
       </ul>
@@ -75,12 +81,21 @@ const socialIcon = (id: string) => `i-${id.split('-')[0]}` as IconName;
   <div class="footer__mark" aria-hidden="true" data-mark-anim>
     <svg viewBox="38 -34 1124 372" focusable="false">
       <text class="footer__mark-ink" x="600" y="212" lang="hi">
-        गुर्जर महोत्सव
+        <tspan class="footer__mark-w1">गुर्जर</tspan> <tspan class="footer__mark-w2">महोत्सव</tspan>
       </text>
       <text class="footer__mark-line" x="600" y="212" lang="hi">
-        गुर्जर महोत्सव
+        <tspan class="footer__mark-w1">गुर्जर</tspan> <tspan class="footer__mark-w2">महोत्सव</tspan>
       </text>
     </svg>
+  </div>
+  <div class="footer__partner">
+    <a class="partner-badge" href={TECH_PARTNER.href} rel="noopener">
+      <span class="partner-badge__label">{TECH_PARTNER.label}</span>
+      <span class="partner-badge__name">
+        {TECH_PARTNER.name}
+        <Icon name="arrow" />
+      </span>
+    </a>
   </div>
   <div class="wrap footer__legal">
     <p class="footer__trust">
@@ -91,12 +106,6 @@ const socialIcon = (id: string) => `i-${id.split('-')[0]}` as IconName;
     </p>
     <p>
       © {TRUST.name}. All rights reserved. · {HERO.tagline}
-    </p>
-    <p class="footer__partner">
-      {TECH_PARTNER.label}
-      <a href={TECH_PARTNER.href} rel="noopener">
-        {TECH_PARTNER.name} <Icon name="arrow" />
-      </a>
     </p>
   </div>
 </footer>

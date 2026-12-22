@@ -121,7 +121,6 @@ figure {
 .site-header,
 .topbar,
 .footer,
-.marquee,
 .countdown {
   background-color: var(--bg);
   color: var(--text);
@@ -288,7 +287,7 @@ figure {
 .loader__bg {
   position: absolute;
   inset: 0;
-  background: #1d3315;
+  background: #fbf5ea;
   transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1) 0.15s;
 }
 .loader__band {
@@ -298,16 +297,35 @@ figure {
   height: 6px;
   background: linear-gradient(90deg, #e31b23 0 20%, #2e9470 20% 40%, #f2b118 40% 60%, #e8396a 60% 80%, #12b0e2 80%);
 }
-.loader__tree {
+.loader__logo {
   position: relative;
-  width: min(78vw, 62vh);
-  height: auto;
+  display: block;
+  width: min(72vw, 52vh, 30rem);
   transition: transform 1.1s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.loader__logo svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+/* "गुर्जर" is written left to right, then "महोत्सव", then the leaves bloom one by one. */
+.loader__logo .gm-logo__w1,
+.loader__logo .gm-logo__w2 {
+  animation: loader-write 1s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
+}
+.loader__logo .gm-logo__w2 {
+  animation-delay: 0.65s;
+}
+.loader__logo .gm-logo__leaf {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: loader-bloom 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) calc(1.3s + var(--i) * 45ms) both;
 }
 .loader.is-leaving .loader__bg {
   transform: translateY(-100%);
 }
-.loader.is-leaving .loader__tree {
+.loader.is-leaving .loader__logo {
   transform: translate(var(--dx, 0), var(--dy, 0)) scale(var(--s, 0.1));
 }
 .intro body {
@@ -327,6 +345,22 @@ figure {
 @keyframes lift {
   from {
     transform: translateY(14px);
+  }
+}
+
+@keyframes loader-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes loader-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
   }
 }
 
@@ -831,42 +865,6 @@ html:not(.js) .site-header__inner {
   }
 }
 
-/* Marquee */
-.marquee {
-  position: relative;
-  z-index: 2;
-  overflow: hidden;
-  padding: 1rem 0;
-}
-.marquee__track {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  width: max-content;
-  animation: slide 40s linear infinite;
-}
-.marquee__hi,
-.marquee__en {
-  font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2.6vw, 2rem);
-  line-height: 1.3;
-}
-.marquee__en {
-  color: var(--muted);
-}
-.marquee svg {
-  width: 10px;
-  height: 10px;
-  margin-inline: 1rem;
-  color: var(--accent);
-}
-
-@keyframes slide {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
 /* Section heads */
 .section-head {
   margin-bottom: clamp(2.5rem, 5vw, 4rem);
@@ -893,18 +891,6 @@ html:not(.js) .site-header__inner {
 }
 
 /* About */
-.about__word {
-  position: absolute;
-  right: -2vw;
-  top: 2rem;
-  font-family: var(--font-display);
-  font-size: clamp(8rem, 26vw, 24rem);
-  line-height: 1;
-  color: var(--accent);
-  opacity: 0.06;
-  pointer-events: none;
-  user-select: none;
-}
 .about__grid {
   position: relative;
   display: grid;
@@ -941,21 +927,6 @@ html:not(.js) .site-header__inner {
 .stats__item > span {
   color: var(--muted);
   font-size: 0.95rem;
-}
-.stats__item--big {
-  grid-column: 1 / -1;
-  background: var(--primary);
-  color: var(--on-primary);
-  border: 0;
-}
-.stats__item--big b {
-  color: var(--on-primary);
-  font-size: clamp(3.6rem, 8vw, 5.6rem);
-}
-.stats__item--big > span {
-  color: var(--on-primary);
-  font-size: 1.1rem;
-  font-weight: 600;
 }
 
 .stats__item:last-child {
@@ -1288,27 +1259,19 @@ html:not(.js) .site-header__inner {
   transform: scale(1.06);
 }
 
-/* News */
+/* News: four stories on the home page, every story on /news */
 .papers {
   display: grid;
-  gap: 1.5rem;
-}
-
-@media (min-width: 900px) {
-  .papers {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .paper--lead {
-    grid-column: span 3;
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: 2rem;
-    align-items: center;
-  }
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .paper {
   position: relative;
-  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  padding: 0.8rem 0.8rem 1.1rem;
   background: var(--surface);
   border-radius: 6px;
   box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.45);
@@ -1319,10 +1282,11 @@ html:not(.js) .site-header__inner {
 .paper::before {
   content: '';
   position: absolute;
+  z-index: 1;
   top: -10px;
   left: 50%;
-  width: 80px;
-  height: 22px;
+  width: 70px;
+  height: 20px;
   transform: translateX(-50%) rotate(-2deg);
   background: color-mix(in srgb, var(--accent) 45%, transparent);
 }
@@ -1330,100 +1294,199 @@ html:not(.js) .site-header__inner {
 .paper:focus-within {
   transform: translateY(-4px);
 }
-.paper img {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
+.paper__img {
+  position: relative;
+  margin-bottom: 0.85rem;
   border-radius: 4px;
+  overflow: hidden;
+  background: #efe4d0;
+}
+.paper__img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease);
+}
+.paper--clipping .paper__img img {
+  object-position: top;
+  filter: sepia(0.15);
+}
+.paper:hover .paper__img img {
+  transform: scale(1.04);
+}
+.paper__play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: rgb(255 253 248 / 0.92);
+  box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.6);
+}
+.paper__play::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 54%;
+  transform: translate(-50%, -50%);
+  border-style: solid;
+  border-width: 0.6rem 0 0.6rem 0.95rem;
+  border-color: transparent transparent transparent #9c3d1c;
 }
 .paper__meta {
   display: block;
-  font-size: 0.76rem;
+  font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent);
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.4rem;
 }
 .paper h3 {
+  flex: 1;
+  margin: 0 0 0.75rem;
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: 1.4rem;
-  line-height: 1.35;
-  margin-bottom: 1rem;
+  font-size: 1.12rem;
+  line-height: 1.4;
 }
-.paper--lead h3 {
-  font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3vw, 2.5rem);
-  line-height: 1.25;
+.paper h3 :is(a, button) {
+  all: unset;
+  cursor: pointer;
 }
-.paper h3 a {
-  text-decoration: none;
-}
-.paper h3 a::after {
+.paper h3 :is(a, button)::after {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 2;
 }
-.paper:hover h3 a {
+.paper h3 :is(a, button):focus-visible::after {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+.paper:hover h3 :is(a, button) {
   text-decoration: underline;
   text-decoration-color: var(--accent);
 }
 .paper__more {
-  font-size: 0.8rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.paper__more::after {
+.paper:not(.paper--clipping) .paper__more::after {
   content: ' ↗';
 }
-
-/* Partners */
-.tiers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 3rem;
+.paper--clipping .paper__more::before {
+  content: '⤢ ';
 }
-.tiers li {
-  padding: 0.7rem 1.3rem;
-  border-radius: 999px;
-  border: 1.5px dashed var(--accent);
+.news {
+  padding-block: clamp(3.5rem, 7vw, 5.5rem);
+}
+.news .section-head {
+  margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+.news__all {
+  margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+.news-page .papers {
+  padding-top: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .papers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .papers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Clipping viewer */
+.clip-view {
+  width: min(60rem, 100vw - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #fffdf8;
+  color: #1e1b16;
+  box-shadow: 0 30px 80px -20px rgb(20 12 6 / 0.6);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.clip-view[open] {
+  display: flex;
+}
+.clip-view::backdrop {
+  background: rgb(43 20 12 / 0.75);
+  backdrop-filter: blur(3px);
+}
+.clip-view__panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+.clip-view__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem 0.75rem;
+  border-bottom: 1px solid rgb(156 61 28 / 0.15);
+}
+.clip-view__meta {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  font-size: 0.85rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: #9c3d1c;
 }
-.logos__h {
-  font-family: var(--font-display);
+.clip-view__title {
+  margin: 0;
+  font-family: var(--font-serif);
   font-weight: 400;
+  font-size: clamp(1.1rem, 2.4vw, 1.45rem);
+  line-height: 1.35;
+}
+.clip-view__close {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: #f3e7d6;
+  color: #1e1b16;
   font-size: 1.6rem;
-  margin-bottom: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
 }
-.logos {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-}
-.logos a {
-  display: grid;
-  place-items: center;
-  height: 7rem;
+.clip-view__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   padding: 1rem;
-  border-radius: 18px;
-  background: #fff;
-  border: 1px solid var(--line);
-  transition: transform 0.3s var(--ease);
+  background: #efe4d0;
 }
-.logos a:hover {
-  transform: translateY(-3px);
+.clip-view__scroll img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  box-shadow: 0 10px 30px -14px rgb(0 0 0 / 0.5);
 }
-.logos img {
-  max-height: 4.5rem;
-  width: auto;
-  object-fit: contain;
+.clip-view__orig {
+  padding: 0.75rem 1.25rem;
+  font-size: 0.85rem;
 }
 
 /* Location */
@@ -1620,8 +1683,11 @@ html:not(.js) .site-header__inner {
   }
 }
 
-/* The big outline wordmark: its strokes draw in once it scrolls into view; hovering inks it in gold. */
+/* The big outline wordmark, in the logo's two colours: green गुर्जर (the logo's #144633, lifted so it reads on
+   the dark footer) and pink महोत्सव (#e33f69). Strokes draw in on first view; hovering fills the letters. */
 .footer__mark {
+  --mark-w1: #43a67e;
+  --mark-w2: #e33f69;
   margin: 0 0 0.75rem;
   padding-inline: var(--gutter);
   user-select: none;
@@ -1639,8 +1705,7 @@ html:not(.js) .site-header__inner {
 }
 .footer__mark-line {
   fill: none;
-  stroke: color-mix(in srgb, var(--accent) 55%, transparent);
-  stroke-width: 1.3;
+  stroke-width: 1.4;
   stroke-dasharray: 2600;
   stroke-dashoffset: 0;
   transition:
@@ -1648,15 +1713,37 @@ html:not(.js) .site-header__inner {
     stroke 0.6s ease;
 }
 .footer__mark-ink {
-  fill: color-mix(in srgb, var(--accent) 24%, transparent);
   clip-path: inset(0 100% 0 0);
   transition: clip-path 1.1s cubic-bezier(0.65, 0, 0.35, 1);
 }
 .js .footer__mark:not(.is-in) .footer__mark-line {
   stroke-dashoffset: 2600;
 }
-.footer__mark:hover .footer__mark-line {
-  stroke: var(--accent);
+.footer__mark-line .footer__mark-w1 {
+  stroke: color-mix(in srgb, var(--mark-w1) 75%, transparent);
+}
+.footer__mark-line .footer__mark-w2 {
+  stroke: color-mix(in srgb, var(--mark-w2) 75%, transparent);
+}
+.footer__mark-ink .footer__mark-w1 {
+  fill: color-mix(in srgb, var(--mark-w1) 30%, transparent);
+  transition: fill 0.6s ease;
+}
+.footer__mark-ink .footer__mark-w2 {
+  fill: color-mix(in srgb, var(--mark-w2) 30%, transparent);
+  transition: fill 0.6s ease;
+}
+.footer__mark:hover .footer__mark-line .footer__mark-w1 {
+  stroke: var(--mark-w1);
+}
+.footer__mark:hover .footer__mark-line .footer__mark-w2 {
+  stroke: var(--mark-w2);
+}
+.footer__mark:hover .footer__mark-ink .footer__mark-w1 {
+  fill: var(--mark-w1);
+}
+.footer__mark:hover .footer__mark-ink .footer__mark-w2 {
+  fill: var(--mark-w2);
 }
 .footer__mark:hover .footer__mark-ink {
   clip-path: inset(0 0 0 0);
@@ -1698,21 +1785,87 @@ html:not(.js) .site-header__inner {
 .footer .social a:focus-visible svg {
   transform: translateY(-2px) scale(1.12);
 }
-.footer__partner a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  margin-left: 0.35rem;
-  font-weight: 700;
-  color: var(--text);
-  text-decoration: none;
+.footer__partner {
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--gutter) 1.75rem;
 }
-.footer__partner a:hover {
+/* Technology partner: a centred badge with a gold edge; a light sweeps across it now and then. */
+.partner-badge {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.85rem 2.25rem 0.9rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: 999px;
+  background:
+    radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+    color-mix(in srgb, var(--text) 4%, transparent);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent),
+    0 10px 30px -12px color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+.partner-badge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--text) 22%, transparent) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: badge-sheen 5s ease-in-out 1.5s infinite;
+  pointer-events: none;
+}
+.partner-badge__label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
   color: var(--accent);
 }
-.footer__partner svg {
-  width: 14px;
-  height: 14px;
+.partner-badge__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  line-height: 1.1;
+}
+.partner-badge__name svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--accent);
+  transition: transform 0.3s ease;
+}
+.partner-badge:hover,
+.partner-badge:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent),
+    0 16px 40px -12px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.partner-badge:hover svg,
+.partner-badge:focus-visible svg {
+  transform: translate(3px, -3px);
+}
+
+@keyframes badge-sheen {
+  0%,
+  60% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
 }
 
 /* The Mahotsav logo on an ivory plaque. With JS its words are written in and its leaves open once it
@@ -1831,6 +1984,13 @@ html:not(.js) .site-header__inner {
   .brand__mark .gm-logo__leaf {
     transform: none !important;
   }
+  .partner-badge::after {
+    animation: none;
+  }
+  .partner-badge:hover,
+  .partner-badge:focus-visible {
+    transform: none;
+  }
   *,
   *::before,
   *::after {
@@ -1867,9 +2027,6 @@ html:not(.js) .site-header__inner {
 }
 picture {
   display: contents;
-}
-.marquee-band {
-  overflow: clip visible;
 }
 
 /* Enquiry pop-up */

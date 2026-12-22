@@ -1,0 +1,46 @@
+---
+/* Home: the Trust's leadership as cards, the rest of the team as a row of portraits, and a link to /organisers. */
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import PersonCard from './PersonCard.astro';
+import { PEOPLE } from '../data/site';
+import { getPeople } from '../lib/people';
+import { asset } from '../lib/assets';
+const { leads, team, organisers } = await getPeople();
+const o = PEOPLE.organisers;
+---
+
+<section class="section organisers" id="organisers" aria-labelledby="organisers-title">
+  <div class="wrap">
+    <div class="section-head section-head--split reveal">
+      <div>
+        <p class="kicker">
+          {o.kicker} · <span lang="hi">{o.kickerHi}</span>
+        </p>
+        <h2 id="organisers-title" class="display">
+          {o.title}
+        </h2>
+      </div>
+      <p class="lead">{o.lead}</p>
+    </div>
+    <ul class="people people--compact reveal">
+      {leads.map((p) => (
+        <PersonCard person={p} sizes="96px" />
+      ))}
+    </ul>
+    <div class="team-strip reveal">
+      <ul class="team-strip__faces" aria-label={o.teamTitle}>
+        {team.map((p) => (
+          <li>
+            <a href={`/organisers#p-${p.id}`} title={p.name}>
+              <Image src={asset(p.image)} alt={p.name} width={88} densities={[1, 2]} format="webp" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="btn btn--ghost" href="/organisers">
+        {o.all} ({organisers.length}) <Icon name="arrow" />
+      </a>
+    </div>
+  </div>
+</section>

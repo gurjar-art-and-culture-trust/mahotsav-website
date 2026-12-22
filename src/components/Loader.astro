@@ -1,12 +1,12 @@
 ---
-/* First visit per session: the GACT logo grows like a tree on deep green, then flies into the header logo
-   (the same loader as the Trust website). The animation lives inside the SVG; main.ts runs the exit. */
-import treeUrl from '../assets/loader-tree.svg?url';
+/* First visit per session: on an ivory screen the Gurjar Mahotsav logo writes "गुर्जर", then "महोत्सव",
+   its leaves bloom, and it flies into the header logo. The animation is CSS; main.ts runs the exit. */
+import { mahotsavLogoSvg } from '../lib/mahotsav-logo';
 ---
 
 <div class="loader" aria-hidden="true" data-loader>
   <div class="loader__bg">
     <span class="loader__band"></span>
   </div>
-  <img class="loader__tree" src={treeUrl} alt="" width="1000" height="1000" decoding="async" data-loader-tree />
+  <span class="loader__logo" set:html={mahotsavLogoSvg} data-loader-logo />
 </div>
