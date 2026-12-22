@@ -37,7 +37,7 @@ if (loader) {
       else addEventListener('load', () => done(), { once: true });
     });
     void settled(Promise.all([drawn, loaded])).then(() => {
-      const logo = document.querySelector('.brand__logo');
+      const logo = document.querySelector('.brand__mark');
       if (logo) {
         /* Same maths as the Trust website: centre to centre, SVG width to logo width. */
         const a = tree.getBoundingClientRect();
@@ -198,12 +198,13 @@ if ('IntersectionObserver' in window && !reduce) {
   reveals.forEach((el) => {
     const sibs = [...(el.parentElement?.children ?? [])].filter((c) => c.classList.contains('reveal'));
     const i = sibs.indexOf(el);
-    if (i > 0) el.style.setProperty('--d', `${Math.min(i, 6) * 0.08}s`);
+    if (i > 0) el.style.setProperty('--d', `${Math.min(i, 6) * 0.05}s`);
   });
   const io = new IntersectionObserver(
     (entries) => {
       entries.forEach((e) => {
-        if (e.isIntersecting) {
+        // Also reveal anything already scrolled past (anchor jumps, fast scrolling).
+        if (e.isIntersecting || e.boundingClientRect.bottom < 0) {
           e.target.classList.add('is-in');
           if (e.target.hasAttribute('data-slider')) e.target.querySelectorAll(':scope > .reveal').forEach((c) => c.classList.add('is-in'));
           io.unobserve(e.target);
@@ -270,6 +271,24 @@ if (counters.length && 'IntersectionObserver' in window && !reduce) {
   counters.forEach((el) => io.observe(el));
 }
 
+/* Footer logo and wordmark: write the words, open the leaves and draw the outline the first time each comes into view. */
+document.querySelectorAll<HTMLElement>('[data-logo-anim], [data-mark-anim]').forEach((el) => {
+  if (!('IntersectionObserver' in window) || reduce) {
+    el.classList.add('is-in');
+    return;
+  }
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        el.classList.add('is-in');
+        io.disconnect();
+      }
+    },
+    { threshold: 0.4 },
+  );
+  io.observe(el);
+});
+
 /* Tabs: WAI-ARIA pattern with arrow keys, Home and End. */
 document.querySelectorAll<HTMLElement>('[role="tablist"]').forEach((list) => {
   const tabs = [...list.querySelectorAll<HTMLElement>('[role="tab"]')];
@@ -286,7 +305,14 @@ document.querySelectorAll<HTMLElement>('[role="tablist"]').forEach((list) => {
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => select(tab));
     tab.addEventListener('keydown', (e) => {
-      const map: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+      const map: Record<string, number> = {
+        ArrowRight: i + 1,
+        ArrowDown: i + 1,
+        ArrowLeft: i - 1,
+        ArrowUp: i - 1,
+        Home: 0,
+        End: tabs.length - 1,
+      };
       const to = map[e.key];
       if (to === undefined) return;
       e.preventDefault();

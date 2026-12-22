@@ -42,7 +42,6 @@ export const HERO = {
   primary: 'Explore the Festival', // GM
   secondary: 'Discover Our Story', // GM
   tagline: 'Our Culture · Our Identity · Our Pride', // GM
-  badge: '25 · 26 · 27 DECEMBER ✺ SURAJKUND ✺ 2026 ✺ ',
 } as const;
 
 export const COUNTDOWN = {
@@ -90,15 +89,11 @@ export const SECTIONS = {
     signOff: 'जय गुर्जर समाज – जय गुर्जर संस्कृति', // YT
   },
   programme: {
-    kicker: 'Experience the Mahotsav', // GM
-    title: 'Three Days. Endless Experiences.', // GM
-    lead: 'A festival platform spanning cultural performances, heritage showcases, knowledge exchange and community participation.', // GM
-    note: '*Indicative experience framework for website presentation, not the confirmed official stage schedule. Final programme, performers and timings will be announced by the organisers.', // GM
-  },
-  initiatives: {
-    kicker: 'The Spirit of Our People', // GM
-    title: ['More Than a Festival.', 'A Living Heritage.'], // GM
-    lead: 'Discover the initiatives and cultural expressions associated with Gurjar Art & Culture Trust.', // GM
+    // Design canvas (design-ui); the note keeps GM's disclaimer.
+    kicker: 'Festival programme · कार्यक्रम',
+    title: 'Three days. Endless experiences.',
+    lead: 'Pick a day to see what is happening, hour by hour.',
+    note: '*Indicative programme. Final stage-wise timings and performers will be announced by the organisers.',
   },
   legacy: {
     kicker: 'गुर्जर ब्लॉग्स', // TRUST
@@ -171,20 +166,25 @@ export const TRUST = {
   website: 'https://gurjarartandculturetrust.com/',
 } as const;
 
+/** Credit in the footer, as the user asked. */
+export const TECH_PARTNER = {
+  label: 'Tech partner',
+  name: 'Softles',
+  href: 'https://www.softles.in/',
+} as const;
+
 export const NAV = [
   { href: '#about', label: 'About' },
   { href: '#schedule', label: 'Highlights' },
-  { href: '#activities', label: 'Culture' },
-  { href: '#gallery', label: 'Gallery' },
   { href: '#news', label: 'News' },
+  { href: '#gallery', label: 'Gallery' },
   { href: '#location', label: 'Location' },
 ] as const;
 
 export const FOOTER_NAV = [
   { href: '#about', label: 'About the Mahotsav' },
   { href: '#schedule', label: 'Festival Highlights' },
-  { href: '#activities', label: 'Trust Initiatives' },
-  { href: '#gallery', label: 'Gallery' },
   { href: '#news', label: 'News & Media' },
+  { href: '#gallery', label: 'Gallery' },
   { href: 'https://gurjarartandculturetrust.com/donateQR.html', label: 'Donate / Support' },
 ] as const;

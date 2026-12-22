@@ -1,14 +1,8 @@
 ---
-import Photo from './Photo.astro';
 import { getImage } from 'astro:assets';
 import Icon from './Icon.astro';
 import { HERO, EVENT, COUNTDOWN } from '../data/site';
 import { asset } from '../lib/assets';
-const photos = {
-  main: asset('photos/mahotsav5.jpg'),
-  a: asset('photos/mahotsav4.jpg'),
-  b: asset('photos/mahotsav6.jpg'),
-};
 // Hero backdrop: the Mahotsav crowd, shown clearly under a warm dark overlay.
 const backdrop = asset('photos/mahotsav7.jpg');
 const [bdWideAvif, bdWideWebp, bdPhoneAvif, bdPhoneWebp] = await Promise.all([
@@ -61,37 +55,6 @@ const [bdWideAvif, bdWideWebp, bdPhoneAvif, bdPhoneWebp] = await Promise.all([
         <a class="btn btn--ghost btn--lg" href="#about">
           {HERO.secondary}
         </a>
-      </div>
-    </div>
-    <div class="hero__collage">
-      <figure class="frame frame--a">
-        <Photo
-          src={photos.a}
-          widths={[240, 480]}
-          sizes="(max-width: 640px) 40vw, 260px"
-          alt="Folk dancers in traditional dress performing outdoors"
-        />
-      </figure>
-      <figure class="frame frame--main">
-        <Photo
-          src={photos.main}
-          widths={[320, 480, 720]}
-          sizes="(max-width: 640px) 45vw, 340px"
-          alt="Women in yellow odhnis and traditional attire dancing at Gurjar Mahotsav"
-          loading="eager"
-          fetchpriority="high"
-        />
-      </figure>
-      <figure class="frame frame--b">
-        <Photo src={photos.b} widths={[240, 480]} sizes="260px" alt="Guests in turbans honoured on stage alongside folk performers" />
-      </figure>
-      <div class="badge" aria-hidden="true">
-        <svg viewBox="0 0 160 160" class="badge__ring">
-          <text>
-            <textPath href="#badge-circle">{HERO.badge}</textPath>
-          </text>
-        </svg>
-        <span class="badge__core">2026</span>
       </div>
     </div>
   </div>

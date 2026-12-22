@@ -1,12 +1,11 @@
 /* Mitti theme: clay, terracotta, wheat and mehendi green on a plastered mud wall.
    Originally design variation 3 · Mitti
    Earth and hearth: clay, terracotta, wheat and deep mehendi green on raw sand.
-   The Trust logo opens the page, the hero is a scrapbook of polaroids, initiatives are
-   pinned photo cards and the legacy is a grid of keepsakes. */
+   The Trust logo opens the page, the hero is a scrapbook of polaroids and the legacy is a grid of keepsakes. */
 
 /* Schemes */
 
-:is(.topbar, .stages, .legacy, .register, .footer) {
+:is(.topbar, .stages, .gallery, .register, .footer) {
   --bg: #26301a;
   --surface: #323e22;
   --text: #f7efe2;
@@ -32,7 +31,7 @@
 /* Hero: centred type with scattered polaroids */
 /* Photo hero: the Mahotsav crowd behind the title, under a warm dark overlay.
    The backdrop shares the copy's grid cell, bleeds to the screen edges and fades into the
-   mud wall at the bottom, where the polaroids overlap it. */
+   mud wall at the bottom. */
 .hero__backdrop {
   grid-area: 1 / 1;
   place-self: stretch;
@@ -84,75 +83,6 @@
 .hero__actions {
   justify-content: center;
 }
-.hero__collage {
-  grid-row: 2;
-  aspect-ratio: auto;
-  width: min(100%, 60rem);
-  height: 15rem;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-.frame {
-  position: relative;
-  inset: auto;
-  height: 88%;
-  width: auto;
-  aspect-ratio: 4 / 5;
-  background: #fffdf8;
-  padding: 7px 7px 28px;
-  border: 0;
-  outline: 0;
-  border-radius: 4px;
-  box-shadow: 0 24px 50px -20px rgb(43 29 20 / 0.55);
-}
-.frame img {
-  border-radius: 2px;
-}
-.frame--a {
-  order: 1;
-  transform: rotate(-6deg) translateX(8%);
-  z-index: 1;
-}
-.frame--main {
-  order: 2;
-  transform: rotate(2deg);
-  z-index: 2;
-}
-.frame--b {
-  display: none;
-  order: 3;
-  transform: rotate(8deg) translateX(-14%);
-  z-index: 1;
-}
-.frame::after {
-  content: '';
-  position: absolute;
-  top: -10px;
-  left: 50%;
-  width: 70px;
-  height: 20px;
-  transform: translateX(-50%) rotate(-3deg);
-  background: rgb(233 184 114 / 0.75);
-}
-.js .frame {
-  animation: none;
-}
-.badge {
-  right: 0;
-  bottom: 4%;
-  z-index: 3;
-  width: 6.5rem;
-}
-.badge__core {
-  border-radius: 8px;
-  transform: rotate(-8deg);
-  background: #26301a;
-  color: #e9b872;
-}
-.badge__ring text {
-  fill: #26301a;
-}
 .countdown {
   border-top: 0;
 }
@@ -191,127 +121,6 @@
   background: #b4532a;
   color: #fff7ee;
   box-shadow: 0 0 0 6px rgb(180 83 42 / 0.35);
-}
-
-/* Initiatives: pinned polaroid cards */
-/* Phones: less space around the section so it fits in fewer screens */
-.activities {
-  padding-block: 3.5rem 3rem;
-}
-.activities .section-head {
-  margin-bottom: 1.5rem;
-}
-.activities .section-head .lead {
-  margin-top: 0.8rem;
-}
-
-@media (min-width: 701px) {
-  .activities {
-    padding-block: clamp(5rem, 10vw, 8.5rem);
-  }
-  .activities .section-head {
-    margin-bottom: clamp(2.5rem, 5vw, 4rem);
-  }
-  .activities .section-head .lead {
-    margin-top: 1.2rem;
-  }
-}
-
-@media (min-width: 701px) {
-  .pillars {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: 1.75rem;
-  }
-}
-.pillar {
-  position: relative;
-  padding: 8px 8px 0.6rem;
-  border-radius: 6px;
-  background: #fffdf8;
-  color: var(--text);
-  box-shadow: 0 24px 50px -26px rgb(43 29 20 / 0.6);
-  transition: transform 0.4s var(--ease);
-}
-.pillar:nth-child(odd) {
-  transform: rotate(-1.5deg);
-}
-.pillar:nth-child(even) {
-  transform: rotate(1.5deg);
-}
-.pillar:hover,
-.pillar:focus-within {
-  transform: rotate(0) translateY(-6px);
-}
-.pillar__img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: 3px;
-  margin-bottom: 0.7rem;
-}
-.pillar__glyph {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  line-height: 1.2;
-  color: var(--accent);
-  padding-inline: 0.4rem;
-  margin-bottom: 0.1rem;
-}
-.pillar__body {
-  padding-inline: 0.4rem;
-}
-.pillar h3 {
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  margin-bottom: 0.3rem;
-}
-.pillar p {
-  margin-bottom: 0.2rem;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
-@media (min-width: 701px) {
-  .pillar {
-    padding: 12px 12px 1.6rem;
-  }
-  .pillar__img {
-    aspect-ratio: 4 / 3;
-    margin-bottom: 1.1rem;
-  }
-  .pillar__glyph {
-    font-size: 1.6rem;
-    padding-inline: 0.5rem;
-    margin-bottom: 0.3rem;
-  }
-  .pillar__body {
-    padding-inline: 0.5rem;
-  }
-  .pillar h3 {
-    font-size: 1.4rem;
-    margin-bottom: 0.5rem;
-  }
-  .pillar p {
-    margin-bottom: 1em;
-    font-size: inherit;
-    line-height: inherit;
-  }
-}
-.pillar a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  font-weight: 800;
-  color: var(--accent);
-  text-decoration: none;
-}
-.pillar a svg {
-  width: 16px;
-  height: 16px;
 }
 
 /* Legacy (blogs): a swipe slider on phones, a keepsake grid from 701px */
@@ -375,10 +184,6 @@
 .paper :focus-visible {
   outline-color: #9c3d1c;
 }
-.tabs [role='tab'],
-.btn {
-  border-radius: 12px;
-}
 
 @media (min-width: 1100px) {
   .timeline {
@@ -411,29 +216,6 @@
   min-width: 0;
 }
 
-@media (min-width: 641px) {
-  .hero__collage {
-    height: clamp(16rem, 34vw, 26rem);
-  }
-  .frame {
-    height: 92%;
-    padding: 10px 10px 42px;
-  }
-  .frame--main {
-    height: 100%;
-  }
-  .frame--b {
-    display: block;
-  }
-  .frame--a {
-    transform: rotate(-7deg) translateX(14%);
-  }
-  .badge {
-    width: 8rem;
-    right: 6%;
-  }
-}
-
 /* =====================================================================
    Mitti · round 2: the plastered mud wall
    ===================================================================== */
@@ -456,18 +238,13 @@
   --chalk: #fff7ea;
   --geru: #8a3517;
 }
-:is(.stages, .register, .legacy)::before {
+:is(.stages, .register, .gallery)::before {
   background: var(--chalk);
   opacity: 0.07;
 }
 .about::before {
   left: -12rem;
   bottom: -10rem;
-}
-.schedule::before {
-  right: -13rem;
-  top: -9rem;
-  width: 40rem;
 }
 .stages::before {
   right: -10rem;
@@ -520,7 +297,7 @@
   content: '';
   display: block;
   height: 26px;
-  margin-top: 2.4rem;
+  margin-top: 1.6rem;
   opacity: 0.35;
   background: #e9b872;
   -webkit-mask: url('./img/border.svg') left / 40px 26px repeat-x;
@@ -548,7 +325,7 @@
 
 /* 5 · Handwritten accents */
 
-:is(.stages, .legacy, .register, .footer, .news) .kicker,
+:is(.stages, .gallery, .register, .footer, .news) .kicker,
 .hero .kicker {
   background-image: url('./img/squiggle-wheat.svg');
 }
@@ -579,7 +356,6 @@
   outline: 3px solid var(--text);
   outline-offset: 3px;
 }
-.tag,
 .tiers li {
   border-radius: 4px;
   border: 2px solid var(--accent);
@@ -594,12 +370,6 @@
 .tiers li:nth-child(even) {
   transform: rotate(1.5deg);
 }
-.tag--accent {
-  background: var(--accent);
-  color: var(--on-primary);
-  box-shadow: none;
-}
-
 /* 7 · Hero: clay seal date */
 .hero__hi .line--accent {
   position: relative;
@@ -613,105 +383,6 @@
   backdrop-filter: blur(6px);
   outline: 1.5px dashed rgb(242 196 127 / 0.45);
   outline-offset: -6px;
-}
-
-/* 8 · Programme as a bahi-khata (red-cloth ledger) */
-.tabs {
-  flex-wrap: nowrap;
-  gap: 0.35rem;
-  margin-bottom: 0;
-  padding-left: 0.5rem;
-}
-.tabs [role='tab'] {
-  -webkit-mask: none;
-  mask: none;
-  border-radius: 10px 10px 0 0;
-  flex: 1;
-  min-width: 0;
-  padding: 0.6rem 0.4rem 0.7rem;
-  background: #e3cfb1;
-}
-.tabs [role='tab'][aria-selected='true'] {
-  background: #8a2a10;
-  color: #fff7ee;
-  box-shadow:
-    inset 0 0 0 5px #8a2a10,
-    inset 0 0 0 6.5px rgb(255 217 166 / 0.5);
-}
-.tabs [role='tab'][aria-selected='true'] small {
-  color: #ffd9a6;
-}
-.tabs [role='tab'] b {
-  font-size: 2rem;
-}
-.panels {
-  position: relative;
-  padding: 2.2rem clamp(1.25rem, 3vw, 2.8rem) 2rem clamp(1.5rem, 4vw, 3.6rem);
-  background: #fffcf4;
-  border-radius: 6px 18px 18px 6px;
-  border-left: 16px solid #8a2a10;
-  box-shadow:
-    0 30px 60px -30px rgb(43 29 20 / 0.55),
-    inset 4px 0 0 #6d200c;
-  background-image: repeating-linear-gradient(transparent 0 31px, rgb(120 90 60 / 0.13) 31px 32px);
-}
-.panels::before {
-  content: '';
-  position: absolute;
-  left: -11px;
-  top: 14px;
-  bottom: 14px;
-  border-left: 2px dashed rgb(255 217 166 / 0.55);
-}
-.panel__title {
-  font-family: var(--font-hand);
-  font-size: 1.4rem;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.slots li {
-  border-color: rgb(120 90 60 / 0.18);
-}
-.slots time {
-  font-family: var(--font-hand);
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: #9c3d1c;
-}
-
-@media (min-width: 561px) {
-  .tabs {
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    padding-left: 1rem;
-  }
-  .tabs [role='tab'] {
-    flex: 0 1 auto;
-    min-width: 6.8rem;
-    padding: 0.7rem 1.4rem 0.8rem;
-  }
-  .tabs [role='tab'] b {
-    font-size: 2.5rem;
-  }
-}
-
-/* The ledger's red margin rule only fits once the time column sits beside the slot text. */
-@media (min-width: 820px) {
-  .panels {
-    background-image:
-      linear-gradient(
-        90deg,
-        transparent calc(clamp(1.5rem, 4vw, 3.6rem) + 12.4rem),
-        rgb(179 38 30 / 0.35) 0 calc(clamp(1.5rem, 4vw, 3.6rem) + 12.5rem),
-        transparent 0 calc(clamp(1.5rem, 4vw, 3.6rem) + 12.8rem),
-        rgb(179 38 30 / 0.35) 0 calc(clamp(1.5rem, 4vw, 3.6rem) + 12.9rem),
-        transparent 0
-      ),
-      repeating-linear-gradient(transparent 0 31px, rgb(120 90 60 / 0.13) 31px 32px);
-  }
-  .tabs {
-    padding-left: 2.4rem;
-  }
 }
 
 /* 9 · About: stamped clay tokens */
@@ -764,6 +435,10 @@
 }
 .tl img {
   border-radius: 4px;
+}
+/* The 2026 card keeps its terracotta fill on the light wall (the .tl rule above would repaint it). */
+.tl.tl--now {
+  background: var(--primary);
 }
 
 /* 14 · Gallery: taped prints */
@@ -885,4 +560,406 @@
 }
 .register .kicker {
   background-position: center bottom;
+}
+
+/* 15 · Programme (design-ui canvas): maroon band, day picker on the left, ivory timeline card */
+.schedule {
+  --pg-bg: #4a0e12;
+  --pg-gold: #f2c66b;
+  --pg-amber: #e9a93a;
+  --pg-red: #d71920;
+  --pg-ivory: #fbf5ea;
+  --pg-ink: #4a0e12;
+  --pg-body: #5a4034;
+  --pg-soft: #7a5a48;
+  --pg-rule: #eadbc4;
+  --pg-serif: 'Fraunces', Georgia, serif;
+
+  position: relative;
+  overflow: hidden;
+  background: var(--pg-bg);
+  color: #fff6e6;
+}
+.schedule::before {
+  content: none;
+}
+.schedule__bunting {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 26px;
+}
+.schedule__grid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-block: 4.5rem 3.5rem;
+}
+.schedule__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+.schedule__kicker {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--pg-gold);
+}
+.schedule__title {
+  margin: 0;
+  font-family: var(--pg-serif);
+  font-weight: 600;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.08;
+  color: #fff6e6;
+}
+.schedule__lead {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #e8cfc0;
+}
+.schedule__note {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: #d8b9a8;
+}
+
+/* Day picker: three across on phones, a stacked list beside the card on wide screens. */
+.schedule__days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+html:not(.js) .schedule__days {
+  display: none;
+}
+.schedule__days [role='tab'] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.75rem 0.25rem;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid #7a3a38;
+  border-radius: 16px;
+  background: transparent;
+  color: #fff6e6;
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+}
+.schedule__days [role='tab']:hover {
+  border-color: var(--pg-amber);
+}
+.schedule__days [role='tab']:focus-visible {
+  outline: 3px solid var(--pg-gold);
+  outline-offset: 3px;
+}
+.schedule__days b {
+  font-family: var(--pg-serif);
+  font-weight: 700;
+  font-size: 2.125rem;
+  line-height: 1;
+  color: var(--pg-gold);
+}
+.day__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.day__weekday {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.day__label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #d8b9a8;
+}
+.day__month,
+.day__chev {
+  display: none;
+}
+.schedule__days [role='tab'][aria-selected='true'] {
+  background: var(--pg-ivory);
+  border: 2px solid var(--pg-amber);
+  color: var(--pg-ink);
+}
+.schedule__days [role='tab'][aria-selected='true'] b {
+  color: var(--pg-red);
+}
+.schedule__days [role='tab'][aria-selected='true'] .day__label {
+  color: var(--pg-soft);
+}
+
+/* The ivory card */
+.schedule__card {
+  min-width: 0;
+  padding: 1.25rem 1.1rem 0.4rem;
+  border-radius: 24px;
+  background: var(--pg-ivory);
+  color: #2a1512;
+}
+html:not(.js) .schedule__panel + .schedule__panel {
+  margin-top: 2rem;
+}
+.schedule__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #e0cdb0;
+}
+.schedule__head h3 {
+  margin: 0;
+  font-family: var(--pg-serif);
+  font-weight: 600;
+  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  color: var(--pg-ink);
+}
+.schedule__head p {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--pg-body);
+}
+.schedule__slots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.slot {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  grid-template-areas:
+    'dot time'
+    'dot body';
+  gap: 0.25rem 0.75rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--pg-rule);
+}
+.slot:last-child {
+  border-bottom: 0;
+}
+.js .schedule__panel:not([hidden]) .slot {
+  animation: rise 0.5s var(--ease) both;
+}
+.js .schedule__panel .slot:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.js .schedule__panel .slot:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.slot__time {
+  grid-area: time;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--pg-soft);
+  font-variant-numeric: tabular-nums;
+}
+.slot__from {
+  font-family: var(--pg-serif);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--pg-red);
+}
+.slot__dot {
+  grid-area: dot;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.slot__dot::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--pg-amber);
+  border: 3px solid #f6e2b8;
+  flex: none;
+}
+.slot__dot::after {
+  content: '';
+  width: 2px;
+  flex-grow: 1;
+  margin-top: 4px;
+  background: #e8d9c0;
+}
+.slot__body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.slot__body h4 {
+  margin: 0;
+  font-family: var(--pg-serif);
+  font-weight: 600;
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  line-height: 1.22;
+  color: var(--pg-ink);
+}
+.slot__body p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--pg-body);
+}
+.slot__tag {
+  order: 3;
+  align-self: flex-start;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: #e4eedc;
+  color: #2f4a22;
+}
+.slot--tone1 .slot__tag {
+  background: #fbe3e4;
+  color: #8e1015;
+}
+.slot--tone2 .slot__tag {
+  background: #fbe9c7;
+  color: #6a3e06;
+}
+.slot picture,
+.slot__img {
+  display: none;
+}
+
+@media (min-width: 820px) {
+  .slot {
+    grid-template-columns: 7rem 20px minmax(0, 1fr) 128px;
+    grid-template-areas: 'time dot body img';
+    gap: 1rem;
+    padding: 1rem 0;
+  }
+  .slot__time {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.85rem;
+  }
+  .slot__from {
+    font-size: 2.1rem;
+  }
+  .slot__dot::before {
+    width: 16px;
+    height: 16px;
+    margin-top: 8px;
+    border-width: 4px;
+  }
+  .slot__body {
+    gap: 0.25rem;
+  }
+  .slot__body h4 {
+    font-size: 1.3rem;
+  }
+  .slot__body p {
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .slot__tag {
+    order: 0;
+    font-size: 0.75rem;
+  }
+  .slot picture {
+    display: block;
+    grid-area: img;
+  }
+  .slot__img {
+    display: block;
+    width: 128px;
+    height: 88px;
+    object-fit: cover;
+    border-radius: 16px;
+  }
+  .schedule__card {
+    padding: 1.5rem 2rem 0.4rem;
+    border-radius: 28px;
+  }
+  .schedule__head {
+    padding-bottom: 0.9rem;
+  }
+}
+
+@media (min-width: 1100px) {
+  .schedule__bunting {
+    height: 34px;
+  }
+  .schedule__grid {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 3rem;
+    /* Shrinks on short laptop screens so the whole programme fits one screen. */
+    padding-block: clamp(3.4rem, 8.5vh, 4.75rem) clamp(2rem, 5vh, 3.25rem);
+  }
+  .schedule__intro {
+    flex: 0 0 min(23rem, 30%);
+    gap: 0.9rem;
+  }
+  .schedule__card {
+    flex: 1 1 0;
+  }
+  .schedule__title {
+    font-size: clamp(2.2rem, 5.4vh, 2.75rem);
+  }
+  .schedule__lead {
+    font-size: 1.05rem;
+  }
+  .schedule__days {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .schedule__days [role='tab'] {
+    flex-direction: row;
+    gap: 1.1rem;
+    padding: 0.7rem 1.25rem;
+    text-align: left;
+    border-radius: 20px;
+  }
+  .schedule__days b {
+    font-size: 2.75rem;
+  }
+  .day__text {
+    flex-grow: 1;
+  }
+  .day__weekday {
+    font-size: 1.1rem;
+  }
+  .day__label {
+    font-size: 0.875rem;
+    letter-spacing: 0.14em;
+  }
+  .day__month {
+    display: inline;
+  }
+  .day__chev {
+    display: block;
+    flex: none;
+    color: var(--pg-gold);
+  }
+  .schedule__days [role='tab'][aria-selected='true'] .day__chev {
+    color: var(--pg-red);
+  }
 }

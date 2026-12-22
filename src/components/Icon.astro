@@ -1,6 +1,8 @@
 ---
+export type IconName =
+  'i-mail' | 'i-phone' | 'i-pin' | 'i-instagram' | 'i-facebook' | 'i-youtube' | 'i-x' | 'i-threads' | 'i-pinterest' | 'i-whatsapp';
 interface Props {
-  name: 'diamond' | 'arrow' | 'play';
+  name: 'diamond' | 'arrow' | 'play' | IconName;
   class?: string;
 }
 const { name, class: className } = Astro.props;
