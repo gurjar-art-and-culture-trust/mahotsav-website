@@ -1,0 +1,48 @@
+---
+/* Every story about Gurjar Mahotsav and the Trust, by year, newest first. */
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import NewsCard from '../components/NewsCard.astro';
+import ClippingViewer from '../components/ClippingViewer.astro';
+import Icon from '../components/Icon.astro';
+import { SECTIONS } from '../data/site';
+import { getNews } from '../lib/news';
+const { clippings, online } = await getNews();
+const s = SECTIONS.news;
+---
+
+<Base title={`${s.pageTitle} | Gurjar Mahotsav 2026`} description={s.pageLead} loader={false}>
+  <Header slot="header" home={false} />
+  <div class="people-page news-page">
+    <header class="people-page__head">
+      <div class="wrap">
+        <a class="text-link people-page__back" href="/#news">
+          <Icon name="arrow" /> Gurjar Mahotsav 2026
+        </a>
+        <p class="kicker">{s.kicker}</p>
+        <h1 class="display">{s.pageTitle}</h1>
+        <p class="lead">{s.pageLead}</p>
+      </div>
+    </header>
+    {[
+      { id: 'clippings', heading: s.clippingsTitle, stories: clippings },
+      { id: 'online', heading: s.onlineTitle, stories: online },
+    ].map((g) => (
+      <section class="people-group" id={g.id} aria-labelledby={`${g.id}-h`}>
+        <div class="wrap">
+          <h2 id={`${g.id}-h`} class="people-group__h">
+            {g.heading} <span>{g.stories.length}</span>
+          </h2>
+          <ul class="papers">
+            {g.stories.map((n) => (
+              <NewsCard story={n} />
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))}
+  </div>
+  <ClippingViewer />
+  <Footer slot="footer" home={false} />
+</Base>

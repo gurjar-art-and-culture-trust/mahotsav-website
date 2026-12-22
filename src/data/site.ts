@@ -41,16 +41,15 @@ export const HERO = {
   lede: 'A spectacular celebration of Gurjar art, culture, history and heritage. Three days bringing together communities, traditions, folk expressions, education, enterprise and the spirit of unity.', // GM
   primary: 'Explore the Festival', // GM
   secondary: 'Discover Our Story', // GM
+  /** The secondary button's label on phones, where both buttons share one line. */
+  secondaryShort: 'Our Story',
   tagline: 'Our Culture · Our Identity · Our Pride', // GM
-  badge: '25 · 26 · 27 DECEMBER ✺ SURAJKUND ✺ 2026 ✺ ',
 } as const;
 
 export const COUNTDOWN = {
-  label: 'The Countdown to Gurjar Mahotsav 2026', // GM
+  label: 'The Countdown to Gurjar Mahotsav', // GM
+  year: '2026',
 } as const;
-
-/** GM strapline + GM about eyebrow */
-export const MARQUEE = ['विरासत', 'Heritage', 'संस्कृति', 'Culture', 'गौरव', 'Pride', 'Unity'] as const;
 
 export const ABOUT = {
   kicker: 'Roots & Legacy', // GM
@@ -68,6 +67,12 @@ export const ABOUT = {
     'Build a platform for artists, students, professionals and businesses',
   ],
   link: 'About the Trust', // GM
+  /* Editions: 2022 and 2023 on the Trust's events page, GM'24 on the Mahotsav Instagram, 2025 in the event media. */
+  since: { label: 'Celebrating since', years: ['2022', '2023', '2024', '2025', '2026'] },
+  photo: {
+    image: 'photos/gm25-avenue.jpg',
+    alt: 'Visitors fill the decorated avenue at Gurjar Mahotsav 2025, under strings of coloured buntings and the festival banner',
+  },
   stats: [
     { value: 15, prefix: '', suffix: ' Lakh+', label: 'Visitors & community reach', big: true },
     { value: 13, prefix: '', suffix: '+', label: 'Regional cultures showcased' },
@@ -82,6 +87,31 @@ export const ABOUT = {
   },
 } as const;
 
+/** Speakers and organisers of 2026, from speakers-2026 (the Mahotsav's Instagram announcements). */
+export const PEOPLE = {
+  speakers: {
+    kicker: 'Voices of 2026',
+    kickerHi: 'वक्ता',
+    title: 'Key Speakers',
+    lead: 'Leaders, achievers and artists from across the Gurjar community take the Mahotsav stages this year.',
+    all: 'See all speakers & artists',
+    facesLabel: 'More speakers and artists, one from each category',
+    pageTitle: 'Speakers & Artists',
+    pageLead: 'Everyone announced for Gurjar Mahotsav 2026, grouped by what they do. Tap a category to jump to it.',
+  },
+  organisers: {
+    kicker: 'The people behind it',
+    kickerHi: 'आयोजक',
+    title: 'Organisers',
+    lead: 'Gurjar Art & Culture Trust and Team Gurjar Mahotsav, who plan, build and run the three days.',
+    all: 'Meet the full team',
+    pageTitle: 'Organisers',
+    pageLead: 'The Trust and the team that put Gurjar Mahotsav 2026 together.',
+    leadsTitle: 'Leadership',
+    teamTitle: 'Team Gurjar Mahotsav',
+  },
+} as const;
+
 export const SECTIONS = {
   moments: {
     kicker: 'Relive the Celebration', // GM
@@ -90,15 +120,11 @@ export const SECTIONS = {
     signOff: 'जय गुर्जर समाज – जय गुर्जर संस्कृति', // YT
   },
   programme: {
-    kicker: 'Experience the Mahotsav', // GM
-    title: 'Three Days. Endless Experiences.', // GM
-    lead: 'A festival platform spanning cultural performances, heritage showcases, knowledge exchange and community participation.', // GM
-    note: '*Indicative experience framework for website presentation, not the confirmed official stage schedule. Final programme, performers and timings will be announced by the organisers.', // GM
-  },
-  initiatives: {
-    kicker: 'The Spirit of Our People', // GM
-    title: ['More Than a Festival.', 'A Living Heritage.'], // GM
-    lead: 'Discover the initiatives and cultural expressions associated with Gurjar Art & Culture Trust.', // GM
+    // Design canvas (design-ui); the note keeps GM's disclaimer.
+    kicker: 'Festival programme · कार्यक्रम',
+    title: 'Three days. Endless experiences.',
+    lead: 'Pick a day to see what is happening, hour by hour.',
+    note: '*Indicative programme. Final stage-wise timings and performers will be announced by the organisers.',
   },
   legacy: {
     kicker: 'गुर्जर ब्लॉग्स', // TRUST
@@ -115,13 +141,15 @@ export const SECTIONS = {
     kicker: 'In the News', // GM
     title: 'Stories That Travel Beyond the Festival.', // GM
     lead: 'Selected coverage and updates related to Gurjar Mahotsav and the Trust.', // GM
-  },
-  partners: {
-    kicker: 'Together We Make It Happen', // GM
-    title: 'Our Partners & Supporters.', // GM
-    lead: 'We welcome institutions, organisations and brands who wish to support culture, heritage, education and community initiatives.', // GM
-    tiers: ['Title Partner', 'Culture Partner', 'Education Partner', 'Community Partner', 'Media Partner'], // GM
-    sponsorsTitle: 'Our Sponsors', // TRUST
+    all: 'All news & clippings',
+    pageTitle: 'News & Clippings',
+    pageLead: 'Newspaper clippings kept by Gurjar Art & Culture Trust, and stories about the Mahotsav on other sites, newest first.',
+    clipping: 'View clipping',
+    article: 'Read on',
+    video: 'Watch on',
+    original: 'See it on the Trust website',
+    clippingsTitle: 'Newspaper clippings',
+    onlineTitle: 'Online coverage',
   },
   join: {
     // GM, section and buttons as on the reference site
@@ -171,20 +199,29 @@ export const TRUST = {
   website: 'https://gurjarartandculturetrust.com/',
 } as const;
 
+/** Credit in the footer, as the user asked. */
+export const TECH_PARTNER = {
+  label: 'Technology partner',
+  name: 'Softles Labs',
+  href: 'https://www.softles.in/',
+} as const;
+
 export const NAV = [
   { href: '#about', label: 'About' },
   { href: '#schedule', label: 'Highlights' },
-  { href: '#activities', label: 'Culture' },
-  { href: '#gallery', label: 'Gallery' },
+  { href: '#speakers', label: 'Speakers' },
   { href: '#news', label: 'News' },
+  { href: '#gallery', label: 'Gallery' },
   { href: '#location', label: 'Location' },
 ] as const;
 
 export const FOOTER_NAV = [
   { href: '#about', label: 'About the Mahotsav' },
   { href: '#schedule', label: 'Festival Highlights' },
-  { href: '#activities', label: 'Trust Initiatives' },
-  { href: '#gallery', label: 'Gallery' },
+  { href: '/speakers', label: 'Speakers & Artists' },
+  { href: '/organisers', label: 'Organisers' },
+  { href: '/news', label: 'News & Clippings' },
   { href: '#news', label: 'News & Media' },
+  { href: '#gallery', label: 'Gallery' },
   { href: 'https://gurjarartandculturetrust.com/donateQR.html', label: 'Donate / Support' },
 ] as const;

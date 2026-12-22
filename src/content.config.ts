@@ -4,7 +4,7 @@ import { file } from 'astro/loaders';
 /** Every entry must say where its copy was taken from. */
 const source = z.string().url();
 /** Path of an image inside src/assets, e.g. "photos/mahotsav5.jpg". */
-const asset = z.string().regex(/^(photos|video|sponsors)\/[\w.-]+\.(jpe?g|png)$/);
+const asset = z.string().regex(/^(photos|video|sponsors|people|news)\/[\w.-]+\.(jpe?g|png)$/);
 const hi = /[\u0900-\u097F]/;
 
 const programme = defineCollection({
@@ -22,6 +22,8 @@ const programme = defineCollection({
           text: z.string(),
           tag: z.string(),
           highlight: z.boolean().optional(),
+          image: asset.optional(),
+          alt: z.string().min(5).optional(),
         }),
       )
       .min(1),
@@ -33,14 +35,9 @@ const stages = defineCollection({
   schema: z.object({ title: z.string().regex(hi), text: z.string().regex(hi), image: asset, source }),
 });
 
-const initiatives = defineCollection({
-  loader: file('src/data/initiatives.json'),
-  schema: z.object({ hi: z.string().regex(hi), title: z.string(), text: z.string(), href: z.string().url(), image: asset, source }),
-});
-
 const timeline = defineCollection({
   loader: file('src/data/timeline.json'),
-  schema: z.object({ year: z.string().regex(/^\d{4}$/), title: z.string(), text: z.string(), image: asset, source }),
+  schema: z.object({ year: z.string().regex(/^\d{4}$/), title: z.string(), text: z.string(), image: asset.optional(), source }),
 });
 
 const gallery = defineCollection({
@@ -48,16 +45,21 @@ const gallery = defineCollection({
   schema: z.object({ image: asset, alt: z.string().min(5), shape: z.enum(['tall', 'wide', 'square']), source }),
 });
 
+/** Press coverage: newspaper clippings kept by the Trust (shown on this site) and stories on other sites (linked). */
 const news = defineCollection({
   loader: file('src/data/news.json'),
   schema: z.object({
-    meta: z.string(),
     title: z.string(),
     lang: z.enum(['en', 'hi']),
+    /** YYYY or YYYY-MM; newest first. */
+    date: z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/),
+    publisher: z.string(),
+    kind: z.enum(['clipping', 'article', 'video']),
+    image: asset,
+    /** The story on its own site; for a clipping, its page on the Trust's site. */
     href: z.string().url(),
-    more: z.string(),
-    image: asset.optional(),
-    lead: z.boolean().optional(),
+    /** Order on the home page. */
+    featured: z.number().int().positive().optional(),
     source,
   }),
 });
@@ -72,4 +74,21 @@ const social = defineCollection({
   schema: z.object({ label: z.string(), href: z.string().url(), source }),
 });
 
-export const collections = { programme, stages, initiatives, timeline, gallery, news, sponsors, social };
+/** Speakers, artists and organisers of Gurjar Mahotsav 2026, as announced on the Mahotsav's Instagram. */
+const people = defineCollection({
+  loader: file('src/data/people.json'),
+  schema: z.object({
+    name: z.string().min(2),
+    category: z.string(),
+    role: z.string().optional(),
+    group: z.enum(['speaker', 'organiser']),
+    image: asset,
+    instagram: z.string().url().optional(),
+    /** Order on the home page: featured speakers, and the organisers' leadership row. */
+    featured: z.number().int().positive().optional(),
+    lead: z.number().int().positive().optional(),
+    source,
+  }),
+});
+
+export const collections = { programme, stages, timeline, gallery, news, sponsors, social, people };

@@ -1,67 +1,138 @@
 [
   {
-    "id": "amar-ujala-2025",
-    "meta": "Faridabad · 2025",
-    "title": "सूरजकुंड में संस्कृति का संगम, पारंपरिक नृत्य और विरासत की झलक",
-    "lang": "hi",
-    "href": "https://www.amarujala.com/video/delhi-ncr/faridabad/video-gurjar-mahotsav-organized-in-faridabad-surajkund-fair-complex-2025-12-13",
-    "more": "Read the Story",
-    "image": "photos/tms1.jpg",
-    "lead": true,
-    "source": "https://gurjarmahotsav.com/"
-  },
-  {
     "id": "areporter-2026",
-    "meta": "Gurjar Mahotsav · 2026",
     "title": "Gurjar Mahotsav 2026: Preparations underway for a grander cultural platform",
     "lang": "en",
+    "date": "2026",
+    "publisher": "A Reporter Live",
+    "kind": "article",
+    "image": "photos/gm25-wide-colours.jpg",
     "href": "https://areporterlive.com/asias-largest-cultural-event-gurjar-mahotsav-2026/",
-    "more": "Read the Update",
+    "featured": 1,
     "source": "https://gurjarmahotsav.com/"
   },
   {
-    "id": "gact-13-states",
-    "meta": "GACT News",
-    "title": "गुर्जर महोत्सव में दिखाई दी 13 प्रदेशों की संस्कृति",
+    "id": "amar-ujala-2025",
+    "title": "सूरजकुंड में संस्कृति का संगम, पारंपरिक नृत्य और विरासत की झलक",
     "lang": "hi",
-    "href": "https://gurjarartandculturetrust.com/Allnews.html",
-    "more": "Read More",
-    "source": "https://gurjarartandculturetrust.com/Allnews.html"
+    "date": "2025-12",
+    "publisher": "Amar Ujala",
+    "kind": "video",
+    "image": "photos/gm25-women-dancing.jpg",
+    "href": "https://www.amarujala.com/video/delhi-ncr/faridabad/video-gurjar-mahotsav-organized-in-faridabad-surajkund-fair-complex-2025-12-13",
+    "featured": 2,
+    "source": "https://gurjarmahotsav.com/"
+  },
+  {
+    "id": "nbt-2024-20-lakh",
+    "title": "गुर्जर महोत्सव में 20 लाख लोगों के पहुंचने की उम्मीद",
+    "lang": "hi",
+    "date": "2024-12",
+    "publisher": "Navbharat Times",
+    "kind": "clipping",
+    "image": "news/nbt-2024-20-lakh.jpg",
+    "href": "https://gurjarartandculturetrust.com/news/A7.html",
+    "featured": 3,
+    "source": "https://gurjarartandculturetrust.com/news/A7.html"
+  },
+  {
+    "id": "jagran-2024-up",
+    "title": "गुर्जर महोत्सव में यूपी की संस्कृति और खानपान से होंगे रूबरू",
+    "lang": "hi",
+    "date": "2024-12",
+    "publisher": "Dainik Jagran",
+    "kind": "clipping",
+    "image": "news/jagran-2024-up.jpg",
+    "href": "https://gurjarartandculturetrust.com/news/A8.html",
+    "featured": 4,
+    "source": "https://gurjarartandculturetrust.com/news/A8.html"
+  },
+  {
+    "id": "ncr-2024-dates",
+    "title": "फरीदाबाद में 23 से 25 दिसंबर को होगा गुर्जर महोत्सव",
+    "lang": "hi",
+    "date": "2024-12",
+    "publisher": "NCR Crime News",
+    "kind": "clipping",
+    "image": "news/ncr-2024-dates.jpg",
+    "href": "https://gurjarartandculturetrust.com/news/A9.html",
+    "source": "https://gurjarartandculturetrust.com/news/A9.html"
+  },
+  {
+    "id": "jagran-2023-haryana",
+    "title": "हरियाणा के लोक जीवन की स्मृतियों को ताजा कर गुर्जर महोत्सव ने ली विदा",
+    "lang": "hi",
+    "date": "2023-12",
+    "publisher": "Dainik Jagran",
+    "kind": "clipping",
+    "image": "news/jagran-2023-haryana.jpg",
+    "href": "https://gurjarartandculturetrust.com/news/A2.html",
+    "source": "https://gurjarartandculturetrust.com/news/A2.html"
+  },
+  {
+    "id": "nbt-2023-university",
+    "title": "गुर्जर महोत्सव में जुटे लाखों लोग, देहरादून में यूनिवर्सिटी बनाने का ऐलान",
+    "lang": "hi",
+    "date": "2023-12",
+    "publisher": "Navbharat Times",
+    "kind": "clipping",
+    "image": "news/nbt-2023-university.jpg",
+    "href": "https://gurjarartandculturetrust.com/news/A3.html",
+    "source": "https://gurjarartandculturetrust.com/news/A3.html"
+  },
+  {
+    "id": "jagran-2023-crowd",
+    "title": "गुर्जर महोत्सव में उमड़ी भीड़, हर तरफ दिखा मस्ती का माहौल",
+    "lang": "hi",
+    "date": "2023-12",
+    "publisher": "Dainik Jagran",
+    "kind": "clipping",
+    "image": "news/jagran-2023-crowd.jpg",
+    "href": "https://gurjarartandculturetrust.com/news/A5.html",
+    "source": "https://gurjarartandculturetrust.com/news/A5.html"
+  },
+  {
+    "id": "nbt-2023-13-states",
+    "title": "गुर्जर महोत्सव में दिखी 13 प्रदेशों की संस्कृति, लोक नृत्य ने भी बांधा समां",
+    "lang": "hi",
+    "date": "2023-12",
+    "publisher": "Navbharat Times",
+    "kind": "clipping",
+    "image": "news/nbt-2023-13-states.jpg",
+    "href": "https://gurjarartandculturetrust.com/news/A1.html",
+    "source": "https://gurjarartandculturetrust.com/news/A1.html"
+  },
+  {
+    "id": "jagran-2023-preview",
+    "title": "महोत्सव में बिखरेगी गुर्जर संस्कृति की छटा",
+    "lang": "hi",
+    "date": "2023-12",
+    "publisher": "Dainik Jagran",
+    "kind": "clipping",
+    "image": "news/jagran-2023-preview.jpg",
+    "href": "https://gurjarartandculturetrust.com/news/A6.html",
+    "source": "https://gurjarartandculturetrust.com/news/A6.html"
+  },
+  {
+    "id": "veer-arjun-2023-kranti-yatra",
+    "title": "10 से क्रांति यात्रा निकालेगा गुर्जर आर्ट एंड कल्चर ट्रस्ट",
+    "lang": "hi",
+    "date": "2023-05",
+    "publisher": "Veer Arjun",
+    "kind": "clipping",
+    "image": "news/veer-arjun-2023-kranti-yatra.jpg",
+    "href": "https://gurjarartandculturetrust.com/news/A4.html",
+    "source": "https://gurjarartandculturetrust.com/news/A4.html"
   },
   {
     "id": "mediaindia-2022",
-    "meta": "Community · 2022",
     "title": "Bringing the Gurjar community together with Gurjar Mahotsav",
     "lang": "en",
+    "date": "2022",
+    "publisher": "Media India",
+    "kind": "article",
+    "image": "photos/mahotsav7.jpg",
     "href": "https://mediaindia.eu/society/bringing-gurjar-community-together-with-gurjar-mahotsav/",
-    "more": "Read the Story",
     "source": "https://gurjarmahotsav.com/"
-  },
-  {
-    "id": "gact-haryana",
-    "meta": "GACT News",
-    "title": "हरियाणा की लोक स्मृति को ताज़ा कर रहा है गुर्जर महोत्सव",
-    "lang": "hi",
-    "href": "https://gurjarartandculturetrust.com/Allnews.html",
-    "more": "Read More",
-    "source": "https://gurjarartandculturetrust.com/Allnews.html"
-  },
-  {
-    "id": "gact-up",
-    "meta": "GACT News",
-    "title": "गुर्जर महोत्सव में यूपी की संस्कृति और खानपान से होंगे रूबरू",
-    "lang": "hi",
-    "href": "https://gurjarartandculturetrust.com/Allnews.html",
-    "more": "Read More",
-    "source": "https://gurjarartandculturetrust.com/Allnews.html"
-  },
-  {
-    "id": "gact-crowd",
-    "meta": "GACT News",
-    "title": "गुर्जर महोत्सव में उमड़ी लाखों की भीड़ !!",
-    "lang": "hi",
-    "href": "https://gurjarartandculturetrust.com/Allnews.html",
-    "more": "Read More",
-    "source": "https://gurjarartandculturetrust.com/Allnews.html"
   }
 ]

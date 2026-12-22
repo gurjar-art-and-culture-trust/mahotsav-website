@@ -1,0 +1,33 @@
+---
+/* One speaker or organiser: portrait (4:5), name, role and, when they have one, a link to their Instagram. */
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { asset } from '../lib/assets';
+import type { Person } from '../lib/people';
+
+interface Props {
+  person: Person;
+  /** Show the category above the name (used where categories are mixed). */
+  tag?: string;
+  size?: 'lg' | 'md';
+  sizes?: string;
+  eager?: boolean;
+}
+const { person: p, tag, size = 'md', sizes = '(min-width: 1100px) 210px, (min-width: 640px) 30vw, 45vw', eager = false } = Astro.props;
+const src = asset(p.image);
+const widths = [240, 480].filter((w) => w <= src.width);
+---
+
+<li class:list={['person', `person--${size}`]} id={`p-${p.id}`}>
+  <div class="person__photo">
+    <Image src={src} alt="" widths={widths.length ? widths : [src.width]} sizes={sizes} format="webp" loading={eager ? 'eager' : 'lazy'} />
+    {p.instagram && (
+      <a class="person__ig" href={p.instagram} rel="noopener" aria-label={`${p.name} on Instagram`}>
+        <Icon name="i-instagram" />
+      </a>
+    )}
+  </div>
+  {tag && <p class="person__tag">{tag}</p>}
+  <h3 class="person__name">{p.name}</h3>
+  {p.role && <p class="person__role">{p.role}</p>}
+</li>

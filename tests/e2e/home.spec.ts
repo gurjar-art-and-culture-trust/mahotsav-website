@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const SECTIONS = ['home', 'about', 'moments', 'schedule', 'activities', 'legacy', 'gallery', 'news', 'partners', 'register', 'location'];
+const SECTIONS = ['home', 'about', 'schedule', 'speakers', 'organisers', 'moments', 'news', 'register', 'legacy', 'gallery', 'location'];
 
 test.describe('home page', () => {
   test('loads without console errors and shows every section in order', async ({ page }) => {

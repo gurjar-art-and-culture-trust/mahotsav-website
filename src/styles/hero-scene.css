@@ -1,0 +1,378 @@
+/* Hero mela scene (HeroScene.astro). It fills its parent; everything inside is sized in --u, about 1% of
+   the scene's height (or of its width in tall narrow boxes), so it keeps its proportions in any box.
+   The sky is a warm dusk rather than the original teal, to stay inside the site's earth palette. */
+.scene {
+  --mx: 0;
+  --my: 0;
+  --sx: 50%;
+  --u: min(1cqh, 1.75cqw);
+
+  container-type: size;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
+@media (min-width: 861px) {
+  .scene--left {
+    --sx: 31%;
+  }
+  .scene--right {
+    --sx: 69%;
+  }
+}
+.scene * {
+  pointer-events: none;
+}
+.scene[data-paused] *,
+.scene[data-offscreen] * {
+  animation-play-state: paused !important;
+}
+
+/* Anything anchored to the statue's centre line */
+.scene__at {
+  position: absolute;
+  left: var(--sx);
+}
+.scene__sun img,
+.scene__wheel-turn img,
+.scene__gate img,
+.scene__tents img,
+.scene__pedestal img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.scene__sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at var(--sx) 62%, rgb(255 190 90 / 0.75), transparent calc(48 * var(--u))),
+    linear-gradient(#1f0d0a 0, #3f1712 30%, #6e2a1c 50%, #b9713f 70%, #f2a64a 80%);
+}
+.scene__hills,
+.scene__ground {
+  position: absolute;
+  inset: auto -5% 0;
+}
+.scene__hills {
+  bottom: calc(19 * var(--u));
+  height: calc(13 * var(--u));
+  background: #7d4038;
+  opacity: 0.75;
+  clip-path: polygon(
+    0 62%,
+    7% 44%,
+    15% 58%,
+    24% 26%,
+    33% 50%,
+    41% 36%,
+    52% 60%,
+    61% 30%,
+    70% 48%,
+    79% 18%,
+    88% 46%,
+    95% 32%,
+    100% 52%,
+    100% 100%,
+    0 100%
+  );
+  transform: translateX(calc(var(--mx) * -0.4 * var(--u)));
+}
+.scene__ground {
+  height: calc(21 * var(--u));
+  background: linear-gradient(#d98a45 0, #a34a26 38%, #4d1512 100%);
+}
+
+.scene__sun {
+  bottom: calc(46 * var(--u));
+  width: calc(53 * var(--u));
+  aspect-ratio: 1;
+  margin-left: calc(-26.5 * var(--u));
+  animation: scene-rise 1.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  transform: translate(calc(var(--mx) * 1.2 * var(--u)), calc(var(--my) * 0.8 * var(--u)));
+}
+.scene__sun img {
+  animation: scene-turn 40s linear infinite;
+}
+
+.scene__birds {
+  position: absolute;
+  top: calc(9 * var(--u));
+  left: 0;
+  width: calc(26 * var(--u));
+  fill: #fff1d6;
+  opacity: 0.85;
+  animation: scene-fly 48s linear -14s infinite;
+}
+.scene__wing {
+  animation: scene-flap 0.55s ease-in-out infinite alternate;
+}
+
+/* Mela */
+.scene__wheel {
+  bottom: calc(21 * var(--u));
+  width: calc(44 * var(--u));
+  aspect-ratio: 1;
+  margin-left: calc(17 * var(--u));
+  transform: translateX(calc(var(--mx) * -0.8 * var(--u)));
+}
+.scene__wheel-turn {
+  position: absolute;
+  inset: 0;
+  animation: scene-turn 60s linear infinite;
+}
+.scene__wheel-legs {
+  position: absolute;
+  top: 50%;
+  left: 24%;
+  width: 52%;
+  height: 58%;
+  background: #6d1717;
+  clip-path: polygon(48% 0, 52% 0, 100% 100%, 94% 100%, 50% 9%, 6% 100%, 0 100%);
+}
+.scene__cabin {
+  position: absolute;
+  width: 11%;
+  aspect-ratio: 1;
+  margin-left: -5.5%;
+  margin-top: -2.2%;
+  background: center / contain no-repeat;
+  transform-origin: 50% 20.5%;
+  animation: scene-turn 60s linear infinite reverse;
+}
+.scene__gate {
+  bottom: calc(14.5 * var(--u));
+  height: calc(18 * var(--u));
+  aspect-ratio: 1800 / 1920;
+  margin-left: calc(-72 * var(--u));
+  transform: translateX(calc(var(--mx) * -1.4 * var(--u)));
+}
+.scene__tents {
+  bottom: calc(17 * var(--u));
+  height: calc(21 * var(--u));
+  aspect-ratio: 3000 / 620;
+  transform: translateX(calc(-50% + var(--mx) * -1.4 * var(--u)));
+}
+.scene__crowd-back {
+  position: absolute;
+  inset: auto calc(-8 * var(--u)) calc(14 * var(--u));
+  height: calc(8 * var(--u));
+  background: repeat-x var(--sx) 100% / auto 100%;
+  filter: brightness(0.86);
+  transform: translateX(calc(var(--mx) * -1.8 * var(--u)));
+}
+.scene__walkers,
+.scene__performers {
+  position: absolute;
+  left: var(--sx);
+  bottom: 0;
+}
+.scene__walkers {
+  transform: translateX(calc(var(--mx) * -2 * var(--u)));
+}
+.scene__performers {
+  transform: translateX(calc(var(--mx) * -3.4 * var(--u)));
+}
+.scene__walker,
+.scene__performer {
+  position: absolute;
+}
+.scene__walker {
+  animation: scene-walk linear infinite;
+}
+.scene__performer {
+  transform: translateX(-50%);
+}
+/* Tall boxes: bring the flags in so the word on them stays readable */
+@container (max-aspect-ratio: 1 / 1) {
+  .scene__flag-left,
+  .scene__flag-right {
+    left: calc(-19.5 * var(--u)) !important;
+    bottom: calc(12 * var(--u)) !important;
+    height: calc(26 * var(--u)) !important;
+  }
+  .scene__flag-right {
+    left: calc(19 * var(--u)) !important;
+  }
+}
+.scene__sprite {
+  display: block;
+  height: 100%;
+  animation:
+    scene-frame-x calc(var(--loop) / var(--rows)) steps(var(--cols), jump-none) var(--phase) infinite,
+    scene-frame-y var(--loop) steps(var(--rows), jump-none) var(--phase) infinite;
+}
+
+/* The monument */
+.scene__monument {
+  bottom: calc(7.5 * var(--u));
+  width: calc(64 * var(--u));
+  margin-left: calc(-32 * var(--u));
+  transform: translateX(calc(var(--mx) * -2.4 * var(--u)));
+}
+.scene__pedestal {
+  position: relative;
+  aspect-ratio: 1664 / 592;
+}
+.scene__statue {
+  position: absolute;
+  bottom: calc(21.6 * var(--u));
+  left: 0;
+  right: 0;
+  height: calc(67 * var(--u));
+  transform-origin: 50% 100%;
+  transform: perspective(calc(170 * var(--u))) rotateX(4deg) rotateY(calc(var(--mx) * 7deg));
+}
+.scene__statue img {
+  position: relative;
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: none;
+  margin-inline: auto;
+}
+.scene__uplight {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  height: 100%;
+  translate: -50% 0;
+  background: linear-gradient(to top, rgb(255 170 60 / 0.6), transparent 42%, rgb(255 214 150 / 0.22));
+  mask-size: 100% 100%;
+  mix-blend-mode: soft-light;
+}
+.scene__shadow {
+  position: absolute;
+  left: 24%;
+  bottom: -1.2%;
+  width: 52%;
+  height: 4.5%;
+  background: radial-gradient(closest-side, rgb(30 0 0 / 0.8), transparent);
+}
+
+.scene__crowd-front {
+  position: absolute;
+  inset: auto calc(-14 * var(--u)) calc(-4 * var(--u));
+  height: calc(15.5 * var(--u));
+  transform: translateX(calc(var(--mx) * -7 * var(--u)));
+}
+.scene__crowd-front span {
+  position: absolute;
+  inset: 0;
+  background: repeat-x 50% 100% / auto 100%;
+  filter: brightness(0.72) saturate(1.05);
+  animation: scene-sway 1.5s ease-in-out infinite alternate;
+}
+
+.scene__pause {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff1d6;
+  background: rgb(43 20 12 / 0.82);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.scene__pause:focus-visible {
+  outline: 3px solid #fff1d6;
+  outline-offset: 2px;
+}
+.scene__icon-play,
+.scene[data-paused] .scene__icon-pause {
+  display: none;
+}
+.scene[data-paused] .scene__icon-play {
+  display: inline;
+}
+html:not(.js) .scene__pause {
+  display: none;
+}
+
+@keyframes scene-frame-x {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: 100%;
+  }
+}
+
+@keyframes scene-frame-y {
+  from {
+    background-position-y: 0%;
+  }
+  to {
+    background-position-y: 100%;
+  }
+}
+
+@keyframes scene-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes scene-walk {
+  from {
+    transform: translateX(calc(var(--dir) * -130 * var(--u))) scaleX(var(--dir));
+  }
+  to {
+    transform: translateX(calc(var(--dir) * 130 * var(--u))) scaleX(var(--dir));
+  }
+}
+
+@keyframes scene-sway {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-0.7 * var(--u)));
+  }
+}
+
+@keyframes scene-flap {
+  to {
+    transform: scaleY(-0.5);
+  }
+}
+
+@keyframes scene-fly {
+  from {
+    transform: translate(calc(-30 * var(--u)), calc(6 * var(--u)));
+  }
+  to {
+    transform: translate(calc(100cqw + 10 * var(--u)), calc(-4 * var(--u)));
+  }
+}
+
+@keyframes scene-rise {
+  from {
+    translate: 0 45%;
+    scale: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene *,
+  .scene .scene__sprite {
+    animation: none;
+  }
+  .scene__birds,
+  .scene__walkers,
+  .scene .scene__pause {
+    display: none;
+  }
+}
