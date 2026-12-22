@@ -1,57 +1,106 @@
 [
   {
-    "id": "g1",
+    "id": "gm25-women-dancing",
+    "image": "photos/gm25-women-dancing.jpg",
+    "alt": "Women in red and yellow odhnis dance with musicians in orange turbans",
+    "caption": "Women dance with the dhol players",
+    "year": "2025",
+    "shape": "big",
+    "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=5"
+  },
+  {
+    "id": "gm25-entrance",
+    "image": "photos/gm25-entrance.jpg",
+    "alt": "Visitors pour in through the entrance under strings of hanging garlands",
+    "caption": "Gate No. 1, under the garlands",
+    "year": "2025",
+    "shape": "tall",
+    "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=1"
+  },
+  {
+    "id": "gm25-women-awards",
+    "image": "photos/gm25-women-awards.jpg",
+    "alt": "Three women hold their awards on the Gurjar Mahotsav stage",
+    "caption": "Honoured on the main stage",
+    "year": "2025",
+    "shape": "square",
+    "source": "https://www.instagram.com/p/DSfpOxhgRXm/?img_index=1"
+  },
+  {
+    "id": "gm25-elders",
+    "image": "photos/gm25-elders.jpg",
+    "alt": "Two elder women in traditional dress talk with a man in a white cap",
+    "caption": "Elders share their stories",
+    "year": "2025",
+    "shape": "square",
+    "source": "https://www.instagram.com/p/DSfs-pUgRNh/?img_index=1"
+  },
+  {
+    "id": "gm25-turbans",
+    "image": "photos/gm25-turbans.jpg",
+    "alt": "A dense crowd at the Mahotsav, a red turban at its centre",
+    "caption": "Lakhs walk the mela grounds",
+    "year": "2025",
+    "shape": "wide",
+    "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=4"
+  },
+  {
+    "id": "gm25-women-dancing-close",
+    "image": "photos/gm25-women-dancing-close.jpg",
+    "alt": "Women in bright veils dance among the crowd",
+    "caption": "Dance breaks out in the crowd",
+    "year": "2025",
+    "shape": "square",
+    "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=7"
+  },
+  {
+    "id": "gm25-seated-women",
+    "image": "photos/gm25-seated-women.jpg",
+    "alt": "Women in red and yellow veils seated in the crowd, watching the stage",
+    "caption": "Front rows at the women's stage",
+    "year": "2025",
+    "shape": "square",
+    "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=8"
+  },
+  {
+    "id": "gm25-stage-night",
+    "image": "photos/gm25-stage-night.jpg",
+    "alt": "A performer in a lavender suit on stage at night, the crowd seated behind him",
+    "caption": "Evening on the main stage",
+    "year": "2025",
+    "shape": "tall",
+    "source": "https://www.instagram.com/p/DSfqMF9ATUd/?img_index=1"
+  },
+  {
+    "id": "gm25-wide-colours",
+    "image": "photos/gm25-wide-colours.jpg",
+    "alt": "A wide crowd in red, yellow and orange under coloured drapes",
+    "caption": "Colours of the Gurjar community",
+    "year": "2025",
+    "shape": "wide",
+    "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=9"
+  },
+  {
+    "id": "mahotsav5",
     "image": "photos/mahotsav5.jpg",
     "alt": "Women in yellow odhnis and traditional attire dancing together",
-    "shape": "tall",
+    "caption": "Yellow odhnis in a circle dance",
+    "shape": "square",
     "source": "https://gurjarartandculturetrust.com/"
   },
   {
-    "id": "g2",
+    "id": "mahotsav4",
     "image": "photos/mahotsav4.jpg",
     "alt": "Folk dancers in bright traditional dress performing outdoors",
+    "caption": "Folk dancers from across the states",
     "shape": "wide",
     "source": "https://gurjarartandculturetrust.com/"
   },
   {
-    "id": "g3",
-    "image": "photos/mahotsav6.jpg",
-    "alt": "Guests in turbans honoured on stage alongside folk performers",
-    "shape": "square",
-    "source": "https://gurjarartandculturetrust.com/"
-  },
-  {
-    "id": "g4",
-    "image": "photos/mahotsav2.jpg",
-    "alt": "Young performers on the Mahotsav stage",
-    "shape": "square",
-    "source": "https://gurjarartandculturetrust.com/"
-  },
-  {
-    "id": "g5",
+    "id": "mahotsav1",
     "image": "photos/mahotsav1.jpg",
     "alt": "A large crowd of families watching the festival stage",
-    "shape": "wide",
-    "source": "https://gurjarartandculturetrust.com/"
-  },
-  {
-    "id": "g6",
-    "image": "photos/gurjarthali1.jpg",
-    "alt": "Young volunteers holding certificates at the Gurjari Thali stall",
-    "shape": "wide",
-    "source": "https://gurjarartandculturetrust.com/gurjarthaliall.html"
-  },
-  {
-    "id": "g7",
-    "image": "photos/krantiyatra1-3.jpg",
-    "alt": "Kranti Yatra 2024",
-    "shape": "square",
-    "source": "https://gurjarartandculturetrust.com/krantiyatraall.html"
-  },
-  {
-    "id": "g8",
-    "image": "photos/mahotsav9.jpg",
-    "alt": "Guests presented with mementos at the Mahotsav",
+    "caption": "Families gather at the stage",
     "shape": "square",
     "source": "https://gurjarartandculturetrust.com/"
   }

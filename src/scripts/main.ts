@@ -73,11 +73,9 @@ if (band && !CSS.supports('animation-timeline: scroll()')) {
   paint();
 }
 
-/* Enquiry pop-up: "Join the Mahotsav" and "Event Enquiry" open it; it checks fields in place and sends
-   without leaving the page. */
-const dialog = document.querySelector<HTMLDialogElement>('[data-enquiry-dialog]');
-const form = dialog?.querySelector<HTMLFormElement>('[data-enquiry]');
-if (dialog && form && typeof dialog.showModal === 'function') {
+/* Enquiry forms: the pop-up ("Event Enquiry" opens it), the registration card in Find Us and the full form
+   on /join. Each checks its fields in place and sends without leaving the page. */
+function wireEnquiryForm(form: HTMLFormElement) {
   const status = form.querySelector<HTMLElement>('[data-enquiry-status]')!;
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const say = (message: string, tone: 'ok' | 'error' | '') => {
@@ -86,47 +84,32 @@ if (dialog && form && typeof dialog.showModal === 'function') {
   };
   const showErrors = (errors: Partial<Record<Field, string>>) => {
     for (const name of FIELDS) {
-      const input = form.elements.namedItem(name) as HTMLInputElement | null;
-      if (!input) continue;
-      const id = `${input.id}-error`;
+      const el = form.elements.namedItem(name);
+      if (!el) continue;
+      /* A radio group (the role tiles on /join) reports on its fieldset; a single field on itself. */
+      const group = el instanceof RadioNodeList ? form.querySelector<HTMLElement>(`[data-group="${name}"]`) : (el as HTMLElement);
+      if (!group) continue;
+      const id = `${group.id}-error`;
       document.getElementById(id)?.remove();
-      input.removeAttribute('aria-invalid');
-      input.removeAttribute('aria-describedby');
+      group.removeAttribute('aria-invalid');
+      group.removeAttribute('aria-describedby');
       const message = errors[name];
       if (message) {
         const note = document.createElement('p');
         note.className = 'field__error';
         note.id = id;
         note.textContent = message;
-        input.after(note);
-        input.setAttribute('aria-invalid', 'true');
-        input.setAttribute('aria-describedby', id);
+        if (el instanceof RadioNodeList) group.append(note);
+        else {
+          group.after(note);
+          group.setAttribute('aria-invalid', 'true');
+        }
+        group.setAttribute('aria-describedby', id);
       }
     }
-    const first = FIELDS.find((f) => errors[f]);
-    if (first) (form.elements.namedItem(first) as HTMLElement | null)?.focus();
+    /* Focus the first field with an error in page order (on /join the role tiles come before the name). */
+    form.querySelector<HTMLElement>('[aria-invalid="true"], [data-group][aria-describedby] input')?.focus();
   };
-
-  for (const trigger of document.querySelectorAll<HTMLElement>('[data-open-enquiry]')) {
-    trigger.addEventListener('click', (event) => {
-      event.preventDefault();
-      /* Close the phone menu first if the button was inside it. */
-      const navToggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
-      if (navToggle?.getAttribute('aria-expanded') === 'true') navToggle.click();
-      dialog.showModal();
-    });
-  }
-  dialog.querySelector('[data-enquiry-close]')?.addEventListener('click', () => dialog.close());
-  /* A click on the dimmed backdrop (outside the panel) closes it too. */
-  dialog.addEventListener('click', (event) => {
-    if (event.target !== dialog) return;
-    const r = dialog.getBoundingClientRect();
-    const inside = event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
-    if (!inside) dialog.close();
-  });
-  dialog.addEventListener('close', () => {
-    if (status.dataset['tone'] === 'ok') say('', '');
-  });
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -160,9 +143,65 @@ if (dialog && form && typeof dialog.showModal === 'function') {
         button.disabled = false;
       });
   });
+  return say;
 }
 
-/* Countdown */
+const dialog = document.querySelector<HTMLDialogElement>('[data-enquiry-dialog]');
+const dialogForm = dialog?.querySelector<HTMLFormElement>('[data-enquiry]');
+if (dialog && dialogForm && typeof dialog.showModal === 'function') {
+  const say = wireEnquiryForm(dialogForm);
+  const status = dialogForm.querySelector<HTMLElement>('[data-enquiry-status]')!;
+  for (const trigger of document.querySelectorAll<HTMLElement>('[data-open-enquiry]')) {
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault();
+      /* Close the phone menu first if the button was inside it. */
+      const navToggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+      if (navToggle?.getAttribute('aria-expanded') === 'true') navToggle.click();
+      dialog.showModal();
+    });
+  }
+  dialog.querySelector('[data-enquiry-close]')?.addEventListener('click', () => dialog.close());
+  /* A click on the dimmed backdrop (outside the panel) closes it too. */
+  dialog.addEventListener('click', (event) => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    const inside = event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
+    if (!inside) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    if (status.dataset['tone'] === 'ok') say('', '');
+  });
+}
+document.querySelectorAll<HTMLFormElement>('[data-enquiry]').forEach((f) => {
+  if (f !== dialogForm) wireEnquiryForm(f);
+});
+
+/* Countdown. Each digit rolls: the old one slides up and out, the new one rolls in, and every change
+   takes the next of the logo's six leaf colours (data-c, styled in theme.css). */
+const LEAVES = 6;
+let leaf = 0;
+const roll = (el: HTMLElement, text: string): void => {
+  if (el.dataset['v'] === text) return;
+  const first = el.dataset['v'] === undefined;
+  if (first) el.replaceChildren(...[...text].map(() => Object.assign(document.createElement('span'), { className: 'dg' })));
+  [...text].forEach((ch, i) => {
+    const slot = el.children[i] as HTMLElement | undefined;
+    if (!slot || slot.dataset['v'] === ch) return;
+    slot.dataset['v'] = ch;
+    const old = slot.lastElementChild;
+    const digit = document.createElement('i');
+    digit.textContent = ch;
+    leaf = (leaf % LEAVES) + 1;
+    digit.dataset['c'] = String(leaf);
+    if (!first && !reduce) {
+      digit.className = 'is-in';
+      old?.classList.add('is-out');
+      setTimeout(() => old?.remove(), 600);
+    } else old?.remove();
+    slot.append(digit);
+  });
+  el.dataset['v'] = text;
+};
 const box = document.querySelector<HTMLElement>('[data-countdown]');
 if (box?.dataset['start'] && box.dataset['end']) {
   const start = Date.parse(box.dataset['start']);
@@ -180,7 +219,7 @@ if (box?.dataset['start'] && box.dataset['end']) {
     }
     [state.days, state.hours, state.minutes, state.seconds].forEach((v, i) => {
       const el = units[i];
-      if (el) el.textContent = pad(v);
+      if (el) roll(el, pad(v));
     });
     setTimeout(tick, 1000 - (now % 1000));
   };
@@ -266,8 +305,8 @@ if (counters.length && 'IntersectionObserver' in window && !reduce) {
   counters.forEach((el) => io.observe(el));
 }
 
-/* Footer logo and wordmark: write the words, open the leaves and draw the outline the first time each comes into view. */
-document.querySelectorAll<HTMLElement>('[data-logo-anim], [data-mark-anim]').forEach((el) => {
+/* Footer logos: write the words and open the leaves the first time each comes into view. */
+document.querySelectorAll<HTMLElement>('[data-logo-anim]').forEach((el) => {
   if (!('IntersectionObserver' in window) || reduce) {
     el.classList.add('is-in');
     return;

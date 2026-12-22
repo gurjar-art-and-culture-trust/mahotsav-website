@@ -1,0 +1,390 @@
+/* Key Speakers and Organisers on the home page, from the design canvas: "Speakers A · Ivory, two rails"
+   and "Speakers H · Festival speaker passes". Cards ride on rails that drift sideways for ever; each track
+   holds its cards twice and slides by half its width, so the loop never shows a seam. Card colours come
+   from the logo and the Mahotsav palette, one after another. Selectors start with the section so they win
+   over the older people rules in theme.css whatever order the stylesheets load in. */
+
+/* Head: kicker and title on the left; the lead and the pause button on the right. */
+.rails-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+}
+.rails-head .display {
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  line-height: 1;
+}
+.rails-head .display i {
+  font-style: italic;
+}
+.rails-head__side {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  max-width: 27rem;
+}
+.rails-head .lead {
+  margin: 0;
+}
+.rails-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.95rem 0.45rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.rails-toggle:hover,
+.rails-toggle:focus-visible {
+  opacity: 1;
+}
+.rails-toggle svg {
+  width: 16px;
+  height: 16px;
+}
+.rails-toggle .i-play,
+[data-rails-paused] .rails-toggle .i-pause {
+  display: none;
+}
+[data-rails-paused] .rails-toggle .i-play {
+  display: block;
+}
+
+/* Rails */
+.rails {
+  display: grid;
+  gap: 1.25rem;
+}
+.rail {
+  overflow: hidden;
+}
+.rail__track {
+  display: flex;
+  gap: 1.25rem;
+  width: max-content;
+  margin: 0;
+  padding: 0 1.25rem 0 0;
+  list-style: none;
+  animation: rail-x var(--dur, 60s) linear infinite;
+}
+.rail__track--back {
+  animation-direction: reverse;
+  animation-duration: calc(var(--dur, 60s) * 1.25);
+}
+.rail:hover .rail__track,
+.rail:focus-within .rail__track,
+[data-rails-paused] .rail__track {
+  animation-play-state: paused;
+}
+
+/* With JS the script drives the track (and lets it be dragged), so the CSS animation steps aside.
+   touch-action: pan-y keeps vertical page scrolling on phones; sideways swipes move the rail. */
+.rail.is-driven {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.rail.is-driven .rail__track {
+  animation: none;
+  will-change: transform;
+}
+.rail.is-dragging {
+  cursor: grabbing;
+}
+.rail.is-driven img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+@keyframes rail-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Card tones: background, text, secondary text, chip background, chip text. */
+.tone-0 {
+  --c-bg: #c8171e;
+  --c-fg: #fff;
+  --c-sub: #ffe3dc;
+  --c-chip: #fff;
+  --c-chip-fg: #a0141a;
+}
+.tone-1 {
+  --c-bg: #e9a93a;
+  --c-fg: #2b1407;
+  --c-sub: #4a2a10;
+  --c-chip: #2b1407;
+  --c-chip-fg: #fbe2b0;
+}
+.tone-2 {
+  --c-bg: #2e7d4f;
+  --c-fg: #fff;
+  --c-sub: #ddf1e2;
+  --c-chip: #fff;
+  --c-chip-fg: #1f5a37;
+}
+.tone-3 {
+  --c-bg: #d63c66;
+  --c-fg: #fff;
+  --c-sub: #ffe1ea;
+  --c-chip: #fff;
+  --c-chip-fg: #a8254a;
+}
+.tone-4 {
+  --c-bg: #b8532a;
+  --c-fg: #fff;
+  --c-sub: #fbe1d3;
+  --c-chip: #fff;
+  --c-chip-fg: #8a3a1a;
+}
+.tone-5 {
+  --c-bg: #6e1a33;
+  --c-fg: #fff;
+  --c-sub: #f6d5e0;
+  --c-chip: #f2c66b;
+  --c-chip-fg: #3a0a18;
+}
+
+/* Key Speakers: ivory wall, two rails of colour cards. */
+.speakers.section {
+  --text: #3a1a08;
+  --muted: #5a4034;
+  --accent: #c8171e;
+  --primary: #c8171e;
+  --on-primary: #fff;
+  --line: rgb(58 26 8 / 0.16);
+
+  padding-block: clamp(4rem, 8vw, 7rem);
+  background: #f7eedf;
+  color: var(--text);
+}
+.speakers .kicker {
+  color: #c8171e;
+}
+.speaker-card {
+  display: flex;
+  flex: 0 0 min(80vw, 22.5rem);
+  gap: 1.1rem;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 9.4rem;
+  padding: 1.1rem 1.4rem 1.1rem 1.1rem;
+  border-radius: 24px;
+  background: var(--c-bg);
+  color: var(--c-fg);
+}
+.speaker-card img {
+  flex: none;
+  width: 6.5rem;
+  height: 6.5rem;
+  border: 3px solid rgb(255 255 255 / 0.85);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+}
+.speaker-card > div {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  min-width: 0;
+}
+.speaker-card__cat {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--c-chip);
+  color: var(--c-chip-fg);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.speaker-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  line-height: 1.15;
+  color: inherit;
+}
+.speaker-card p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--c-sub);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.speakers .team-strip {
+  --card: #fffaf2;
+  --card-line: rgb(200 23 30 / 0.25);
+
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+/* Organisers: festival passes on lanyards over a saffron-to-red wall. */
+.organisers.section {
+  --text: #fff8ec;
+  --muted: #ffe6d6;
+  --accent: #ffe3b0;
+  --line: rgb(255 248 236 / 0.3);
+
+  padding-block: clamp(4rem, 8vw, 7rem);
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 100%, rgb(255 214 140 / 0.35), rgb(255 214 140 / 0) 70%),
+    linear-gradient(160deg, #e8631c 0%, #c8171e 70%, #9e0f18 100%);
+  color: var(--text);
+}
+.organisers .kicker {
+  color: #ffe3b0;
+}
+.organisers .display {
+  color: #fff8ec;
+}
+.rail--passes .rail__track {
+  gap: 1.9rem;
+  padding: 0.5rem 1.9rem 2rem 0;
+}
+.pass {
+  display: flex;
+  flex: 0 0 15.6rem;
+  flex-direction: column;
+  align-items: center;
+  transform: rotate(-2deg);
+}
+.pass--tilt {
+  transform: rotate(2deg);
+}
+.pass__strap {
+  width: 18px;
+  height: 40px;
+  margin-bottom: -14px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, #e9b872 0 3px, #c8171e 3px 6px);
+}
+.pass__card {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff8ec;
+  box-shadow: 0 26px 50px -22px rgb(60 10 0 / 0.65);
+}
+.pass__top {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 1.4rem 1rem 1rem;
+  background: var(--c-bg);
+  color: var(--c-fg);
+}
+.pass__slot {
+  position: absolute;
+  top: 9px;
+  width: 34px;
+  height: 8px;
+  border-radius: 999px;
+  background: #fff8ec;
+}
+.pass__kind {
+  margin-top: 0.4rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.pass__fest {
+  font-family: var(--font-hand, 'Kalam', cursive);
+  font-size: 1.05rem;
+}
+.pass__body {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  padding: 1.1rem 1rem 0;
+  text-align: center;
+}
+.pass__body img {
+  width: 9.4rem;
+  height: 9.4rem;
+  border: 3px solid var(--c-bg);
+  border-radius: 18px;
+  object-fit: cover;
+  object-position: top;
+}
+.pass__body h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.15;
+  color: #2b1407;
+}
+.pass__role {
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-bg);
+}
+.tone-1 .pass__role {
+  color: #8a5a10;
+}
+.pass__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding: 0.75rem 1.1rem 1rem;
+  border-top: 2px dashed rgb(43 20 7 / 0.22);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #6a4a38;
+}
+.pass__code {
+  width: 64px;
+  height: 22px;
+  background: repeating-linear-gradient(90deg, #2b1407 0 2px, transparent 2px 4px, #2b1407 4px 5px, transparent 5px 8px);
+}
+.organisers .team-strip {
+  /* The strip is ivory on the red wall: give it dark text and the red button, as on Key Speakers. */
+  --card: #fff8ec;
+  --card-line: rgb(200 23 30 / 0.3);
+  --text: #2b1407;
+  --primary: #c8171e;
+  --on-primary: #fff;
+
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  color: #2b1407;
+}
+
+/* Less motion: the rails stand still and scroll by hand, without their copies. */
+@media (prefers-reduced-motion: reduce) {
+  .rail__track {
+    animation: none;
+  }
+  .rail {
+    overflow-x: auto;
+  }
+  .rail__track > [aria-hidden='true'] {
+    display: none;
+  }
+  .rails-toggle {
+    display: none;
+  }
+}

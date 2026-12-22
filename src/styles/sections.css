@@ -1,0 +1,190 @@
+/* Section colours: one leaf colour of the logo per section, light walls and deep walls in turn.
+   Hero (dark) · About (gold tint, orange) · Programme (maroon, gold) · Speakers (pink tint, pink) ·
+   Organisers (green tint, green) · Gallery (night sky, sky) · News (gold tint, gold) ·
+   Register (deep pink, gold) · Location (orange tint, orange) · Footer (night green, every leaf).
+   The colours themselves live in the leaf-colours block of theme.css; this file only uses the variables.
+   Selectors start with "main" or "body" so they win over the section's own sheet, whatever order the
+   sheets load in. */
+
+/* Cards on any wall take the leaf colours in turn (Speakers rails, Organisers passes). */
+main .tone-0 {
+  --c-bg: var(--leaf-pink-deep);
+  --c-fg: #fff;
+  --c-sub: #ffe3ea;
+  --c-chip: #fff;
+  --c-chip-fg: var(--leaf-pink-deep);
+}
+main .tone-1 {
+  --c-bg: var(--leaf-gold);
+  --c-fg: #2a1512;
+  --c-sub: #4a2f0a;
+  --c-chip: #2a1512;
+  --c-chip-fg: var(--leaf-gold-tint);
+}
+main .tone-2 {
+  --c-bg: var(--leaf-green);
+  --c-fg: #fff;
+  --c-sub: #d6eadf;
+  --c-chip: #fff;
+  --c-chip-fg: var(--leaf-green);
+}
+main .tone-3 {
+  --c-bg: var(--leaf-sky);
+  --c-fg: var(--leaf-sky-ink);
+  --c-sub: var(--leaf-sky-ink);
+  --c-chip: var(--leaf-sky-ink);
+  --c-chip-fg: #fff;
+}
+main .tone-4 {
+  --c-bg: var(--leaf-plum);
+  --c-fg: #fff;
+  --c-sub: #fff;
+  --c-chip: #fff;
+  --c-chip-fg: var(--leaf-plum);
+}
+main .tone-5 {
+  --c-bg: var(--leaf-orange-deep);
+  --c-fg: #fff;
+  --c-sub: #fde3d8;
+  --c-chip: #fff;
+  --c-chip-fg: var(--leaf-orange-deep);
+}
+
+/* About: gold tint, orange accent */
+main .about {
+  --bg: var(--leaf-gold-tint);
+  --text: #2a1512;
+  --muted: #5a3a30;
+  --accent: var(--leaf-orange-deep);
+  --primary: var(--leaf-orange-deep);
+  --on-primary: #fff;
+
+  background: var(--bg);
+}
+
+/* Speakers: pink tint, pink accent */
+main .speakers.section {
+  --text: #2a1512;
+  --muted: #5a3a30;
+  --accent: var(--leaf-pink-deep);
+  --primary: var(--leaf-pink-deep);
+  --on-primary: #fff;
+
+  background: var(--leaf-pink-tint);
+}
+main .speakers .kicker {
+  color: var(--leaf-pink-deep);
+}
+
+/* Organisers: green tint, green accent */
+main .organisers.section {
+  --text: #2a1512;
+  --muted: #3a4a40;
+  --accent: var(--leaf-green-mid);
+  --primary: var(--leaf-green-mid);
+  --on-primary: #fff;
+  --line: rgb(18 68 49 / 0.18);
+
+  background: var(--leaf-green-tint);
+}
+main .organisers .kicker {
+  color: var(--leaf-green-mid);
+}
+main .organisers .display {
+  color: #2a1512;
+}
+main .organisers .team-strip {
+  --primary: var(--leaf-green-mid);
+  --card-line: rgb(18 68 49 / 0.25);
+}
+
+/* Gallery: night sky, sky accent */
+main .gallery {
+  --bg: var(--bar-sky-night);
+  --surface: color-mix(in srgb, var(--bar-sky-night) 85%, #fff);
+  --text: #fff1d6;
+  --muted: var(--bar-sky-mist);
+  --accent: var(--bar-sky);
+  --primary: var(--bar-sky);
+  --on-primary: #2a1512;
+  --line: color-mix(in srgb, var(--bar-sky-mist) 22%, transparent);
+  --dot: transparent;
+
+  background: var(--bg);
+}
+main .gallery .display em {
+  color: var(--leaf-gold);
+}
+
+/* News: gold tint, gold accent; each clipping's tape takes the next leaf colour */
+main .news {
+  --bg: var(--bar-gold-tint);
+  --surface: #fff;
+  --text: #2a1512;
+  --muted: #5a3a30;
+  --accent: var(--leaf-gold-deep);
+  --primary: var(--bar-gold);
+  --on-primary: #2a1512;
+  --line: rgb(43 21 18 / 0.15);
+
+  background: var(--bg);
+}
+main .news .paper {
+  background: #fff;
+}
+main .news .paper:nth-child(4n + 1)::before {
+  background: var(--leaf-pink);
+}
+main .news .paper:nth-child(4n + 2)::before {
+  background: var(--bar-sky);
+}
+main .news .paper:nth-child(4n + 3)::before {
+  background: var(--bar-green);
+}
+main .news .paper:nth-child(4n + 4)::before {
+  background: var(--leaf-orange);
+}
+
+/* Register: deep pink, gold accent */
+main .register {
+  --bg: var(--bar-pink-deep);
+  --surface: color-mix(in srgb, var(--bar-pink-deep) 85%, #fff);
+  --text: #fff;
+  --muted: #ffe3ea;
+  --accent: #ffd98f;
+  --primary: var(--bar-gold);
+  --on-primary: #2a1512;
+  --line: rgb(255 255 255 / 0.25);
+  --dot: transparent;
+
+  background: var(--bg);
+}
+main .register .cta::before,
+main .register .cta::after {
+  background: var(--bar-gold);
+}
+
+/* Location: orange tint, orange accent */
+main .location {
+  --bg: var(--leaf-orange-tint);
+  --text: #2a1512;
+  --muted: #5a3a30;
+  --accent: var(--leaf-orange-deep);
+  --primary: var(--leaf-orange-deep);
+  --on-primary: #fff;
+
+  background: var(--bg);
+}
+
+/* Footer and the strip above the header: night green */
+body :is(.footer, .topbar) {
+  --bg: var(--leaf-green-night);
+  --surface: var(--leaf-green);
+  --text: #fff1d6;
+  --muted: #d6eadf;
+  --accent: var(--leaf-gold);
+  --primary: var(--leaf-gold);
+  --on-primary: #2a1512;
+  --line: rgb(255 241 214 / 0.18);
+  --dot: transparent;
+}

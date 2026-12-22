@@ -1,0 +1,395 @@
+/* /join: a deep pink band with the event facts, then the form (role tiles, then details) and, from 961px,
+   a narrow column beside it with what happens next and how to write instead. Colours come from the
+   palette in theme.css (leaf-colours block). */
+
+.join-page {
+  --text: #2a1512;
+  --muted: #5a3a30;
+  --accent: var(--leaf-pink-deep);
+  --primary: var(--bar-pink-deep);
+  --on-primary: #fff;
+
+  background: var(--leaf-pink-tint);
+  color: var(--text);
+}
+
+/* The band */
+.join-page__band {
+  --text: #fff;
+  --muted: #ffe3ea;
+  --accent: #ffd98f;
+
+  position: relative;
+  padding-block: clamp(2.25rem, 6vw, 4rem) clamp(5rem, 9vw, 6.5rem);
+  background: var(--bar-pink-deep);
+  color: var(--text);
+}
+.join-page__band::after {
+  /* The four scroll bar colours along the foot of the band. */
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--bar-green) 0 25%, var(--bar-gold) 25% 50%, var(--bar-pink) 50% 75%, var(--bar-sky) 75%);
+}
+.join-page__back {
+  display: flex;
+  width: fit-content;
+  margin-bottom: 1rem;
+  color: #ffd98f;
+}
+.join-page__back svg {
+  transform: rotate(-135deg);
+}
+.join-page__band .kicker {
+  color: #ffd98f;
+}
+.join-page__title {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(2rem, 7vw, 3.6rem);
+  line-height: 1.12;
+}
+.join-page__lead {
+  max-width: 42rem;
+  margin: 0.9rem 0 0;
+  font-size: clamp(1rem, 2.4vw, 1.15rem);
+  color: var(--muted);
+}
+.join-page__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.join-page__facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.join-page__facts svg {
+  width: 18px;
+  height: 18px;
+  color: #ffd98f;
+}
+
+/* Body: the form card rides up over the band */
+.join-page__body {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  margin-top: clamp(-4.5rem, -7vw, -3rem);
+  padding-bottom: clamp(3rem, 8vw, 5rem);
+}
+.join-form {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  overflow: hidden;
+  padding: clamp(1.4rem, 3.5vw, 2rem) clamp(1.15rem, 3.5vw, 2rem) clamp(1.25rem, 3vw, 1.75rem);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 30px 60px -36px rgb(43 21 18 / 0.55);
+}
+.join-form::before {
+  /* A thin band of the leaf colours across the top of the card. */
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--leaf-pink) 0 17%,
+    var(--leaf-orange) 17% 34%,
+    var(--leaf-gold) 34% 50%,
+    var(--bar-green) 50% 67%,
+    var(--leaf-sky) 67% 84%,
+    var(--leaf-plum) 84%
+  );
+}
+.join-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.join-form__h {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+  padding: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.1rem, 2.6vw, 1.25rem);
+  color: var(--text);
+}
+.join-form__step {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--bar-pink-deep);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+}
+
+/* Role chips: one line each, a leaf colour dot; the picked one fills with its colour. */
+.join-roles__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.join-chip {
+  --rc: var(--leaf-pink-deep);
+  --rc-fg: #fff;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.45rem 1rem 0.45rem 0.75rem;
+  border: 1.5px solid rgb(43 21 18 / 0.16);
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+.join-chip--1 {
+  --rc: var(--leaf-gold);
+  --rc-fg: #2a1512;
+}
+.join-chip--2 {
+  --rc: var(--leaf-green);
+}
+.join-chip--3 {
+  --rc: var(--leaf-sky);
+  --rc-fg: var(--leaf-sky-ink);
+}
+.join-chip--4 {
+  --rc: var(--leaf-plum);
+}
+.join-chip--5 {
+  --rc: var(--leaf-orange-deep);
+}
+.join-chip--6 {
+  --rc: var(--leaf-maroon);
+}
+.join-chip:hover {
+  border-color: var(--rc);
+}
+.join-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.join-chip__dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--rc);
+}
+.join-chip:has(input:checked) {
+  border-color: var(--rc);
+  background: var(--rc);
+  color: var(--rc-fg);
+}
+.join-chip:has(input:checked) .join-chip__dot {
+  background: var(--rc-fg);
+}
+.join-chip:has(input:focus-visible) {
+  outline: 3px solid #e9b872;
+  outline-offset: 2px;
+}
+.join-roles__hint {
+  margin: 0.7rem 0 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.join-roles__hint b {
+  color: var(--text);
+}
+.join-roles > .field__error {
+  margin-top: 0.4rem;
+}
+
+/* Details: easy-to-read labels, shorter boxes */
+.join-details__grid {
+  display: grid;
+  gap: 0.85rem;
+}
+.join-form .field {
+  gap: 0.3rem;
+}
+.join-form .field label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+.join-form .field__opt {
+  font-weight: 500;
+  color: var(--muted);
+}
+.join-form .field input,
+.join-form .field textarea {
+  padding: 0.62rem 0.85rem;
+  border: 1.5px solid rgb(43 21 18 / 0.16);
+  background: #fffaf8;
+}
+.join-form .field textarea {
+  min-height: 5.5rem;
+}
+.join-form .field input:focus-visible,
+.join-form .field textarea:focus-visible {
+  border-color: var(--bar-pink-deep);
+  background: #fff;
+}
+.join-form__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding-top: 0.25rem;
+}
+.join-form__send {
+  min-height: 48px;
+  padding-inline: 1.6rem;
+}
+.join-form button[type='submit']:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Side cards */
+.join-aside {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+.join-card {
+  padding: 1.4rem 1.5rem;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 20px 40px -32px rgb(43 21 18 / 0.55);
+}
+.join-card--ask {
+  background: var(--leaf-green);
+  color: #fff1d6;
+}
+.join-card__h {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+.join-steps {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.join-steps li {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.65rem;
+  align-items: start;
+  line-height: 1.45;
+  counter-increment: step;
+}
+.join-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--leaf-gold);
+  color: #2a1512;
+  font-weight: 800;
+}
+.join-steps li:nth-child(2)::before {
+  background: var(--leaf-sky);
+  color: var(--leaf-sky-ink);
+}
+.join-steps li:nth-child(3)::before {
+  background: var(--bar-green);
+  color: #2a1512;
+}
+.join-contact {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.join-contact li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.join-contact svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--leaf-gold);
+}
+.join-contact a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: #fff1d6;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 560px) {
+  .join-details__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 961px) {
+  .join-page__body {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+  }
+  .join-details__grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .join-details__grid > .field {
+    grid-column: span 2;
+  }
+  .join-details__grid > .field--half {
+    grid-column: span 3;
+  }
+  .join-details__grid > .field--wide {
+    grid-column: 1 / -1;
+  }
+  .join-aside {
+    position: sticky;
+    top: 7rem;
+    margin-top: 4.5rem;
+  }
+}

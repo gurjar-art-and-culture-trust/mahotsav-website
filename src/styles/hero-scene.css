@@ -227,7 +227,7 @@
   right: 0;
   height: calc(67 * var(--u));
   transform-origin: 50% 100%;
-  transform: perspective(calc(170 * var(--u))) rotateX(4deg) rotateY(calc(var(--mx) * 7deg));
+  transform: perspective(calc(170 * var(--u))) rotateX(calc(4deg + var(--my) * -3deg)) rotateY(calc(var(--mx) * 9deg));
 }
 .scene__statue img {
   position: relative;
@@ -269,10 +269,11 @@
   animation: scene-sway 1.5s ease-in-out infinite alternate;
 }
 
-.scene__pause {
+.scene__pause,
+.scene__tilt {
   position: absolute;
   right: 1rem;
-  bottom: 1rem;
+  top: 1rem;
   z-index: 2;
   display: grid;
   place-items: center;
@@ -286,7 +287,14 @@
   cursor: pointer;
   pointer-events: auto;
 }
-.scene__pause:focus-visible {
+.scene__tilt {
+  right: 4.25rem;
+}
+.scene__tilt[hidden] {
+  display: none;
+}
+.scene__pause:focus-visible,
+.scene__tilt:focus-visible {
   outline: 3px solid #fff1d6;
   outline-offset: 2px;
 }

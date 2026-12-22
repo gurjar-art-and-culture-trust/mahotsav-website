@@ -13,12 +13,13 @@ const sponsors = await getCollection('sponsors');
 
 <section class="sponsor-strip" aria-label="Sponsors and technology partner">
   <div class="wrap sponsor-strip__inner">
-    <a class="sponsor-strip__tech" href={TECH_PARTNER.href} rel="noopener">
+    <a class="sponsor-strip__tech" href={TECH_PARTNER.href} target="_blank" rel="noopener">
       <Image src={softles} alt="" height={48} densities={[1, 2]} format="webp" loading="eager" class="sponsor-strip__tech-logo" />
       <span class="sponsor-strip__tech-text">
         <span class="sponsor-strip__label">{TECH_PARTNER.label}</span>
         <b>{TECH_PARTNER.name}</b>
       </span>
+      <span class="visually-hidden"> (opens in a new tab)</span>
     </a>
     <div class="sponsor-strip__rail">
       <p class="sponsor-strip__label sponsor-strip__rail-label">Supported by</p>

@@ -1,9 +1,9 @@
 ---
+import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
-import Photo from './Photo.astro';
+import trustLogo from '../assets/logo.png';
 import { ABOUT, TRUST } from '../data/site';
-import { asset } from '../lib/assets';
-const [big, ...small] = ABOUT.stats;
+import '../styles/about.css';
 const years = ABOUT.since.years;
 ---
 
@@ -23,13 +23,28 @@ const years = ABOUT.since.years;
       <p class="display-sub">
         {ABOUT.subtitle[0]} <em>{ABOUT.subtitle[1]}</em>
       </p>
-      <p class="lead">{ABOUT.paragraphs[0]}</p>
-      <p class="about__more">{ABOUT.paragraphs[1]}</p>
-      <ul class="ticks about__ticks">
-        {ABOUT.points.map((p) => (
-          <li>{p}</li>
+      <p class="lead">{ABOUT.lead}</p>
+
+      <a class="about__org" href={TRUST.website}>
+        <Image src={trustLogo} alt="" width={48} height={48} densities={[1, 2]} />
+        <span>
+          <small>{ABOUT.organiser.label}</small>
+          <b>{ABOUT.organiser.name}</b>
+        </span>
+        <Icon name="arrow" />
+      </a>
+
+      <ul class="about__facts" aria-label="Gurjar Mahotsav in numbers">
+        {ABOUT.stats.map((s) => (
+          <li>
+            {/* One line, so no space slips in before the suffix ("13+", not "13 +"). */}
+            <!-- prettier-ignore -->
+            <b><span data-count={s.value}>{s.value}</span>{s.suffix}</b>
+            <span>{s.label}</span>
+          </li>
         ))}
       </ul>
+
       <div class="about__years">
         <p>Editions</p>
         <ol>
@@ -40,42 +55,71 @@ const years = ABOUT.since.years;
       </div>
     </div>
 
-    <div class="about__side reveal">
-      <figure class="about__photo">
-        <Photo src={asset(ABOUT.photo.image)} alt={ABOUT.photo.alt} widths={[480, 760, 1080]} sizes="(min-width: 980px) 40vw, 92vw" />
-        <p class="about__since">
-          <span>{ABOUT.since.label}</span>
-          <b>{years[0]}</b>
-        </p>
-        <p class="about__reach">
-          <b>
-            <span data-count={big.value}>{big.value}</span>
-            {big.suffix}
-          </b>
-          <span>{big.label}</span>
-        </p>
-      </figure>
-      <ul class="stats about__stats" aria-label="Gurjar Mahotsav in numbers">
-        {small.map((s) => (
-          <li class="stats__item">
-            <b>
-              {'static' in s ? s.value : <span data-count={s.value}>{s.value}</span>}
-              {s.suffix}
-            </b>
-            <span>{s.label}</span>
-          </li>
-        ))}
-      </ul>
-      <blockquote class="purpose" lang="hi">
-        <p class="purpose__h">{ABOUT.purpose.title}</p>
-        <p>{ABOUT.purpose.text}</p>
-        <footer>
-          <cite>{ABOUT.purpose.cite}</cite>
-          <a class="text-link" href={TRUST.website} lang="en">
-            {ABOUT.link} <Icon name="arrow" />
-          </a>
-        </footer>
-      </blockquote>
-    </div>
+    <figure class="about__film reveal" data-about-film>
+      <video
+        src={ABOUT.video.src}
+        poster={ABOUT.video.poster}
+        muted
+        loop
+        playsinline
+        preload="none"
+        aria-label={ABOUT.video.label}
+        width="540"
+        height="960"
+      ></video>
+      <p class="about__since">
+        <span>{ABOUT.since.label}</span>
+        <b>{years[0]}</b>
+      </p>
+      <figcaption>
+        <span>{ABOUT.video.caption}</span>
+        <button class="about__toggle" type="button" aria-pressed="false" data-film-toggle>
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"></path>
+          </svg>
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M8 5v14l11-7z" fill="currentColor"></path>
+          </svg>
+          <span class="visually-hidden">Pause video</span>
+        </button>
+      </figcaption>
+    </figure>
   </div>
 </section>
+
+<script>
+  /* The About film plays (muted, looping) only while it is on screen, and never by itself when the visitor
+     asks for less motion. The button pauses and resumes it; a pause by the visitor sticks. */
+  const film = document.querySelector<HTMLElement>('[data-about-film]');
+  const video = film?.querySelector('video');
+  const toggle = film?.querySelector<HTMLButtonElement>('[data-film-toggle]');
+  if (film && video && toggle) {
+    const label = toggle.querySelector('.visually-hidden')!;
+    let held = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let inView = false;
+    const sync = (): void => {
+      const playing = inView && !held;
+      if (playing) void video.play().catch(() => undefined);
+      else video.pause();
+      toggle.setAttribute('aria-pressed', String(held));
+      label.textContent = held ? 'Play video' : 'Pause video';
+      film.classList.toggle('is-paused', held);
+    };
+    toggle.addEventListener('click', () => {
+      held = !held;
+      sync();
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(
+        (entries) => {
+          inView = entries.some((e) => e.isIntersecting);
+          sync();
+        },
+        { threshold: 0.3 },
+      ).observe(film);
+    } else {
+      inView = true;
+    }
+    sync();
+  }
+</script>

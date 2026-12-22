@@ -36,8 +36,9 @@ export const META = {
 export const HERO = {
   kicker: 'Gurjar Art & Culture Trust Presents', // GM
   titleHi: ['गुर्जर', 'महोत्सव'],
-  titleEn: 'Gurjar Mahotsav',
-  subtitle: '2026 · The Grand Cultural Celebration', // GM
+  year: '2026',
+  /** Hindi tagline under the name: "a festival of unity". */
+  taglineHi: 'एकता का उत्सव',
   lede: 'A spectacular celebration of Gurjar art, culture, history and heritage. Three days bringing together communities, traditions, folk expressions, education, enterprise and the spirit of unity.', // GM
   primary: 'Explore the Festival', // GM
   secondary: 'Discover Our Story', // GM
@@ -47,8 +48,8 @@ export const HERO = {
 } as const;
 
 export const COUNTDOWN = {
-  label: 'The Countdown to Gurjar Mahotsav', // GM
-  year: '2026',
+  label: 'Countdown to the Mahotsav',
+  units: ['Days', 'Hours', 'Minutes', 'Seconds'],
 } as const;
 
 export const ABOUT = {
@@ -56,35 +57,23 @@ export const ABOUT = {
   kickerHi: 'संस्कृति · विरासत · गौरव', // GM
   title: 'What is Gurjar Mahotsav?', // GM
   subtitle: ['A Community of Pride.', 'A Heritage to Celebrate.'], // GM
-  paragraphs: [
-    'Gurjar Mahotsav is a cultural platform created to bring the Gurjar community together and introduce its rich traditions, history, art and way of life to a wider audience. It celebrates the authentic art and artisanship, crafts and culture, dress and dishes, dance and dialect, trade and traditions of Gurjars.',
-    'Organised by Gurjar Art & Culture Trust, the Mahotsav aims to strengthen community identity, encourage participation across generations and create meaningful opportunities in culture, education, history, medical education and manufacturing.',
-  ],
-  points: [
-    'Showcase Gurjar culture, folk music, dance, cuisine and attire',
-    'Preserve history, traditions and stories for future generations',
-    'Promote unity, learning, entrepreneurship and social participation',
-    'Build a platform for artists, students, professionals and businesses',
-  ],
-  link: 'About the Trust', // GM
+  /* One short paragraph, cut down from the GM text, as the organisers asked: less text, more festival. */
+  lead: 'A celebration that brings the Gurjar community together and shares its art and crafts, dress and dishes, dance and dialect with the world.', // GM
+  organiser: { label: 'Organised by', name: 'Gurjar Art & Culture Trust' }, // GM
   /* Editions: 2022 and 2023 on the Trust's events page, GM'24 on the Mahotsav Instagram, 2025 in the event media. */
   since: { label: 'Celebrating since', years: ['2022', '2023', '2024', '2025', '2026'] },
-  photo: {
-    image: 'photos/gm25-avenue.jpg',
-    alt: 'Visitors fill the decorated avenue at Gurjar Mahotsav 2025, under strings of coloured buntings and the festival banner',
+  /* 12 s of the folk-dance reel from Mahotsav 2025 (event media, the Trust's Instagram), muted and looped. */
+  video: {
+    src: '/video/mahotsav-2025-folk-dance.mp4',
+    poster: '/video/mahotsav-2025-folk-dance.jpg',
+    caption: 'Folk dance on the main stage, Mahotsav 2025',
+    label: 'Video: a dancer in an orange ghagra and navy odhni performs a folk dance on the Gurjar Mahotsav 2025 stage',
   },
   stats: [
     { value: 15, prefix: '', suffix: ' Lakh+', label: 'Visitors & community reach', big: true },
     { value: 13, prefix: '', suffix: '+', label: 'Regional cultures showcased' },
     { value: 3, prefix: '', suffix: ' Days', label: 'Of culture & celebration' },
-    { value: 1, prefix: '', suffix: ' Legacy', label: 'Shared heritage & identity', static: true },
   ],
-  purpose: {
-    // TRUST about page
-    title: 'हमारा उद्देश्य',
-    text: 'गुर्जर आर्ट एंड कल्चर ट्रस्ट एक ऐसा संगठन है जो गुर्जर समुदाय की समृद्ध विरासत, इतिहास और संस्कृति को संरक्षित करने और अगली पीढ़ियों तक पहुंचाने के लिए समर्पित है। हमारा मुख्य उद्देश्य गुर्जर समुदाय के गौरव, एकता और पहचान का प्रतीक बनना है, जिससे गुर्जर समुदाय एक सशक्त और संगठित इकाई के रूप में उभरे।',
-    cite: 'गुर्जर आर्ट एंड कल्चर ट्रस्ट',
-  },
 } as const;
 
 /** Speakers and organisers of 2026, from speakers-2026 (the Mahotsav's Instagram announcements). */
@@ -96,6 +85,9 @@ export const PEOPLE = {
     lead: 'Leaders, achievers and artists from across the Gurjar community take the Mahotsav stages this year.',
     all: 'See all speakers & artists',
     facesLabel: 'More speakers and artists, one from each category',
+    railsLabel: 'Key speakers of 2026, moving past in two rows',
+    pause: 'Pause the speakers',
+    play: 'Play the speakers',
     pageTitle: 'Speakers & Artists',
     pageLead: 'Everyone announced for Gurjar Mahotsav 2026, grouped by what they do. Tap a category to jump to it.',
   },
@@ -105,6 +97,11 @@ export const PEOPLE = {
     title: 'Organisers',
     lead: 'Gurjar Art & Culture Trust and Team Gurjar Mahotsav, who plan, build and run the three days.',
     all: 'Meet the full team',
+    railLabel: 'The organising team, as festival passes moving past',
+    pass: 'Organiser pass · 2026',
+    passWhen: '25–27 Dec · Surajkund',
+    pause: 'Pause the passes',
+    play: 'Play the passes',
     pageTitle: 'Organisers',
     pageLead: 'The Trust and the team that put Gurjar Mahotsav 2026 together.',
     leadsTitle: 'Leadership',
@@ -113,12 +110,6 @@ export const PEOPLE = {
 } as const;
 
 export const SECTIONS = {
-  moments: {
-    kicker: 'Relive the Celebration', // GM
-    title: 'Gurjar Mahotsav · Official Moments', // GM
-    lead: 'Original event footage from the Gurjar Mahotsav channel.', // GM
-    signOff: 'जय गुर्जर समाज – जय गुर्जर संस्कृति', // YT
-  },
   programme: {
     // Design canvas (design-ui); the note keeps GM's disclaimer.
     kicker: 'Festival programme · कार्यक्रम',
@@ -136,6 +127,13 @@ export const SECTIONS = {
     title: 'Moments That Bring Us Together.', // GM
     lead: 'Celebrating the colours, people, performances and traditions of Gurjar culture.', // GM
     note: 'Images are displayed without retouching, filters or face alteration.', // GM
+    all: 'See all photos',
+    pause: 'Pause the moving photos',
+    play: 'Play the moving photos',
+    open: 'Open photo',
+    prev: 'Previous photo',
+    next: 'Next photo',
+    close: 'Close',
   },
   news: {
     kicker: 'In the News', // GM
@@ -173,6 +171,10 @@ export const SECTIONS = {
     title: 'Meet Us Where Heritage Comes Alive.', // GM
     lead: 'Join us at the Surajkund Mela Ground in Faridabad, Haryana, for three days of culture and community.', // GM
     button: 'Get Directions', // GM
+    contactTitle: 'Contact details', // UI
+    mapTitle: 'Find the ground', // UI
+    formTitle: 'Register your interest', // UI
+    formButton: 'Register', // UI
   },
   /* The enquiry pop-up: kicker and title are the Join section's own words; the rest are plain form labels. */
   enquiry: {
@@ -182,6 +184,33 @@ export const SECTIONS = {
     button: 'Send Enquiry', // UI
     sent: 'Thank you. Your enquiry has been sent, and we will get back to you soon.', // UI
     failed: 'Sorry, your enquiry could not be sent. Please try again, or email us directly.', // UI
+  },
+  /* The page /join: the full form that "Join the Mahotsav" opens. */
+  joinPage: {
+    kicker: 'Be Part of the Celebration', // GM
+    kickerHi: 'जुड़िए',
+    title: 'Join Gurjar Mahotsav 2026', // UI
+    lead: 'Come as a visitor, volunteer, artist, exhibitor, institution or partner. Tell us how you would like to take part and the team will get back to you.', // UI
+    roleTitle: 'I would like to join as', // UI
+    roleHint: 'Pick the one that fits you best.', // UI
+    roles: {
+      Visitor: 'Come with family and friends',
+      Volunteer: 'Help run the three days',
+      Artist: 'Perform or show your art',
+      Exhibitor: 'Set up a stall or display',
+      Institution: 'School, college or organisation',
+      Partner: 'Support or sponsor the Mahotsav',
+      'General enquiry': 'Anything else you want to ask',
+    },
+    detailsTitle: 'Your details', // UI
+    button: 'Send my details', // UI
+    nextTitle: 'What happens next', // UI
+    next: [
+      'Fill in the form with how you would like to join.',
+      'The Mahotsav team reads every entry and writes back to you.',
+      'Meet us at Surajkund Mela Ground on 25, 26 & 27 December.',
+    ],
+    askTitle: 'Rather write to us?', // UI
   },
 } as const;
 

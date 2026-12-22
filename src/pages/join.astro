@@ -1,0 +1,190 @@
+---
+/* /join: the full "Join the Mahotsav" form on its own page. A deep pink band with the event facts, then the
+   form beside a short "what happens next". The role is picked from colour chips (radio buttons); the form
+   posts to /api/enquiry like the pop-up and the Find Us card, and main.ts checks and sends it in place.
+   Without JS it still posts and the API answers with a short page. ?role=Artist (any role) preselects it. */
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { SECTIONS, EVENT, TRUST } from '../data/site';
+import { LIMITS, ROLES } from '../lib/enquiry';
+import '../styles/join-page.css';
+const s = SECTIONS.joinPage;
+const e = SECTIONS.enquiry;
+---
+
+<Base
+  title="Join Gurjar Mahotsav 2026 | Gurjar Art & Culture Trust"
+  description="Take part in Gurjar Mahotsav 2026 at Surajkund, Faridabad, as a visitor, volunteer, artist, exhibitor, institution or partner."
+  loader={false}
+>
+  <Header slot="header" home={false} />
+  <div class="join-page">
+    <header class="join-page__band">
+      <div class="wrap join-page__band-inner">
+        <a class="text-link join-page__back" href="/#register">
+          <Icon name="arrow" /> Gurjar Mahotsav 2026
+        </a>
+        <p class="kicker">
+          {s.kicker} · <span lang="hi">{s.kickerHi}</span>
+        </p>
+        <h1 class="join-page__title">{s.title}</h1>
+        <p class="join-page__lead">{s.lead}</p>
+        <ul class="join-page__facts">
+          <li>
+            <Icon name="i-calendar" />
+            {EVENT.dates}
+          </li>
+          <li>
+            <Icon name="i-pin" />
+            {EVENT.venueShort}
+          </li>
+          <li>
+            <Icon name="i-clock" />
+            {EVENT.hours}
+          </li>
+        </ul>
+      </div>
+    </header>
+
+    <div class="wrap join-page__body">
+      <form
+        class="join-form"
+        id="join-form"
+        method="post"
+        action="/api/enquiry"
+        data-enquiry
+        data-sent={e.sent}
+        data-failed={`${e.failed} (${EVENT.email})`}
+        novalidate
+      >
+        <fieldset class="join-roles" id="join-role" data-group="role">
+          <legend class="join-form__h">
+            <span class="join-form__step" aria-hidden="true">
+              1
+            </span>
+            {s.roleTitle}
+          </legend>
+          <div class="join-roles__chips">
+            {ROLES.map((r, i) => (
+              <label class:list={['join-chip', `join-chip--${i % 7}`]}>
+                <input type="radio" name="role" value={r} required data-hint={s.roles[r]} />
+                <span class="join-chip__dot" aria-hidden="true" />
+                {r}
+              </label>
+            ))}
+          </div>
+          <p class="join-roles__hint" data-role-hint aria-live="polite">
+            {s.roleHint}
+          </p>
+        </fieldset>
+
+        <fieldset class="join-details">
+          <legend class="join-form__h">
+            <span class="join-form__step" aria-hidden="true">
+              2
+            </span>
+            {s.detailsTitle}
+          </legend>
+          <div class="join-details__grid">
+            <div class="field">
+              <label for="join-name">Full name</label>
+              <input id="join-name" name="name" type="text" autocomplete="name" required maxlength={LIMITS.name} />
+            </div>
+            <div class="field">
+              <label for="join-phone">Phone</label>
+              <input id="join-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength={LIMITS.phone} />
+            </div>
+            <div class="field">
+              <label for="join-email">Email</label>
+              <input id="join-email" name="email" type="email" autocomplete="email" required maxlength={LIMITS.email} />
+            </div>
+            <div class="field field--half">
+              <label for="join-city">City / State</label>
+              <input id="join-city" name="city" type="text" autocomplete="address-level2" required maxlength={LIMITS.city} />
+            </div>
+            <div class="field field--half">
+              <label for="join-org">
+                Organisation / Group <span class="field__opt">(optional)</span>
+              </label>
+              <input id="join-org" name="organisation" type="text" autocomplete="organization" maxlength={LIMITS.organisation} />
+            </div>
+            <div class="field field--wide">
+              <label for="join-message">
+                Message <span class="field__opt">(optional)</span>
+              </label>
+              <textarea id="join-message" name="message" rows="3" maxlength={LIMITS.message}></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Spam trap: hidden from people and screen readers, bots fill it in. -->
+        <div class="field--trap" aria-hidden="true">
+          <label for="join-website">Website</label>
+          <input id="join-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+        <div class="join-form__foot">
+          <button class="btn btn--primary join-form__send" type="submit">
+            {s.button} <Icon name="arrow" />
+          </button>
+          <p class="enquiry__status" role="status" aria-live="polite" data-enquiry-status></p>
+        </div>
+      </form>
+
+      <aside class="join-aside" aria-label="About joining">
+        <section class="join-card join-card--next" aria-labelledby="join-next">
+          <h2 id="join-next" class="join-card__h">
+            {s.nextTitle}
+          </h2>
+          <ol class="join-steps">
+            {s.next.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ol>
+        </section>
+        <section class="join-card join-card--ask" aria-labelledby="join-ask">
+          <h2 id="join-ask" class="join-card__h">
+            {s.askTitle}
+          </h2>
+          <ul class="join-contact">
+            <li>
+              <Icon name="i-mail" />
+              <a href={`mailto:${EVENT.email}`}>{EVENT.email}</a>
+            </li>
+            {TRUST.phones.map((p) => (
+              <li>
+                <Icon name="i-phone" />
+                <a href={`tel:${p.tel}`}>{p.label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+  <Footer slot="footer" home={false} />
+</Base>
+
+<script>
+  /* ?role=Artist preselects that chip, so a link from elsewhere on the site can open the right choice. */
+  /* Under the chips, say in a line what the picked role means. */
+  const hint = document.querySelector<HTMLElement>('[data-role-hint]');
+  const show = (r: HTMLInputElement) => {
+    if (!hint) return;
+    const name = document.createElement('b');
+    name.textContent = r.value;
+    hint.replaceChildren(name, ` · ${r.dataset['hint'] ?? ''}`);
+  };
+  document.querySelectorAll<HTMLInputElement>('#join-form input[name="role"]').forEach((r) => r.addEventListener('change', () => show(r)));
+  const role = new URLSearchParams(location.search).get('role');
+  if (role) {
+    const pick = [...document.querySelectorAll<HTMLInputElement>('#join-form input[name="role"]')].find(
+      (r) => r.value.toLowerCase() === role.toLowerCase(),
+    );
+    if (pick) {
+      pick.checked = true;
+      show(pick);
+    }
+  }
+</script>
