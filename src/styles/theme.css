@@ -60,15 +60,11 @@
 }
 .hero__grid {
   flex: 1;
-  padding-block: 1.5rem 1.25rem;
+  /* Room above the title for the scene's tilt and pause buttons on phones. */
+  padding-block: 3.5rem 1.25rem;
   place-items: stretch center;
   grid-template-columns: 1fr;
   text-align: center;
-}
-.hero__hi {
-  font-weight: 900;
-  font-size: clamp(3.4rem, 14vw, 6.5rem);
-  line-height: 1.05;
 }
 .hero__lede {
   display: none;
@@ -269,6 +265,8 @@
   background-image: url('./img/squiggle-wheat.svg');
 }
 .hero .kicker {
+  /* Hidden on phones: the header logo already names the Trust, and the scene's buttons sit where it would. */
+  display: none;
   background-image: url('./img/squiggle-wheat.svg');
   background-position: center bottom;
 }
@@ -861,9 +859,6 @@ html:not(.js) .schedule__panel + .schedule__panel {
 .topbar {
   display: none;
 }
-.hero__title {
-  margin-bottom: 0.4rem;
-}
 .hero__actions .btn {
   min-height: 48px;
   padding: 0.7rem 1.1rem;
@@ -901,12 +896,6 @@ html:not(.js) .schedule__panel + .schedule__panel {
   .hero__stage {
     min-height: calc(100svh - 7rem);
   }
-  .hero__hi {
-    font-size: clamp(2.6rem, min(5.2vw, 9vh), 5.25rem);
-  }
-  .hero__title {
-    margin-bottom: 1rem;
-  }
   .hero__lede {
     display: block;
   }
@@ -935,11 +924,11 @@ html:not(.js) .schedule__panel + .schedule__panel {
     max-width: min(42rem, 54%);
   }
   .hero__hi {
-    font-size: clamp(2.6rem, min(5.2vw, 9vh), 5.25rem);
+    font-size: clamp(2.4rem, min(4.3vw, 8.5vh), 4.6rem);
     white-space: nowrap;
   }
   .hero__title {
-    margin-bottom: 1rem;
+    margin-bottom: 0.6rem;
   }
   .hero__lede {
     margin-inline: 0;
@@ -950,27 +939,31 @@ html:not(.js) .schedule__panel + .schedule__panel {
 }
 
 /* 17 · Hero title, facts and countdown.
-   The name is painted in the logo's petal colours, with 2026 beside it and the Hindi tagline under it.
+   The name is painted in the logo's leaf colours, with 2026 beside it and the Hindi tagline under it.
    Dates, venue and hours are icon cards. The countdown sits under the buttons; main.ts rolls each digit
-   and gives it the next petal colour on every change.
+   and gives it the next leaf colour on every change.
    Phones: the title stays at the top, the facts, buttons and countdown sit on the ground, so the statue
    shows in between. */
-/* petals:start (the Gurjar Mahotsav logo's petal colours; the one place they are allowed) */
+/* leaf-colours:start */
+/* The Gurjar Mahotsav logo's leaf colours: the one place they are allowed. */
 .hero {
-  --petal-1: #e1456e;
-  --petal-2: #e56038;
-  --petal-3: #f0b62f;
-  --petal-4: #40add8;
-  --petal-5: #7b5da2;
-  --petal-6: #8c3d8f;
+  --leaf-1: #e1456e;
+  --leaf-2: #e56038;
+  --leaf-3: #f0b62f;
+  --leaf-4: #40add8;
+  --leaf-5: #7b5da2;
+  --leaf-6: #8c3d8f;
 }
-/* petals:end */
+/* leaf-colours:end */
 .hero__title {
   display: grid;
   gap: 0.35rem;
   margin-bottom: 0.4rem;
 }
 .hero__hi {
+  font-weight: 900;
+  font-size: clamp(2.1rem, 9.6vw, 5.5rem);
+  line-height: 1.1;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -980,13 +973,13 @@ html:not(.js) .schedule__panel + .schedule__panel {
 .hero__name {
   background: linear-gradient(
     100deg,
-    var(--petal-3),
-    var(--petal-2) 18%,
-    var(--petal-1) 34%,
-    var(--petal-6) 50%,
-    var(--petal-4) 66%,
-    var(--petal-3) 84%,
-    var(--petal-2)
+    var(--leaf-3),
+    var(--leaf-2) 18%,
+    var(--leaf-1) 34%,
+    var(--leaf-6) 50%,
+    var(--leaf-4) 66%,
+    var(--leaf-3) 84%,
+    var(--leaf-2)
   );
   background-size: 250% 100%;
   -webkit-background-clip: text;
@@ -994,7 +987,7 @@ html:not(.js) .schedule__panel + .schedule__panel {
   color: transparent;
   text-shadow: none;
   filter: drop-shadow(0 2px 0 rgb(31 13 10 / 0.55)) drop-shadow(0 8px 26px rgb(31 13 10 / 0.5));
-  animation: petal-flow 14s linear infinite;
+  animation: leaf-flow 14s linear infinite;
 }
 .hero__year {
   font-size: 0.62em;
@@ -1004,33 +997,35 @@ html:not(.js) .schedule__panel + .schedule__panel {
 }
 .hero__tag {
   font-family: var(--font-hand);
-  font-size: clamp(1.35rem, 5.4vw, 2rem);
+  font-size: clamp(1.2rem, 4.8vw, 2rem);
   font-weight: 700;
   line-height: 1.2;
   color: #ffd98f;
 }
 
-@keyframes petal-flow {
+@keyframes leaf-flow {
   to {
     background-position: 250% 0;
   }
 }
 
-/* Facts: chips on phones (label hidden), cards from 641px */
+/* Facts: on phones a 2 × 2 grid of chips (dates and hours side by side, venue across, labels hidden);
+   from 641px three cards with labels. */
 .hero__facts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.4rem;
-  margin: auto 0 1rem;
+  width: 100%;
+  margin: auto 0 0.9rem;
 }
+
 .fact {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   column-gap: 0.45rem;
-  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
-  border-radius: 999px;
+  padding: 0.3rem 0.7rem 0.3rem 0.35rem;
+  border-radius: 14px;
   background: rgb(31 13 10 / 0.55);
   border: 1px solid rgb(242 196 127 / 0.3);
   backdrop-filter: blur(8px);
@@ -1051,13 +1046,16 @@ html:not(.js) .schedule__panel + .schedule__panel {
   height: 1rem;
 }
 .fact--date {
-  --fact-c: var(--petal-1);
+  --fact-c: var(--leaf-1);
 }
 .fact--venue {
-  --fact-c: var(--petal-2);
+  --fact-c: var(--leaf-2);
+
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 .fact--time {
-  --fact-c: var(--petal-4);
+  --fact-c: var(--leaf-4);
 }
 .fact dt {
   position: absolute;
@@ -1068,7 +1066,7 @@ html:not(.js) .schedule__panel + .schedule__panel {
 }
 .fact dd {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.25;
 }
@@ -1146,7 +1144,7 @@ html:not(.js) .schedule__panel + .schedule__panel {
   font-variant-numeric: tabular-nums;
   color: #ffd98f;
 }
-.countdown__units span {
+.countdown__units li > span {
   margin-top: 0.15rem;
   font-size: 0.6rem;
   font-weight: 800;
@@ -1168,26 +1166,27 @@ html:not(.js) .schedule__panel + .schedule__panel {
   inset: 0;
   font-style: normal;
   text-align: center;
-  color: var(--dc, #ffd98f);
+  /* A touch of white keeps the darker leaf colours readable on the dark glass. */
+  color: color-mix(in srgb, var(--dc, #ffd98f) 80%, #fff);
   transition: color 0.6s;
 }
 .dg > i[data-c='1'] {
-  --dc: var(--petal-1);
+  --dc: var(--leaf-1);
 }
 .dg > i[data-c='2'] {
-  --dc: var(--petal-2);
+  --dc: var(--leaf-2);
 }
 .dg > i[data-c='3'] {
-  --dc: var(--petal-3);
+  --dc: var(--leaf-3);
 }
 .dg > i[data-c='4'] {
-  --dc: var(--petal-4);
+  --dc: var(--leaf-4);
 }
 .dg > i[data-c='5'] {
-  --dc: var(--petal-5);
+  --dc: var(--leaf-5);
 }
 .dg > i[data-c='6'] {
-  --dc: var(--petal-6);
+  --dc: var(--leaf-6);
 }
 .dg > i.is-in {
   animation: dg-in 0.55s var(--ease) both;
@@ -1219,9 +1218,18 @@ html:not(.js) .schedule__panel + .schedule__panel {
 }
 
 @media (min-width: 641px) {
+  .hero .kicker {
+    display: inline-block;
+  }
   .hero__facts {
+    grid-template-columns: repeat(3, minmax(0, max-content));
+    justify-content: center;
     gap: 0.6rem;
     margin-bottom: 1.4rem;
+  }
+  .fact--venue {
+    grid-column: auto;
+    grid-row: auto;
   }
   .fact {
     padding: 0.5rem 1rem 0.5rem 0.5rem;

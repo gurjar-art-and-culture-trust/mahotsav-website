@@ -3,8 +3,8 @@ import Icon from './Icon.astro';
 import HeroScene from './HeroScene.astro';
 import { HERO, EVENT, COUNTDOWN } from '../data/site';
 // Hero backdrop: the animated mela with Raja Mihir Bhoj's statue; the copy sits on top of it.
-// The title is painted in the logo's petal colours; the countdown sits under the buttons, and its
-// digits roll and change petal colour on every tick (main.ts).
+// The title is painted in the logo's leaf colours; the countdown sits under the buttons, and its
+// digits roll and change leaf colour on every tick (main.ts).
 const units = ['days', 'hours', 'minutes', 'seconds'] as const;
 ---
 
@@ -21,24 +21,34 @@ const units = ['days', 'hours', 'minutes', 'seconds'] as const;
             <span class="hero__name">{HERO.titleHi.join(' ')}</span>
             <span class="hero__year">{HERO.year}</span>
           </span>
-          <span class="hero__tag" lang="hi">{HERO.taglineHi}</span>
+          <span class="hero__tag" lang="hi">
+            {HERO.taglineHi}
+          </span>
         </h1>
         <p class="hero__lede">{HERO.lede}</p>
         <dl class="hero__facts">
           <div class="fact fact--date">
-            <span class="fact__icon"><Icon name="i-calendar" /></span>
+            <span class="fact__icon">
+              <Icon name="i-calendar" />
+            </span>
             <dt>Dates</dt>
             <dd>{EVENT.dates}</dd>
           </div>
           <div class="fact fact--venue">
-            <span class="fact__icon"><Icon name="i-pin" /></span>
+            <span class="fact__icon">
+              <Icon name="i-pin" />
+            </span>
             <dt>Venue</dt>
             <dd>
-              <a href={EVENT.mapsUrl} target="_blank" rel="noopener">{EVENT.venueShort}</a>
+              <a href={EVENT.mapsUrl} target="_blank" rel="noopener">
+                {EVENT.venueShort}
+              </a>
             </dd>
           </div>
           <div class="fact fact--time">
-            <span class="fact__icon"><Icon name="i-clock" /></span>
+            <span class="fact__icon">
+              <Icon name="i-clock" />
+            </span>
             <dt>Opening Hours</dt>
             <dd>{EVENT.hours}</dd>
           </div>
@@ -58,14 +68,12 @@ const units = ['days', 'hours', 'minutes', 'seconds'] as const;
             {EVENT.dates} · {EVENT.hours}
           </p>
           <ol class="countdown__units" aria-hidden="true">
-            {
-              units.map((u, i) => (
-                <li>
-                  <b data-unit={u}>--</b>
-                  <span>{COUNTDOWN.units[i]}</span>
-                </li>
-              ))
-            }
+            {units.map((u, i) => (
+              <li>
+                <b data-unit={u}>--</b>
+                <span>{COUNTDOWN.units[i]}</span>
+              </li>
+            ))}
           </ol>
           <p class="countdown__status" data-status role="status"></p>
         </div>

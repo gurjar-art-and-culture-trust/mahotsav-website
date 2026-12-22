@@ -162,7 +162,32 @@ if (dialog && form && typeof dialog.showModal === 'function') {
   });
 }
 
-/* Countdown */
+/* Countdown. Each digit rolls: the old one slides up and out, the new one rolls in, and every change
+   takes the next of the logo's six leaf colours (data-c, styled in theme.css). */
+const LEAVES = 6;
+let leaf = 0;
+const roll = (el: HTMLElement, text: string): void => {
+  if (el.dataset['v'] === text) return;
+  const first = el.dataset['v'] === undefined;
+  if (first) el.replaceChildren(...[...text].map(() => Object.assign(document.createElement('span'), { className: 'dg' })));
+  [...text].forEach((ch, i) => {
+    const slot = el.children[i] as HTMLElement | undefined;
+    if (!slot || slot.dataset['v'] === ch) return;
+    slot.dataset['v'] = ch;
+    const old = slot.lastElementChild;
+    const digit = document.createElement('i');
+    digit.textContent = ch;
+    leaf = (leaf % LEAVES) + 1;
+    digit.dataset['c'] = String(leaf);
+    if (!first && !reduce) {
+      digit.className = 'is-in';
+      old?.classList.add('is-out');
+      setTimeout(() => old?.remove(), 600);
+    } else old?.remove();
+    slot.append(digit);
+  });
+  el.dataset['v'] = text;
+};
 const box = document.querySelector<HTMLElement>('[data-countdown]');
 if (box?.dataset['start'] && box.dataset['end']) {
   const start = Date.parse(box.dataset['start']);
@@ -180,7 +205,7 @@ if (box?.dataset['start'] && box.dataset['end']) {
     }
     [state.days, state.hours, state.minutes, state.seconds].forEach((v, i) => {
       const el = units[i];
-      if (el) el.textContent = pad(v);
+      if (el) roll(el, pad(v));
     });
     setTimeout(tick, 1000 - (now % 1000));
   };
