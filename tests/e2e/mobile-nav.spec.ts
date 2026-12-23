@@ -14,6 +14,14 @@ test('phones hide the header on the first screen and show it once the page scrol
   await expect.poll(() => headerEdge(page)).toBeLessThanOrEqual(0);
 });
 
+test('every page but home shows the header from the start on phones', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'the header only hides on phones');
+  for (const path of ['/feedback', '/register', '/help-desk', '/donate', '/join', '/news']) {
+    await page.goto(path);
+    await expect.poll(() => headerEdge(page)).toBeGreaterThan(0);
+  }
+});
+
 test('mobile menu opens, closes on Escape and returns focus', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'menu button only shows on small screens');
   await page.goto('/');

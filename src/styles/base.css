@@ -622,22 +622,22 @@ html:not(.js) .site-header__inner {
   padding-block: 0.75rem;
 }
 
-/* Phones: the first screen belongs to the hero, so the header floats above the page out of sight and slides
-   in once the page scrolls (main.ts sets .is-scrolled), or when a keyboard user tabs into it. From 641px it
-   stays at the top of the page. */
-.js .site-header {
+/* Home on phones: the first screen belongs to the hero, so the header floats above the page out of sight and
+   slides in once the page scrolls (main.ts sets .is-scrolled), or when a keyboard user tabs into it. Every
+   other page, and home from 641px, keeps the header stuck to the top from the start. */
+.js .site-header--float {
   position: fixed;
   inset: 0 0 auto;
   translate: 0 calc(-100% - 6px);
   transition: translate 0.45s var(--ease);
 }
-.js.is-scrolled .site-header,
-.js .site-header:focus-within {
+.js.is-scrolled .site-header--float,
+.js .site-header--float:focus-within {
   translate: none;
 }
 
 @media (min-width: 641px) {
-  .js .site-header {
+  .js .site-header--float {
     position: sticky;
     inset: 0 auto auto;
     translate: none;
