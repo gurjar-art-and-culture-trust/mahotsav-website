@@ -173,11 +173,7 @@ export const SECTIONS = {
     lead: 'Come as a visitor, volunteer, artist, exhibitor or partner.',
     actions: [
       { label: 'Register Now', href: '/register', primary: true, arrow: true },
-      {
-        label: 'Event Enquiry',
-        href: 'mailto:gurjarmahotsav@gmail.com?subject=Gurjar%20Mahotsav%202026%20Enquiry',
-        enquiry: true,
-      },
+      { label: 'Event Enquiry', href: '/join' }, // the full form on its own page (it replaced the old pop-up)
       { label: 'Support the Trust', href: '/donate' },
     ],
   },
@@ -192,7 +188,7 @@ export const SECTIONS = {
     formLead: 'Leave your name and number, and the team will call you back.', // UI
     formButton: 'Register', // UI
   },
-  /* The enquiry pop-up: kicker and title are the Join section's own words; the rest are plain form labels. */
+  /* Words shared by the enquiry forms (/join and the Find Us card): kicker and title are the Join section's own words. */
   enquiry: {
     kicker: 'Be Part of the Celebration', // GM
     title: 'Event Enquiry', // GM (button label)
@@ -245,6 +241,205 @@ export const TRUST = {
   website: 'https://gurjarartandculturetrust.com/',
 } as const;
 
+/** The four QR pages: each has its own short URL so a QR code can be printed for it and put up at the venue.
+    Words marked UI are ours; numbers and the bank QR still to come are marked TODO. */
+export const QR_PAGES = {
+  register: {
+    path: '/register',
+    kicker: 'Register', // UI
+    kickerHi: 'पंजीकरण',
+    title: 'Register for Gurjar Mahotsav 2026', // UI
+    lead: 'Two quick steps. Leave your number first, then tell us a little more if you have a minute.', // UI
+    step1: 'Your number', // UI
+    step1Lead: 'We save your number as soon as you press Next.', // UI
+    next: 'Next', // UI
+    step2: 'A little more about you', // UI
+    step2Lead: 'All optional. It helps the team plan the three days.', // UI
+    roleTitle: 'I am coming as', // UI
+    roles: ['Visitor', 'Volunteer', 'Artist', 'Exhibitor', 'Institution', 'Partner'] as const,
+    send: 'Finish registration', // UI
+    skip: 'Skip, I am done', // UI
+    back: 'Edit my number', // UI
+    saved: 'Your number is saved. Add a few more details, or skip.', // UI
+    savedLater: 'We will save your number with the next step.', // UI
+    doneTitle: 'You are registered', // UI
+    doneLead: 'Thank you. The Mahotsav team will be in touch. See you at Surajkund on 25, 26 & 27 December.', // UI
+    doneAgain: 'Register someone else', // UI
+  },
+  helpDesk: {
+    path: '/help-desk',
+    kicker: 'Help desk', // UI
+    kickerHi: 'सहायता केंद्र',
+    title: 'Need help at the Mahotsav?', // UI
+    lead: 'Safety, medical, stalls, food, stay or getting around: call or WhatsApp the right desk. The team is on the ground all three days, 10 AM to 7 PM.', // UI
+    call: 'Call', // UI
+    whatsapp: 'WhatsApp', // UI
+    soon: 'Number coming soon', // UI
+    /* TODO: the desk numbers. Add { name, tel } for each person, tel in +91 form; an empty list shows "coming soon".
+       Safety and medical come first, as the urgent ones, and also show India's national emergency number. */
+    desks: [
+      {
+        key: 'safety',
+        tone: 'maroon',
+        title: 'Safety & security',
+        titleHi: 'सुरक्षा',
+        about: 'Any trouble, a lost child or person, theft, crowding',
+        emergency: { label: 'Police & emergency', tel: '112' },
+        people: [] as { name: string; tel: string }[],
+      },
+      {
+        key: 'medical',
+        tone: 'pink',
+        title: 'Medical',
+        titleHi: 'चिकित्सा',
+        about: 'First aid on the ground, feeling unwell, an injury',
+        emergency: { label: 'Ambulance', tel: '108' },
+        people: [] as { name: string; tel: string }[],
+      },
+      {
+        key: 'stalls',
+        tone: 'gold',
+        title: 'Stall booking',
+        titleHi: 'स्टॉल बुकिंग',
+        about: 'Book a stall, stall rates, setting up your stall',
+        people: [] as { name: string; tel: string }[],
+      },
+      {
+        key: 'food',
+        tone: 'orange',
+        title: 'Food',
+        titleHi: 'भोजन',
+        about: 'Food stalls, langar, drinking water',
+        people: [] as { name: string; tel: string }[],
+      },
+      {
+        key: 'stay',
+        tone: 'plum',
+        title: 'Stay',
+        titleHi: 'ठहरना',
+        about: 'Rooms, dharamshala and night stay nearby',
+        people: [] as { name: string; tel: string }[],
+      },
+      {
+        key: 'logistics',
+        tone: 'sky',
+        title: 'Logistics',
+        titleHi: 'व्यवस्था',
+        about: 'Parking, transport, lost and found',
+        people: [] as { name: string; tel: string }[],
+      },
+    ],
+    emergencyNote: 'In an emergency', // UI
+    officeTitle: 'Anything else', // UI
+    officeLead: 'The Mahotsav office answers every other question.', // UI
+  },
+  feedback: {
+    path: '/feedback',
+    kicker: 'Feedback', // UI
+    kickerHi: 'सुझाव',
+    title: 'How was your Mahotsav?', // UI
+    lead: 'Tell us what you loved and what we can do better next year. It takes a minute.', // UI
+    ratingTitle: 'Your rating', // UI
+    ratings: ['Poor', 'Okay', 'Good', 'Very good', 'Loved it'] as const, // UI, 1 to 5
+    messageTitle: 'Your suggestions', // UI
+    messageHint: 'What did you enjoy? What should we change?', // UI
+    aboutTitle: 'About you (optional)', // UI
+    send: 'Send feedback', // UI
+    sent: 'Thank you for your feedback. It helps us make the next Mahotsav better.', // UI
+  },
+  donate: {
+    path: '/donate',
+    kicker: 'Support the Trust', // UI
+    kickerHi: 'दान',
+    title: 'Support Gurjar Art & Culture Trust', // UI
+    lead: 'Your gift keeps Gurjar art, music and heritage alive. Give online, scan the QR with any UPI app, or transfer to the Trust’s bank account.', // UI
+    /* Online: the Trust's Razorpay payment page (the same link as on new.gurjarartandculturetrust.com/donate).
+       The donor types any amount there; it takes cards, UPI and net banking. */
+    onlineKicker: 'Card · UPI · Net banking', // UI
+    onlineTitle: 'Donate online', // UI
+    onlineLead: 'Pay securely through Razorpay with any card, UPI app or net banking. You choose the amount.', // UI
+    onlineButton: 'Donate via Razorpay', // UI
+    razorpay: 'https://pages.razorpay.com/pl_KehvO2I2Jtlizc/view',
+    scanTitle: 'Scan & pay', // UI
+    scanHint: 'Open any UPI app (GPay, PhonePe, Paytm, BHIM) and scan.', // UI
+    /* The Trust's UPI QR, from new.gurjarartandculturetrust.com/donate (it reads upi://pay?pa=GACT2.05@CMSIDFC).
+       TODO: swap for the bank QR Diwakar is sending, if it differs. An empty path shows a placeholder. */
+    qr: '/images/donate/upi-qr.png' as string,
+    download: 'Download QR', // UI
+    /* From the Trust's donate pages (gurjarartandculturetrust.com/donateQR.html and new.gurjarartandculturetrust.com/donate), checked 2026-12-23. */
+    upi: 'gact2.05@cmsidfc',
+    bank: [
+      ['Account name', 'Gurjar Art and Culture Trust'],
+      ['Account number', '10147039561'],
+      ['IFSC', 'IDFB0020102'],
+      ['Bank', 'IDFC First Bank'],
+      ['Branch', 'New Friends Colony, New Delhi'],
+      ['Account type', 'Savings'],
+    ] as const,
+    copy: 'Copy', // UI
+    copied: 'Copied', // UI
+    bankTitle: 'Bank transfer', // UI
+    thanks: 'Thank you for supporting the Mahotsav.', // UI
+  },
+} as const;
+
+/** Festival stages (home, after the programme): the seven stages from the organisers' plan, set around a
+    ring (design canvas: Stages H). Each stage takes one leaf colour of the logo. Timings come later. */
+export const STAGES = {
+  kicker: 'Festival stages', // UI
+  kickerHi: 'मंच',
+  title: 'Seven stages. Three days.', // UI
+  lead: 'Every part of Gurjar life gets its own stage at Surajkund, 25–27 December.', // UI
+  centre: { big: '७ मंच', small: '३ दिन', line: '25–27 Dec · Surajkund' },
+  samvaadTitle: 'On Samvaad Manch', // UI
+  /* From the organisers' note. */
+  samvaad: [
+    { b: 'Education', rest: ' with Dr. Reena Verma' },
+    { b: 'Paryavaran Prahari', rest: ': Ramveer Tanwar, the “Pond Man”, on the environment, for about 1.5 to 2 hours' },
+  ],
+  note: 'Stage-wise timings will be announced by the organisers.', // UI
+  list: [
+    { key: 'swagat', name: 'Swagat', hi: 'स्वागत मंच', tone: 'gold' },
+    { key: 'sanskriti', name: 'Sanskriti', hi: 'संस्कृति मंच', tone: 'orange' },
+    { key: 'mahila', name: 'Mahila', hi: 'महिला मंच', tone: 'pink' },
+    { key: 'samvaad', name: 'Samvaad', hi: 'संवाद मंच', tone: 'green' },
+    { key: 'ragni', name: 'Ragni', hi: 'रागनी मंच', tone: 'maroon' },
+    { key: 'bhajan', name: 'Bhajan', hi: 'भजन मंच', tone: 'sky' },
+    { key: 'sansad', name: 'Yuva Gurjar Sansad', hi: 'युवा गुर्जर संसद', tone: 'violet' },
+  ],
+} as const;
+
+/** Sponsors & well-wishers (home, after the organisers; design canvas: Supporters A). From the organisers'
+    list, 2026-12-23. TODO: the sponsors' logos (a name tile shows until one is set) and a photo of Shri Vijay
+    Pratap (his initials show until then). Photos: Rajesh Nagar from the Haryana Vidhan Sabha site, Manmohan
+    Bhadana from PRS India (low resolution: ask his office for a better one). */
+export const SUPPORTERS = {
+  kicker: 'With our thanks', // UI
+  kickerHi: 'आभार',
+  title: 'Sponsors &', // UI
+  titleEm: 'Well-wishers', // UI
+  lead: 'Gurjar Mahotsav 2026 is made possible by the people and partners who stand behind it.', // UI
+  main: { name: 'ACE Charitable Foundation', tier: 'Main sponsor', line: 'Gurjar Mahotsav 2026', logo: '' },
+  partners: [
+    { name: 'Supreme Hospital', tier: 'Medical partner', line: 'Faridabad', tone: 'green', logo: 'sponsors/supreme-hospital.png' },
+    {
+      name: 'Blue Angels Global School',
+      tier: 'Supporting partner',
+      line: 'Faridabad',
+      tone: 'sky',
+      logo: 'sponsors/blue-angels-global-school.png',
+    },
+    { name: 'Drishti Creation', tier: 'Sponsor', line: 'With us again', tone: 'orange', logo: '' },
+  ],
+  leadersTitle: 'With the support of', // UI
+  leadersTitleHi: 'शुभचिंतक',
+  leaders: [
+    { name: 'Shri Rajesh Nagar', role: 'Minister of State, Government of Haryana', image: 'people/rajesh-nagar.jpg', focus: '50% 22%' },
+    { name: 'Shri Manmohan Bhadana', role: 'MLA, Samalkha', image: 'people/manmohan-bhadana.jpg', focus: '50% 40%' },
+    { name: 'Shri Vijay Pratap Singh', role: 'Congress leader, Faridabad', image: 'people/vijay-pratap.jpg', focus: '50% 40%' },
+  ],
+} as const;
+
 /** Credit in the footer, as the user asked. */
 export const TECH_PARTNER = {
   label: 'Technology partner',
@@ -259,6 +454,19 @@ export const NAV = [
   { href: '#gallery', label: 'Gallery' },
   { href: '#location', label: 'Location' },
 ] as const;
+
+/** The header's "Visitors" dropdown (a group of tiles in the phone menu): the forms and desks besides
+    Register, which is the header's own button. Tones match each page's colour. */
+export const NAV_VISITORS = {
+  label: 'Visitors', // UI
+  title: 'At the Mahotsav', // UI
+  items: [
+    { href: '/help-desk', label: 'Help Desk', note: 'Safety, medical, stalls', icon: 'help', tone: 'green' },
+    { href: '/feedback', label: 'Feedback', note: 'Tell us how it went', icon: 'feedback', tone: 'gold' },
+    { href: '/donate', label: 'Donate', note: 'Support the Trust', icon: 'donate', tone: 'sky' },
+    { href: '/join', label: 'Event Enquiry', note: 'Stalls, volunteers, partners', icon: 'enquiry', tone: 'orange' },
+  ],
+} as const;
 
 export const FOOTER_NAV = [
   { href: '#about', label: 'About the Mahotsav' },

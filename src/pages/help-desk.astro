@@ -1,0 +1,130 @@
+---
+/* /help-desk: the help desk QR page. One big card per desk (safety, medical, stall booking, food, stay,
+   logistics) with tap-to-call and WhatsApp buttons for each person on it; safety and medical also carry
+   India's emergency number (112, ambulance 108). Then the Mahotsav office for anything else. A desk with no
+   numbers yet says so instead of showing a dead button (numbers: QR_PAGES.helpDesk.desks in site.ts). */
+import QrPage from '../components/QrPage.astro';
+import Icon from '../components/Icon.astro';
+import { QR_PAGES, TRUST, EVENT } from '../data/site';
+import { whatsappNumber } from '../lib/enquiry';
+const s = QR_PAGES.helpDesk;
+/* Text inside a tel: link keeps its words together (non-breaking spaces), as html-validate asks. */
+const nb = (t: string) => t.replaceAll(' ', '\u00a0');
+/* Simple line pictures for each desk, drawn in the desk's colour. */
+const art: Record<string, string> = {
+  food: 'M4 11h16a8 8 0 0 1-16 0Zm2-3c0-2 2-2 2-4m4 4c0-2 2-2 2-4m4 4c0-2 2-2 2-4M9 21h6',
+  stay: 'M3 19V6m0 8h18v5m0-5v-2a3 3 0 0 0-3-3h-7v5M7 11.5a1.5 1.5 0 1 0 0-.01',
+  logistics: 'M2 7h11v9H2zm11 3h4l3 3v3h-7zM6 19a2 2 0 1 0 0-.01M17 19a2 2 0 1 0 0-.01',
+  safety: 'M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6zM9 12l2 2 4-4',
+  medical: 'M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z',
+  stalls:
+    'M3 9l2-5h14l2 5M3 9h18M3 9c0 1.5 1.3 2.5 3 2.5S9 10.5 9 9c0 1.5 1.3 2.5 3 2.5S15 10.5 15 9c0 1.5 1.3 2.5 3 2.5S21 10.5 21 9M5 11.5V20h14v-8.5M10 20v-5h4v5',
+};
+---
+
+<QrPage
+  title="Help Desk | Gurjar Mahotsav 2026"
+  description="Help desk numbers for food, stay and logistics at Gurjar Mahotsav 2026, Surajkund Mela Ground, Faridabad."
+  kicker={s.kicker}
+  kickerHi={s.kickerHi}
+  heading={s.title}
+  lead={s.lead}
+  tone="green"
+>
+  <ul class="desk-list">
+    {s.desks.map((d) => (
+      <li class:list={['qp-card', 'desk', `desk--${d.tone}`]}>
+        <div class="desk__head">
+          <span class="desk__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d={art[d.key]} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="desk__title">
+              {d.title} <span lang="hi">· {d.titleHi}</span>
+            </h2>
+            <p class="desk__about">{d.about}</p>
+          </div>
+        </div>
+        {'emergency' in d && (
+          <a
+            class="desk__sos"
+            href={`tel:${d.emergency.tel}`}
+            aria-label={`${s.emergencyNote}: ${d.emergency.label}, call ${d.emergency.tel}`}
+          >
+            <span class="desk__sos-k">{nb(s.emergencyNote)}</span>
+            <span class="desk__sos-v">
+              {nb(d.emergency.label)}&nbsp;<b>{d.emergency.tel}</b>
+            </span>
+            <Icon name="i-phone" />
+          </a>
+        )}
+        {d.people.length ? (
+          <ul class="desk__people">
+            {d.people.map((p) => {
+              const wa = whatsappNumber(p.tel);
+              return (
+                <li class="desk__person">
+                  <span class="desk__name">{p.name}</span>
+                  <span class="desk__actions">
+                    <a class="btn btn--primary desk__btn" href={`tel:${p.tel}`} aria-label={`${s.call} ${p.name}, ${d.title} desk`}>
+                      <Icon name="i-phone" /> {s.call}
+                    </a>
+                    {wa && (
+                      <a
+                        class="btn btn--ghost desk__btn"
+                        href={`https://wa.me/${wa}`}
+                        target="_blank"
+                        rel="noopener"
+                        aria-label={`${s.whatsapp} ${p.name}, ${d.title} desk (opens WhatsApp)`}
+                      >
+                        <Icon name="i-whatsapp" /> {s.whatsapp}
+                      </a>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p class="desk__soon">{s.soon}</p>
+        )}
+      </li>
+    ))}
+  </ul>
+
+  <section class="qp-card desk desk--office" aria-labelledby="desk-office">
+    <div class="desk__head">
+      <span class="desk__icon" aria-hidden="true">
+        <Icon name="i-phone" />
+      </span>
+      <div>
+        <h2 id="desk-office" class="desk__title">
+          {s.officeTitle}
+        </h2>
+        <p class="desk__about">{s.officeLead}</p>
+      </div>
+    </div>
+    <ul class="desk__people">
+      {TRUST.phones.map((p) => (
+        <li class="desk__person">
+          <span class="desk__name">{p.label}</span>
+          <span class="desk__actions">
+            <a class="btn btn--primary desk__btn" href={`tel:${p.tel}`} aria-label={`${s.call} ${p.label}`}>
+              <Icon name="i-phone" /> {s.call}
+            </a>
+          </span>
+        </li>
+      ))}
+      <li class="desk__person">
+        <span class="desk__name">{EVENT.email}</span>
+        <span class="desk__actions">
+          <a class="btn btn--ghost desk__btn" href={`mailto:${EVENT.email}`}>
+            <Icon name="i-mail" /> Email
+          </a>
+        </span>
+      </li>
+    </ul>
+  </section>
+</QrPage>

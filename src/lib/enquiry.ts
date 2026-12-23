@@ -1,5 +1,11 @@
 /* Enquiry form: validation, the email it becomes, and sending it through Resend's REST API.
-   Shared by the pop-up form (fields, limits, roles) and the /api/enquiry endpoint; no browser or server globals here. */
+   Shared by every form that posts to /api/enquiry (fields, limits, roles) and the endpoint itself; no browser
+   or server globals here. A hidden `form` field says which form sent it:
+   - enquiry: /join and the Find Us card. Name and phone required.
+   - register-1: /register step 1 (phone, name, city). Phone required. Sent the moment "Next" is pressed, so
+     the team has the number even if the visitor never finishes step 2.
+   - register-2: /register step 2, the same person's fuller details (it repeats step 1's fields). Phone required.
+   - feedback: /feedback. A 1–5 rating is required; name and phone are optional. */
 
 export const LIMITS = { name: 100, email: 200, phone: 20, city: 80, organisation: 120, message: 3000 } as const;
 
@@ -10,10 +16,14 @@ export type Role = (typeof ROLES)[number];
 /* Only the name and phone are required; an enquiry that names no role is a general one. */
 export const DEFAULT_ROLE: Role = 'General enquiry';
 
-export const FIELDS = ['name', 'phone', 'email', 'city', 'role', 'organisation', 'message'] as const;
+export const FORMS = ['enquiry', 'register-1', 'register-2', 'feedback'] as const;
+export type FormKind = (typeof FORMS)[number];
+
+export const FIELDS = ['name', 'phone', 'email', 'city', 'role', 'organisation', 'message', 'rating'] as const;
 export type Field = (typeof FIELDS)[number];
 
 export interface Enquiry {
+  form: FormKind;
   name: string;
   phone: string;
   email: string;
@@ -21,6 +31,8 @@ export interface Enquiry {
   role: Role;
   organisation: string;
   message: string;
+  /** '1'–'5' on feedback, '' on every other form. */
+  rating: string;
 }
 
 export type Checked = { ok: true; enquiry: Enquiry } | { ok: false; spam?: true; errors: Partial<Record<Field, string>> };
@@ -35,7 +47,10 @@ export function checkEnquiry(input: Record<string, unknown>): Checked {
   /* The hidden "website" field is a trap for bots: people never see it. */
   if (text(input['website'])) return { ok: false, spam: true, errors: {} };
   const role = line(input['role']);
+  const kind = line(input['form']);
+  const form: FormKind = (FORMS as readonly string[]).includes(kind) ? (kind as FormKind) : 'enquiry';
   const enquiry: Enquiry = {
+    form,
     name: line(input['name']),
     phone: line(input['phone']),
     email: text(input['email']),
@@ -43,13 +58,17 @@ export function checkEnquiry(input: Record<string, unknown>): Checked {
     role: !role ? DEFAULT_ROLE : (ROLES as readonly string[]).includes(role) ? (role as Role) : ('' as Role),
     organisation: line(input['organisation']),
     message: text(input['message']).replace(/\r\n?/g, '\n'),
+    rating: form === 'feedback' ? line(input['rating']) : '',
   };
   const errors: Partial<Record<Field, string>> = {};
   const digits = enquiry.phone.replace(/\D/g, '').length;
-  if (!enquiry.name) errors.name = 'Please enter your name.';
+  /* Only the general enquiry insists on a name; registration needs the phone; feedback can be anonymous. */
+  if (!enquiry.name && form === 'enquiry') errors.name = 'Please enter your name.';
   else if (enquiry.name.length > LIMITS.name) errors.name = `Please keep your name under ${LIMITS.name} characters.`;
-  if (!PHONE.test(enquiry.phone) || digits < 7 || digits > 15 || enquiry.phone.length > LIMITS.phone)
+  const phoneOptional = form === 'feedback' && !enquiry.phone;
+  if (!phoneOptional && (!PHONE.test(enquiry.phone) || digits < 7 || digits > 15 || enquiry.phone.length > LIMITS.phone))
     errors.phone = 'Please enter a valid phone number.';
+  if (form === 'feedback' && !/^[1-5]$/.test(enquiry.rating)) errors.rating = 'Please pick a rating.';
   if (enquiry.email && (!EMAIL.test(enquiry.email) || enquiry.email.length > LIMITS.email))
     errors.email = 'Please enter a valid email address, or leave it empty.';
   if (enquiry.city.length > LIMITS.city) errors.city = `Please keep this under ${LIMITS.city} characters.`;
@@ -75,29 +94,62 @@ const when = (date: Date) =>
    their message, and one-tap Reply / Call / WhatsApp buttons. */
 export function enquiryEmail(e: Enquiry, sentAt = new Date()) {
   const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ');
-  const subject = oneLine(`New enquiry: ${e.role} · ${e.name}${e.city ? ` (${e.city})` : ''}`).slice(0, 140);
+  const who = e.name || e.phone || 'Anonymous';
+  const where = e.city ? ` (${e.city})` : '';
+  const subjects: Record<FormKind, string> = {
+    enquiry: `New enquiry: ${e.role} · ${e.name}${where}`,
+    'register-1': `New registration: ${who}${where}`,
+    'register-2': `Registration details: ${e.role} · ${who}${where}`,
+    feedback: `Feedback ${e.rating}/5 · ${e.name || 'Anonymous'}${where}`,
+  };
+  const subject = oneLine(subjects[e.form]).slice(0, 140);
+  /* What the email is, in its heading and preview line, and the chip under the name. */
+  const kindLabel = {
+    enquiry: 'New enquiry',
+    'register-1': 'New registration',
+    'register-2': 'Registration details',
+    feedback: 'Feedback',
+  }[e.form];
+  const chip = {
+    enquiry: e.role,
+    'register-1': 'Registration · step 1',
+    'register-2': `Registration · ${e.role}`,
+    feedback: `Rating ${e.rating}/5`,
+  }[e.form];
+  const source = {
+    enquiry: 'the enquiry form',
+    'register-1': 'the registration page (step 1)',
+    'register-2': 'the registration page (step 2)',
+    feedback: 'the feedback page',
+  }[e.form];
+  const tel = e.phone.replace(/[^\d+]/g, '');
   const rows: [string, string, string?][] = [
-    ['Name', e.name],
-    ['Phone', e.phone, `tel:${e.phone.replace(/[^\d+]/g, '')}`],
+    ...(e.form === 'feedback' ? ([['Rating', `${e.rating} / 5`]] as [string, string][]) : []),
+    ['Name', e.name || '—'],
+    e.phone ? ['Phone', e.phone, `tel:${tel}`] : ['Phone', '—'],
     e.email ? ['Email', e.email, `mailto:${e.email}`] : ['Email', '—'],
     ['City / State', e.city || '—'],
-    ['Joining as', e.role],
-    ['Organisation', e.organisation || '—'],
+    ...(e.form === 'feedback' || e.form === 'register-1' ? [] : ([['Joining as', e.role]] as [string, string][])),
+    ...(e.form === 'feedback' || e.form === 'register-1' ? [] : ([['Organisation', e.organisation || '—']] as [string, string][])),
   ];
   const stamp = when(sentAt);
   const wa = whatsappNumber(e.phone);
   const reply = `mailto:${e.email}?subject=${encodeURIComponent('Re: Gurjar Mahotsav 2026 enquiry')}`;
 
   const text = [
-    `New enquiry for Gurjar Mahotsav 2026`,
+    `${kindLabel} for Gurjar Mahotsav 2026`,
     `${'='.repeat(36)}`,
     ...rows.map(([k, v]) => `${`${k}:`.padEnd(14)}${v}`),
     '',
     'Message:',
     e.message || '(no message)',
     '',
-    `Received ${stamp} from the enquiry form on gurjarmahotsav.com.`,
-    e.email ? 'Reply to this email to answer them directly.' : 'They left no email: call or WhatsApp them.',
+    `Received ${stamp} from ${source} on gurjarmahotsav.com.`,
+    e.email
+      ? 'Reply to this email to answer them directly.'
+      : e.phone
+        ? 'They left no email: call or WhatsApp them.'
+        : 'They left no contact details.',
   ].join('\n');
 
   const font = "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -114,16 +166,16 @@ export function enquiryEmail(e: Enquiry, sentAt = new Date()) {
 
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(subject)}</title></head>
 <body style="margin:0;padding:0;background:#f3e7d4">
-<div style="display:none;max-height:0;overflow:hidden">${escape(`${e.role} enquiry from ${e.name}${e.city ? `, ${e.city}` : ''}`)}</div>
+<div style="display:none;max-height:0;overflow:hidden">${escape(`${kindLabel} from ${who}${e.city ? `, ${e.city}` : ''}`)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3e7d4"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(60,30,10,.12)">
 <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 <td height="6" style="background:#329570;font-size:0;line-height:0">&nbsp;</td><td height="6" style="background:#f5b218;font-size:0;line-height:0">&nbsp;</td><td height="6" style="background:#ea3e69;font-size:0;line-height:0">&nbsp;</td><td height="6" style="background:#17b0e4;font-size:0;line-height:0">&nbsp;</td>
 </tr></table></td></tr>
 <tr><td style="background:#1d3315;padding:26px 28px">
-<div style="${font};font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#f2c47f">Gurjar Mahotsav 2026 · New enquiry</div>
-<div style="${font};font-size:24px;font-weight:700;color:#fbf3e6;margin-top:6px">${escape(e.name)}</div>
-<div style="margin-top:12px"><span style="display:inline-block;padding:5px 12px;border-radius:999px;background:#f5b218;color:#1d3315;${font};font-size:13px;font-weight:700">${escape(e.role)}</span>${
+<div style="${font};font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#f2c47f">Gurjar Mahotsav 2026 · ${kindLabel}</div>
+<div style="${font};font-size:24px;font-weight:700;color:#fbf3e6;margin-top:6px">${escape(e.name || (e.form === 'feedback' ? 'Anonymous' : e.phone))}</div>
+<div style="margin-top:12px"><span style="display:inline-block;padding:5px 12px;border-radius:999px;background:#f5b218;color:#1d3315;${font};font-size:13px;font-weight:700">${escape(chip)}</span>${
     e.city ? `<span style="${font};font-size:14px;color:#efe4d0;margin-left:10px">${escape(e.city)}</span>` : ''
   }</div>
 </td></tr>
@@ -134,14 +186,16 @@ export function enquiryEmail(e: Enquiry, sentAt = new Date()) {
     e.message ? escape(e.message) : '<span style="color:#8a7a66">No message added.</span>'
   }</div>
 </td></tr>
-<tr><td style="padding:18px 28px 12px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>${e.email ? button(reply, 'Reply by email', '#9c3d1c') : ''}${button(
-    `tel:${e.phone.replace(/[^\d+]/g, '')}`,
-    'Call',
-    '#1d3315',
-  )}${wa ? button(`https://wa.me/${wa}`, 'WhatsApp', '#1f7a57') : ''}</tr></table></td></tr>
+<tr><td style="padding:18px 28px 12px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>${e.email ? button(reply, 'Reply by email', '#9c3d1c') : ''}${
+    e.phone ? button(`tel:${tel}`, 'Call', '#1d3315') : ''
+  }${wa ? button(`https://wa.me/${wa}`, 'WhatsApp', '#1f7a57') : ''}</tr></table></td></tr>
 <tr><td style="padding:14px 28px 24px;border-top:1px solid #f0e6d6;${font};font-size:12px;line-height:1.6;color:#8a7a66">
-Received ${escape(stamp)} from the enquiry form on gurjarmahotsav.com.<br>${
-    e.email ? `Replying to this email answers ${escape(e.name)} directly.` : `${escape(e.name)} left no email: call or WhatsApp them.`
+Received ${escape(stamp)} from ${source} on gurjarmahotsav.com.<br>${
+    e.email
+      ? `Replying to this email answers ${escape(who)} directly.`
+      : e.phone
+        ? `${escape(who)} left no email: call or WhatsApp them.`
+        : 'They left no contact details.'
   }
 </td></tr>
 </table>

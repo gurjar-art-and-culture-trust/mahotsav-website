@@ -1,0 +1,90 @@
+---
+/* /feedback: the feedback QR page. A 1–5 rating (five faces, required), suggestions, and optional name,
+   phone and city. Posts to /api/enquiry as form=feedback; main.ts checks and sends it in place
+   (data-enquiry). Without JS it still posts and the API answers with a short page. */
+import QrPage from '../components/QrPage.astro';
+import Icon from '../components/Icon.astro';
+import { QR_PAGES, SECTIONS, EVENT } from '../data/site';
+import { LIMITS } from '../lib/enquiry';
+const s = QR_PAGES.feedback;
+const e = SECTIONS.enquiry;
+const faces = ['😞', '😐', '🙂', '😄', '🤩'];
+---
+
+<QrPage
+  title="Feedback | Gurjar Mahotsav 2026"
+  description="Tell us how Gurjar Mahotsav 2026 went for you, and what we can do better."
+  kicker={s.kicker}
+  kickerHi={s.kickerHi}
+  heading={s.title}
+  lead={s.lead}
+  tone="gold"
+>
+  <form
+    class="qp-card qp-form"
+    id="fb-form"
+    method="post"
+    action="/api/enquiry"
+    data-enquiry
+    data-sent={s.sent}
+    data-failed={`${e.failed} (${EVENT.email})`}
+    novalidate
+  >
+    <input type="hidden" name="form" value="feedback" />
+    <fieldset class="fb-rating" id="fb-rating" data-group="rating">
+      <legend class="qp-form__h">
+        {s.ratingTitle}
+        <span class="field__req" aria-hidden="true">
+          *
+        </span>
+      </legend>
+      <div class="fb-rating__faces">
+        {s.ratings.map((label, i) => (
+          <label class:list={['fb-face', `fb-face--${i + 1}`]}>
+            <input type="radio" name="rating" value={String(i + 1)} required />
+            <span class="fb-face__emoji" aria-hidden="true">
+              {faces[i]}
+            </span>
+            <span class="fb-face__label">{label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="field field--wide">
+      <label for="fb-message" class="qp-form__label">
+        {s.messageTitle}
+      </label>
+      <textarea id="fb-message" name="message" rows="5" maxlength={LIMITS.message} placeholder={s.messageHint}></textarea>
+    </div>
+
+    <fieldset class="fb-about">
+      <legend class="qp-form__label">{s.aboutTitle}</legend>
+      <div class="qp-grid qp-grid--3">
+        <div class="field">
+          <label for="fb-name">Name</label>
+          <input id="fb-name" name="name" type="text" autocomplete="name" maxlength={LIMITS.name} />
+        </div>
+        <div class="field">
+          <label for="fb-phone">Phone</label>
+          <input id="fb-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength={LIMITS.phone} />
+        </div>
+        <div class="field">
+          <label for="fb-city">City</label>
+          <input id="fb-city" name="city" type="text" autocomplete="address-level2" maxlength={LIMITS.city} />
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="field--trap" aria-hidden="true">
+      <label for="fb-website">Website</label>
+      <input id="fb-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+    <div class="qp-form__foot">
+      <button class="btn btn--primary qp-form__send" type="submit">
+        {s.send} <Icon name="arrow" />
+      </button>
+      <p class="enquiry__status" role="status" aria-live="polite" data-enquiry-status></p>
+    </div>
+  </form>
+</QrPage>

@@ -1,0 +1,759 @@
+/* The four QR pages (/register, /help-desk, /feedback, /donate), shell in components/QrPage.astro. Phone-first:
+   people open these by scanning a QR at the venue. A short coloured band (each page its own leaf colour),
+   then white cards riding up over it. Colours come from the palette in theme.css (leaf-colours block). */
+
+.qp {
+  --text: #2a1512;
+  --muted: #5a3a30;
+  --band: var(--bar-pink-deep);
+  --band-ink: #fff;
+  --band-muted: #ffe3ea;
+  --band-accent: #ffd98f;
+  --tint: var(--leaf-pink-tint);
+  --primary: var(--bar-pink-deep);
+  --on-primary: #fff;
+
+  background: var(--tint);
+  color: var(--text);
+}
+.qp--green {
+  --band: var(--leaf-green);
+  --band-muted: #d7efe2;
+  --band-accent: var(--leaf-gold);
+  --tint: var(--leaf-green-tint);
+  --primary: var(--leaf-green-mid);
+}
+.qp--gold {
+  --band: var(--leaf-gold);
+  --band-ink: #2a1512;
+  --band-muted: #4a2d12;
+  --band-accent: var(--leaf-maroon);
+  --tint: var(--leaf-gold-tint);
+  --primary: var(--leaf-maroon);
+}
+.qp--sky {
+  --band: var(--bar-sky-night);
+  --band-muted: var(--bar-sky-mist);
+  --band-accent: var(--leaf-gold);
+  --tint: color-mix(in srgb, var(--bar-sky-mist) 40%, #fff);
+  --primary: var(--bar-sky-night);
+}
+
+/* The band */
+.qp__band {
+  position: relative;
+  padding-block: clamp(1.75rem, 6vw, 3.25rem) clamp(4.5rem, 9vw, 6rem);
+  background: var(--band);
+  color: var(--band-ink);
+}
+.qp__band::after {
+  /* The four scroll bar colours along the foot of the band. */
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--bar-green) 0 25%, var(--bar-gold) 25% 50%, var(--bar-pink) 50% 75%, var(--bar-sky) 75%);
+}
+.qp__band-inner {
+  max-width: 46rem;
+}
+.qp__brand {
+  margin: 0 0 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--band-muted);
+}
+.qp__band .kicker {
+  color: var(--band-accent);
+}
+.qp__title {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.85rem, 7vw, 3.2rem);
+  line-height: 1.12;
+  color: inherit;
+}
+.qp__lead {
+  max-width: 38rem;
+  margin: 0.8rem 0 0;
+  font-size: clamp(1rem, 2.4vw, 1.12rem);
+  color: var(--band-muted);
+}
+
+/* Body: cards ride up over the band */
+.qp__body {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  max-width: 46rem;
+  margin-top: clamp(-4rem, -7vw, -3rem);
+  padding-bottom: clamp(2.5rem, 7vw, 4.5rem);
+}
+.qp__home {
+  margin: 0.5rem 0 0;
+}
+.qp__home a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  color: var(--primary);
+  font-weight: 700;
+}
+.qp__home svg {
+  transform: rotate(-135deg);
+}
+.qp-card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.25rem, 4vw, 1.9rem) clamp(1.1rem, 4vw, 1.9rem);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 30px 60px -38px rgb(43 21 18 / 0.55);
+}
+.qp-card::before {
+  /* A thin band of the leaf colours across the top of each card. */
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--leaf-pink) 0 17%,
+    var(--leaf-orange) 17% 34%,
+    var(--leaf-gold) 34% 50%,
+    var(--bar-green) 50% 67%,
+    var(--leaf-sky) 67% 84%,
+    var(--leaf-plum) 84%
+  );
+}
+
+/* Forms. `hidden` must win over the display rules below (the register steps switch with it). */
+.qp [hidden] {
+  display: none !important;
+}
+.qp-form {
+  display: grid;
+  gap: 1.25rem;
+}
+.qp-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.qp-form__head {
+  display: grid;
+  gap: 0.25rem;
+}
+.qp-form__h {
+  margin: 0 0 0.25rem;
+  padding: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.2rem, 3.6vw, 1.4rem);
+  line-height: 1.25;
+  color: var(--text);
+}
+.qp-form__h:focus {
+  outline: none;
+}
+.qp-form__lead {
+  margin: 0;
+  color: var(--muted);
+}
+.qp-form__label {
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--text);
+}
+.qp-grid {
+  display: grid;
+  gap: 0.85rem;
+}
+.qp-form .field {
+  gap: 0.3rem;
+}
+.qp-form .field label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+/* Big, thumb-friendly boxes; 16px text so phones do not zoom in on focus. */
+.qp-form .field input,
+.qp-form .field textarea {
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid rgb(43 21 18 / 0.16);
+  border-radius: 12px;
+  background: #fffaf8;
+  font-size: 1rem;
+}
+.qp-form .field textarea {
+  min-height: 6.5rem;
+}
+.qp-form .field input:focus-visible,
+.qp-form .field textarea:focus-visible {
+  border-color: var(--primary);
+  background: #fff;
+}
+.qp-form__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+.qp-form__send {
+  flex: 1 1 100%;
+  justify-content: center;
+  min-height: 52px;
+  font-size: 1.05rem;
+}
+.qp-form__skip {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-height: 48px;
+  border-color: rgb(43 21 18 / 0.2);
+  color: var(--text);
+}
+.qp-form__back {
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.qp-form button[type='submit']:disabled,
+.qp-form button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.qp-form__foot .enquiry__status {
+  flex-basis: 100%;
+}
+
+/* /register: two steps */
+.reg-steps {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.reg-steps li {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 4px solid rgb(43 21 18 / 0.1);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--muted);
+  transition:
+    border-color 0.3s,
+    color 0.3s;
+}
+.reg-steps span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: rgb(43 21 18 / 0.1);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+.reg-steps .is-on {
+  border-color: var(--primary);
+  color: var(--text);
+}
+.reg-steps .is-on span {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.reg-steps .is-done span {
+  background: var(--bar-green);
+  color: #fff;
+}
+.reg-saved {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  background: var(--leaf-gold-tint);
+  font-weight: 700;
+  color: var(--leaf-gold-deep);
+}
+.reg-saved[data-tone='ok'] {
+  background: var(--leaf-green-tint);
+  color: var(--leaf-green-mid);
+}
+.reg-saved:empty {
+  display: none;
+}
+.reg-done {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 1rem 0 0.5rem;
+  text-align: center;
+}
+.reg-done__tick {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: var(--bar-green);
+  color: #fff;
+  animation: qp-pop 0.45s var(--ease, ease-out) both;
+}
+.reg-done__tick svg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+@keyframes qp-pop {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+/* /help-desk */
+.desk-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.desk {
+  --d: var(--leaf-orange-deep);
+  --d-tint: var(--leaf-orange-tint);
+}
+.desk--maroon {
+  --d: var(--leaf-maroon);
+  --d-tint: color-mix(in srgb, var(--leaf-maroon) 9%, #fff);
+}
+.desk--pink {
+  --d: var(--bar-pink-deep);
+  --d-tint: var(--leaf-pink-tint);
+}
+.desk--gold {
+  --d: var(--leaf-gold-deep);
+  --d-tint: var(--leaf-gold-tint);
+}
+.desk--plum {
+  --d: var(--leaf-plum);
+  --d-tint: color-mix(in srgb, var(--leaf-plum) 10%, #fff);
+}
+.desk--sky {
+  --d: var(--bar-sky-night);
+  --d-tint: color-mix(in srgb, var(--leaf-sky) 12%, #fff);
+}
+.desk--office {
+  --d: var(--leaf-green-mid);
+  --d-tint: var(--leaf-green-tint);
+}
+.desk__head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.desk__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 16px;
+  background: var(--d-tint);
+  color: var(--d);
+}
+.desk__icon svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.desk__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  color: var(--text);
+}
+.desk__title span {
+  font-family: var(--font-hand, inherit);
+  font-weight: 400;
+  color: var(--d);
+}
+.desk__about {
+  margin: 0.15rem 0 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+/* Safety and medical: India's emergency number as one big red tap-to-call strip. */
+.desk__sos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.1rem 0.75rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 14px;
+  background: var(--leaf-maroon);
+  color: #fff;
+  text-decoration: none;
+}
+.desk__sos:hover,
+.desk__sos:focus-visible {
+  background: color-mix(in srgb, var(--leaf-maroon) 85%, #000);
+}
+.desk__sos-k {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffd98f;
+}
+.desk__sos-v {
+  grid-column: 1;
+  font-weight: 700;
+}
+.desk__sos-v b {
+  margin-left: 0.25rem;
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+}
+.desk__sos svg {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.desk__people {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.desk__person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.7rem 0.8rem 0.7rem 1rem;
+  border-radius: 14px;
+  background: var(--d-tint);
+}
+.desk__name {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.desk__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.desk .desk__btn {
+  --primary: var(--d);
+
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+}
+.desk__btn svg {
+  width: 18px;
+  height: 18px;
+}
+.desk .btn--ghost.desk__btn {
+  border-color: var(--d);
+  color: var(--d);
+}
+.desk__soon {
+  margin: 1rem 0 0;
+  padding: 0.85rem 1rem;
+  border: 1.5px dashed color-mix(in srgb, var(--d) 45%, transparent);
+  border-radius: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* /feedback: five faces */
+.fb-rating__faces {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+.fb-face {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.65rem 0.2rem 0.55rem;
+  border: 1.5px solid rgb(43 21 18 / 0.14);
+  border-radius: 14px;
+  background: #fffaf3;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.fb-face input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.fb-face__emoji {
+  font-size: clamp(1.6rem, 7vw, 2.1rem);
+  line-height: 1;
+  filter: grayscale(0.7);
+  transition: filter 0.2s;
+}
+.fb-face__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--muted);
+}
+.fb-face:hover {
+  border-color: var(--leaf-gold);
+}
+.fb-face:hover .fb-face__emoji,
+.fb-face:has(input:checked) .fb-face__emoji {
+  filter: none;
+}
+.fb-face:has(input:checked) {
+  border-color: var(--leaf-gold);
+  background: var(--leaf-gold);
+  transform: translateY(-3px);
+}
+.fb-face:has(input:checked) .fb-face__label {
+  color: #2a1512;
+}
+.fb-face:has(input:focus-visible) {
+  outline: 3px solid var(--leaf-maroon);
+  outline-offset: 2px;
+}
+.fb-rating > .field__error {
+  margin-top: 0.5rem;
+}
+
+/* /donate */
+.give {
+  display: grid;
+  gap: 1rem;
+}
+/* Donate online (Razorpay): the first and main way to give. */
+.give__online {
+  display: grid;
+  gap: 1rem;
+  background: linear-gradient(135deg, #fff 55%, color-mix(in srgb, var(--leaf-gold) 22%, #fff));
+}
+.give__tag {
+  width: fit-content;
+  margin: 0 0 0.5rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--bar-sky-night);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.give__rzp {
+  justify-content: center;
+  min-height: 54px;
+  font-size: 1.05rem;
+}
+.give__download {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--primary);
+  font-weight: 800;
+}
+.give__scan {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+.give__qr {
+  padding: 0.75rem;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--bar-sky-mist);
+}
+.give__qr img {
+  display: block;
+  width: min(60vw, 15rem);
+  height: auto;
+}
+.give__qr-soon {
+  display: grid;
+  place-content: center;
+  width: min(60vw, 15rem);
+  aspect-ratio: 1;
+  border: 2px dashed var(--leaf-sky);
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--leaf-sky) 8%, transparent) 0 10px, transparent 10px 20px),
+    color-mix(in srgb, var(--bar-sky-mist) 25%, #fff);
+  color: var(--bar-sky-night);
+}
+.give__qr-soon span {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 2.4rem;
+}
+.give__qr-soon small {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.give__hint {
+  max-width: 22rem;
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+.give__rows {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+}
+.give__line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15rem 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.65rem 0.6rem 0.9rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bar-sky-mist) 35%, #fff);
+  text-align: left;
+}
+.give__k {
+  grid-column: 1;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--leaf-sky-ink);
+}
+.give__v {
+  grid-column: 1;
+  margin: 0;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.give__copy {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  min-width: 4.5rem;
+  min-height: 40px;
+  padding: 0.4rem 0.9rem;
+  border: 1.5px solid var(--primary);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.give__copy:hover,
+.give__copy.is-done {
+  background: var(--primary);
+  color: #fff;
+}
+.give__app {
+  width: 100%;
+  justify-content: center;
+  min-height: 52px;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.give__thanks {
+  margin: 1rem 0 0;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Bigger screens */
+@media (min-width: 560px) {
+  .qp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .qp-grid > .field--wide {
+    grid-column: 1 / -1;
+  }
+  .qp-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .qp-form__send {
+    flex: 0 0 auto;
+    padding-inline: 1.8rem;
+  }
+  .qp-form__skip {
+    flex: 0 0 auto;
+  }
+  .fb-face__label {
+    font-size: 0.8rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .qp__body:has(.give) {
+    max-width: 60rem;
+  }
+  .give {
+    grid-template-columns: 1fr 1.15fr;
+    align-items: start;
+  }
+  .give__online {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .give__rzp {
+    padding-inline: 2rem;
+  }
+  .give__app {
+    display: none; /* A UPI app link only helps on a phone; on a computer, scan the QR. */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reg-done__tick {
+    animation: none;
+  }
+  .fb-face,
+  .reg-steps li {
+    transition: none;
+  }
+}

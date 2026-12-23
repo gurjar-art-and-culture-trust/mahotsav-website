@@ -1,5 +1,6 @@
-/* Key Speakers and Organisers on the home page. Each section has one still row of cards that scrolls
-   sideways (swiped on a phone; the arrow buttons in the head on bigger screens), then a strip of faces
+/* Key Speakers and Organisers on the home page. Each section has one row of cards that scrolls sideways
+   and plays itself (swiped on touch screens, dragged with a mouse, the arrow buttons in the head on bigger
+   screens; see scripts/people-row.ts), then a strip of faces
    that open large in the face viewer (FaceView.astro), then a short "View all" link. Speakers are
    portrait colour cards; organisers are festival passes on lanyards, starting with the Trust's leads.
    Card colours come from the logo, one after another (sections.css). Selectors start with the section
@@ -34,6 +35,8 @@
   display: none;
   gap: 0.6rem;
 }
+/* Arrows. Ready: outlined in the section's colour. Hover / keyboard focus: filled. Pressed: filled a shade
+   darker and pushed in. Disabled (nothing more that way): faded and flat, with no hover. */
 .row-nav__btn {
   display: grid;
   place-items: center;
@@ -48,20 +51,34 @@
   transition:
     background-color 0.2s,
     color 0.2s,
-    opacity 0.2s;
+    opacity 0.2s,
+    transform 0.12s,
+    box-shadow 0.2s;
 }
 .row-nav__btn svg {
   width: 1.2rem;
   height: 1.2rem;
 }
 .row-nav__btn:hover:not(:disabled),
-.row-nav__btn:focus-visible {
+.row-nav__btn:focus-visible:not(:disabled) {
   background: var(--primary, #c8171e);
   color: var(--on-primary, #fff);
+  box-shadow: 0 8px 18px -10px var(--primary, #c8171e);
+}
+.row-nav__btn:focus-visible {
+  outline: 3px solid var(--primary, #c8171e);
+  outline-offset: 3px;
+}
+.row-nav__btn:active:not(:disabled) {
+  background: color-mix(in srgb, var(--primary, #c8171e) 80%, #000);
+  color: var(--on-primary, #fff);
+  box-shadow: none;
+  transform: scale(0.9);
 }
 .row-nav__btn:disabled {
-  opacity: 0.3;
-  cursor: default;
+  border-style: dashed;
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 /* The row: still, scrolls sideways, cards snap to the gutter so the first lines up with the heading. */
@@ -74,6 +91,23 @@
 }
 .people-row::-webkit-scrollbar {
   display: none;
+}
+/* A mouse can grab and drag the row (scripts/people-row.ts); snapping is off while it does. */
+@media (hover: hover) and (pointer: fine) {
+  .people-row {
+    cursor: grab;
+  }
+}
+.people-row.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+.people-row.is-dragging * {
+  pointer-events: none;
+}
+.people-row img {
+  -webkit-user-drag: none;
 }
 .people-row:focus-visible {
   outline: 3px solid var(--accent, #c8171e);
@@ -234,9 +268,12 @@
   gap: 1.1rem;
   padding-block: 0.5rem 2rem;
 }
+/* The slot is what the row snaps to: it stays square so snapping lines up with the cards' layout. */
+.pass-slot {
+  flex: 0 0 13.5rem;
+}
 .pass {
   display: flex;
-  flex: 0 0 13.5rem;
   flex-direction: column;
   align-items: center;
   transform: rotate(-2deg);
@@ -505,7 +542,7 @@
   .people-row--passes .people-row__track {
     gap: 1.9rem;
   }
-  .pass {
+  .pass-slot {
     flex-basis: 15.6rem;
   }
   .pass__body img {
@@ -530,5 +567,8 @@
 @media (prefers-reduced-motion: reduce) {
   .row-nav__btn {
     transition: none;
+  }
+  .row-nav__btn:active:not(:disabled) {
+    transform: none;
   }
 }

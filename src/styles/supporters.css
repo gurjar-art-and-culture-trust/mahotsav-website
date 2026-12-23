@@ -1,0 +1,262 @@
+/* Sponsors & well-wishers (home, after the organisers; design canvas: Supporters A, "Ivory honour roll",
+   made compact so the section stays short). Phones: slim rows, one under another. From 641px the sponsors
+   sit two across; from 901px the leaders three across; from 1081px the four sponsors in one row, the main
+   sponsor's card dark and first. */
+.supporters {
+  padding-block: clamp(3.5rem, 7vw, 5.5rem);
+  background: #f7eedf;
+  color: #3a1a08;
+}
+.supporters__inner {
+  display: grid;
+  gap: 1.5rem;
+}
+.supporters__head {
+  display: grid;
+  gap: 0.6rem;
+}
+.supporters__kicker {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  color: #c8171e;
+}
+.supporters__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  line-height: 1.05;
+}
+.supporters__title i {
+  font-style: italic;
+}
+.supporters__head .lead {
+  margin: 0;
+  max-width: 27rem;
+  font-size: 1rem;
+  color: #5a4034;
+}
+
+/* Sponsors: slim cards, a logo tile (or the initials until the logo arrives) beside the name */
+.sp-sponsors,
+.sp-leaders__list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-card {
+  --sp-tone: var(--leaf-orange-deep);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #ead9c2;
+  box-shadow: 0 14px 28px -24px rgb(58 26 8 / 0.6);
+}
+.sp-card--main {
+  --sp-tone: #e9a93a;
+  background: #3a1a08;
+  border: 2px solid #e9a93a;
+  color: #fff;
+}
+.sp-card--green {
+  --sp-tone: #2e7d4f;
+}
+.sp-card--sky {
+  --sp-tone: var(--bar-sky-night);
+}
+.sp-card--orange {
+  --sp-tone: #b8532a;
+}
+.sp-logo {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  padding: 0.35rem;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: #fbf5ec;
+  border: 1px solid #ead9c2;
+}
+.sp-card--main .sp-logo {
+  background: #fff;
+  border: 0;
+}
+.sp-logo:has(img) {
+  padding: 0.15rem;
+  background: #fff;
+}
+.sp-logo img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.sp-logo__mark {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--sp-tone);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+.sp-card--main .sp-logo__mark {
+  background: #3a1a08;
+  color: #f2c66b;
+}
+.sp-card__text {
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.sp-chip {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--sp-tone);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.sp-card--main .sp-chip {
+  color: #2b1407;
+}
+.sp-card__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+.sp-card__line {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  color: #6b4e3d;
+}
+.sp-card--main .sp-card__line {
+  color: #f2d9b8;
+}
+
+/* Leaders */
+.sp-leaders {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 0.5rem;
+}
+.sp-leaders__head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.sp-leaders__head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.3rem, 2.4vw, 1.6rem);
+  line-height: 1.2;
+}
+.sp-leaders__head [lang='hi'] {
+  font-family: var(--font-hand);
+  font-size: 0.85em;
+  color: #c8171e;
+}
+.sp-leaders__rule {
+  flex: 1;
+  height: 1px;
+  background: #d9c3a5;
+}
+.sp-leader {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+  padding: 0.7rem 1rem 0.7rem 0.7rem;
+  border-radius: 18px;
+  background: #6e1a33;
+  color: #fff;
+}
+.sp-leader--1 {
+  background: #a0141a;
+}
+.sp-leader--2 {
+  background: #8a3a1a;
+}
+.sp-leader__photo {
+  flex: 0 0 auto;
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #f2c66b;
+}
+.sp-leader__photo--none {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  background: #3a1a08;
+  color: #f2c66b;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+.sp-leader__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+.sp-leader__role {
+  margin: 0.15rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: #fbe6d6;
+}
+
+@media (min-width: 641px) {
+  .sp-sponsors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 761px) {
+  .supporters__head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1rem 3rem;
+  }
+}
+
+@media (min-width: 901px) {
+  .sp-leaders__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+@media (min-width: 1081px) {
+  .supporters__inner {
+    gap: 1.75rem;
+  }
+  .sp-sponsors {
+    grid-template-columns: 1.25fr repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}

@@ -1,0 +1,103 @@
+---
+/* Home, after the programme: the seven festival stages on a ring (design canvas: Stages H, kept to the
+   site's rule of no festival motifs: plain rings, a slowly turning ring of dots and a spoke to each stage,
+   in place of the canvas's flower ornament). The heading, lead and the Samvaad Manch note on one side; on
+   the other "७ मंच · ३ दिन" at the hub and the seven stages around it, each in its leaf colour. Phones and
+   tablets show the ring small, with the stages as a grid under it; from 1081px they sit on the ring. The
+   dots stop turning under Reduce Motion. Behind it all, faint, the mela ground from the hero's own
+   illustration: a stage arch, a row of stalls and the crowd. Data: STAGES in site.ts. */
+import { STAGES as s } from '../data/site';
+import '../styles/stages.css';
+
+/* Line icons, one per stage (24×24, stroked). */
+const ICONS: Record<string, string> = {
+  swagat: 'M5 21V10a7 7 0 0 1 14 0v11M3 21h18M9 21v-6a3 3 0 0 1 6 0v6',
+  sanskriti: 'M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M8 9.6v10M16 9.6v10',
+  mahila: 'M12 3.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM5.5 21l2.5-8.5h8l2.5 8.5zM9 16.5h6',
+  samvaad: 'M4 5h11v8H9l-4 3v-3H4zM15 9h5v8h-1v3l-4-3h-4v-2',
+  ragni: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+  bhajan: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M8 21h8',
+  sansad: 'M3 9l9-5 9 5M5 9v9M9.7 9v9M14.3 9v9M19 9v9M3 21h18',
+};
+
+/* Where each stage sits on the ring, as a share of the ring's box: the first at the top, then clockwise. */
+const angle = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / s.list.length;
+const spot = (i: number) => `--x: ${(50 + 50 * Math.cos(angle(i))).toFixed(2)}%; --y: ${(50 + 50 * Math.sin(angle(i))).toFixed(2)}%`;
+/* The spokes, hub to ring, in a 200-unit box centred on 0, and the ring of dots. */
+const spokes = s.list.map((_, i) => {
+  const [c, n] = [Math.cos(angle(i)), Math.sin(angle(i))];
+  return { x1: (46 * c).toFixed(1), y1: (46 * n).toFixed(1), x2: (88 * c).toFixed(1), y2: (88 * n).toFixed(1) };
+});
+const dots = Array.from({ length: 36 }, (_, i) => {
+  const a = (i * 2 * Math.PI) / 36;
+  return { cx: (80 * Math.cos(a)).toFixed(1), cy: (80 * Math.sin(a)).toFixed(1), r: i % 3 ? 1.1 : 2 };
+});
+/* The Samvaad Manch line as one string, so no stray spaces creep in around the bold words. */
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const samvaadHtml = s.samvaad.map((l) => `<b>${esc(l.b)}</b>${esc(l.rest)}`).join(', and ') + '.';
+---
+
+<section class="section stages" id="stages" aria-labelledby="stages-title">
+  <div class="stages__scene" aria-hidden="true">
+    <span class="stages__scene-arch"></span>
+    <span class="stages__scene-tents"></span>
+    <span class="stages__scene-crowd"></span>
+  </div>
+  <div class="wrap stages__inner">
+    <div class="stages__text reveal">
+      <p class="stages__kicker">
+        {s.kicker} · <span lang="hi">{s.kickerHi}</span>
+      </p>
+      <h2 id="stages-title" class="stages__title">
+        {s.title}
+      </h2>
+      <p class="lead">{s.lead}</p>
+      <div class="stages__samvaad">
+        <p class="stages__samvaad-h">{s.samvaadTitle}</p>
+        <p set:html={samvaadHtml} />
+      </div>
+      <p class="stages__note">{s.note}</p>
+    </div>
+
+    <div class="stages__wheel reveal">
+      <div class="stages__hub" aria-hidden="true">
+        <span class="stages__ring stages__ring--outer"></span>
+        <span class="stages__ring stages__ring--inner"></span>
+        <svg class="stages__spokes" viewBox="-100 -100 200 200" focusable="false">
+          {spokes.map((l) => (
+            <line {...l} />
+          ))}
+        </svg>
+        <svg class="stages__dots" viewBox="-100 -100 200 200" focusable="false">
+          {dots.map((d) => (
+            <circle {...d} />
+          ))}
+        </svg>
+        <div class="stages__heart">
+          <span lang="hi" class="stages__heart-big">
+            {s.centre.big}
+          </span>
+          <span lang="hi" class="stages__heart-small">
+            {s.centre.small}
+          </span>
+          <span class="stages__heart-line">{s.centre.line}</span>
+        </div>
+      </div>
+      <ul class="stages__list" aria-label="The seven stages">
+        {s.list.map((st, i) => (
+          <li class={`stage stage--${st.tone}`} style={spot(i)}>
+            <span class="stage__disc" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d={ICONS[st.key]} />
+              </svg>
+            </span>
+            <span class="stage__text">
+              <b lang="hi">{st.hi}</b>
+              <span>{st.name}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

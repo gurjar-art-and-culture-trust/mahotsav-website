@@ -1640,8 +1640,10 @@ html {
 }
 
 /* 18 · Sponsor strip under the hero: Softles held still as technology partner, then the sponsors.
-   Phones show all six small and still, two rows of three; tablets one still row of six. From 861px
-   they loop past in one row beside the partner, as before (the list's second copy is only for the loop). */
+   Phones: two rows that glide for ever, the first to the left and the second (the same logos in another
+   order) to the right. Tablets: one still row of six. From 861px they loop past in one row beside the
+   partner, as before (the list's second copy is only for the loop). With reduced motion phones get the
+   still two rows of three instead. */
 .sponsor-strip {
   background: #fbf3e6;
   border-bottom: 1px solid rgb(156 61 28 / 0.15);
@@ -1739,18 +1741,77 @@ html {
   object-fit: contain;
 }
 
+/* The second phone row: only on phones that allow motion (below). */
+.sponsor-strip__viewport--back {
+  display: none;
+}
+
+/* Slides by one copy of the list (half the track) plus half a gap, so the loop has no seam. */
 @keyframes sponsor-loop {
   to {
-    transform: translateX(calc(-50% - 0.5rem));
+    transform: translateX(calc(-50% - var(--loop-gap, 1rem) / 2));
+  }
+}
+
+/* Phones that allow motion: the two gliding rows. Tablets put the still grid back (641px, below). */
+@media (prefers-reduced-motion: no-preference) {
+  .sponsor-strip__rail {
+    gap: 0.6rem;
+  }
+  .sponsor-strip__viewport {
+    display: block;
+    margin-inline: calc(var(--gutter, 1.25rem) * -1);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .sponsor-strip__track {
+    --loop-gap: 0.6rem;
+    display: flex;
+    gap: var(--loop-gap);
+    width: max-content;
+    padding: 0.3rem 0;
+    animation: sponsor-loop 24s linear infinite;
+  }
+  .sponsor-strip__track--back {
+    animation-direction: reverse;
+    animation-duration: 28s;
+  }
+  .sponsor-strip__track li[aria-hidden] {
+    display: block;
+  }
+  .sponsor-strip__viewport--back {
+    display: block;
+  }
+  .sponsor-strip__track a {
+    width: 7.25rem;
+    height: 3.75rem;
   }
 }
 
 @media (min-width: 641px) {
+  .sponsor-strip__viewport {
+    margin-inline: 0;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .sponsor-strip__viewport--back {
+    display: none !important;
+  }
   .sponsor-strip__track {
+    display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.75rem;
+    width: auto;
+    padding: 0;
+    animation: none;
+  }
+  .sponsor-strip__track li[aria-hidden] {
+    display: none;
   }
   .sponsor-strip__track a {
+    width: auto;
     height: 4rem;
   }
   .sponsor-strip__track img {
@@ -1765,8 +1826,9 @@ html {
     mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   }
   .sponsor-strip__track {
+    --loop-gap: 1rem;
     display: flex;
-    gap: 1rem;
+    gap: var(--loop-gap);
     width: max-content;
     padding: 0.35rem 0;
     animation: sponsor-loop 32s linear infinite;
