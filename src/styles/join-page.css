@@ -246,10 +246,6 @@
   text-transform: none;
   color: var(--text);
 }
-.join-form .field__opt {
-  font-weight: 500;
-  color: var(--muted);
-}
 .join-form .field input,
 .join-form .field textarea {
   padding: 0.62rem 0.85rem;

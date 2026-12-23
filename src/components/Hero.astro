@@ -2,9 +2,10 @@
 import Icon from './Icon.astro';
 import HeroScene from './HeroScene.astro';
 import { HERO, EVENT, COUNTDOWN } from '../data/site';
+import { mahotsavLogoSvg } from '../lib/mahotsav-logo';
 // Hero backdrop: the animated mela with Raja Mihir Bhoj's statue; the copy sits on top of it.
-// The title is painted in the logo's leaf colours; the countdown sits under the buttons, and its
-// digits roll and change leaf colour on every tick (main.ts).
+// The name is the Gurjar Mahotsav logo itself (its words written in, its leaves opening); the h1 still reads
+// the name as text. The countdown sits under the buttons, and its digits change leaf colour on every tick (main.ts).
 const units = ['days', 'hours', 'minutes', 'seconds'] as const;
 ---
 
@@ -18,7 +19,10 @@ const units = ['days', 'hours', 'minutes', 'seconds'] as const;
         <p class="kicker">{HERO.kicker}</p>
         <h1 id="hero-title" class="hero__title">
           <span class="hero__hi" lang="hi">
-            <span class="hero__name">{HERO.titleHi.join(' ')}</span>
+            <span class="hero__name">
+              <span class="visually-hidden">{HERO.titleHi.join(' ')}</span>
+              <span class="gm-logo hero__logo" data-logo-anim set:html={mahotsavLogoSvg} />
+            </span>
             <span class="hero__year">{HERO.year}</span>
           </span>
           <span class="hero__tag" lang="hi">

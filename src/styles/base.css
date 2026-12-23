@@ -235,6 +235,8 @@ figure {
   border: 2px solid var(--primary);
   background: var(--primary);
   color: var(--on-primary);
+  /* A <button class="btn"> would otherwise take the browser's own font, as a link never does. */
+  font: inherit;
   font-weight: 800;
   text-decoration: none;
   letter-spacing: 0.02em;
@@ -326,11 +328,16 @@ figure {
 }
 .loader.is-leaving .loader__logo {
   transform: translate(var(--dx, 0), var(--dy, 0)) scale(var(--s, 0.1));
+  opacity: 0;
+  transition:
+    transform 1.1s cubic-bezier(0.76, 0, 0.24, 1),
+    opacity 0.3s 0.95s;
 }
 .intro body {
   overflow: hidden;
 }
-.intro .brand__mark {
+.intro .brand__mark,
+.intro .hero .gm-logo {
   opacity: 0;
 }
 
@@ -457,6 +464,7 @@ figure {
   display: block;
   flex: none;
   width: 74px;
+  transition: opacity 0.3s;
 }
 .brand__mark svg {
   display: block;
@@ -612,6 +620,28 @@ html:not(.js) .site-header {
 html:not(.js) .site-header__inner {
   flex-wrap: wrap;
   padding-block: 0.75rem;
+}
+
+/* Phones: the first screen belongs to the hero, so the header floats above the page out of sight and slides
+   in once the page scrolls (main.ts sets .is-scrolled), or when a keyboard user tabs into it. From 641px it
+   stays at the top of the page. */
+.js .site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  translate: 0 calc(-100% - 6px);
+  transition: translate 0.45s var(--ease);
+}
+.js.is-scrolled .site-header,
+.js .site-header:focus-within {
+  translate: none;
+}
+
+@media (min-width: 641px) {
+  .js .site-header {
+    position: sticky;
+    inset: 0 auto auto;
+    translate: none;
+  }
 }
 
 /* Desktop: the links sit in one row and the menu button goes away. Matches the script's breakpoint. */
@@ -1279,7 +1309,6 @@ html:not(.js) .site-header__inner {
 .footer {
   position: relative;
   overflow: hidden;
-  padding-bottom: 1.25rem;
 }
 .footer__border {
   height: 16px;
@@ -1289,9 +1318,7 @@ html:not(.js) .site-header__inner {
   display: grid;
   gap: 2rem 1.5rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding-block: 2.5rem 1.75rem;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 1.5rem;
+  padding-block: 2.5rem 2.25rem;
 }
 /* Phones: the long email addresses get the full width, below Explore and Follow */
 .footer__contact {
@@ -1590,8 +1617,30 @@ html:not(.js) .site-header__inner {
   transform: translateY(-1px);
 }
 
+/* The foot of the footer (logo, technology partner, legal line) sits on a cream band under the logo's
+   four leaf colours, so the full-colour logo reads as it does on paper. */
+.footer__base {
+  --text: #2a1512;
+  --muted: #5a3a30;
+  --accent: #9c3d1c;
+  --line: rgb(42 21 18 / 0.14);
+
+  padding: 2.25rem 0 1.25rem;
+  background:
+    linear-gradient(90deg, var(--bar-green) 0 25%, var(--bar-gold) 25% 50%, var(--bar-pink) 50% 75%, var(--bar-sky) 75%) top / 100% 5px
+      no-repeat,
+    #fbf3e6;
+  color: var(--text);
+}
+.footer__base .partner-badge {
+  background: radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--leaf-gold) 22%, transparent), transparent 70%), #fff;
+}
+.footer__base .partner-badge::after {
+  background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.8) 50%, transparent 65%);
+}
+
 /* The big centred logo in the footer (in place of the old outline wordmark). No plaque: it sits on the
-   dark footer, and its words and leaves keep cycling through the logo's own warm colours. The leaves run
+   footer's cream band, and its words and leaves keep cycling through the logo's own warm colours. The leaves run
    in a wave around the flower; the two words take turns. Entry and hover come from .gm-logo. */
 .footer__emblem {
   display: flex;
@@ -1818,28 +1867,36 @@ picture {
   grid-column: 1 / -1;
 }
 .field label {
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #6b4a2e;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #3a2414;
 }
-.field__opt {
+/* Required fields carry a star (hidden from screen readers, which hear "required" from the field). */
+.field__req {
+  margin-left: 0.1rem;
+  color: #b3261e;
+  font-weight: 800;
+}
+.field__note {
+  margin: 0;
+  font-size: 0.82rem;
   font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
+  color: #6b4a2e;
 }
 .field input,
 .field select,
 .field textarea {
   width: 100%;
-  padding: 0.8rem 0.95rem;
-  border: 1.5px solid rgb(90 60 30 / 0.35);
-  border-radius: 10px;
+  min-height: 3rem;
+  padding: 0.7rem 0.95rem;
+  border: 1.5px solid rgb(90 60 30 / 0.22);
+  border-radius: 12px;
   background: #fff;
   color: var(--text);
   font: inherit;
+  font-size: 1rem;
   line-height: 1.5;
+  box-shadow: inset 0 1px 2px rgb(60 30 10 / 0.06);
 }
 .field textarea {
   resize: vertical;
@@ -1872,7 +1929,14 @@ picture {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+.enquiry__foot .enquiry__status {
+  flex-basis: 100%;
+}
+.enquiry__status:empty {
+  display: none;
 }
 .enquiry__status {
   margin: 0;

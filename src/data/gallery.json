@@ -45,6 +45,15 @@
     "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=4"
   },
   {
+    "id": "gm25-crowd-dense",
+    "image": "photos/gm25-crowd-dense.jpg",
+    "alt": "A dense crowd of visitors under strings of garlands at the mela",
+    "caption": "The mela at its busiest",
+    "year": "2025",
+    "shape": "square",
+    "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=6"
+  },
+  {
     "id": "gm25-women-dancing-close",
     "image": "photos/gm25-women-dancing-close.jpg",
     "alt": "Women in bright veils dance among the crowd",
@@ -52,15 +61,6 @@
     "year": "2025",
     "shape": "square",
     "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=7"
-  },
-  {
-    "id": "gm25-seated-women",
-    "image": "photos/gm25-seated-women.jpg",
-    "alt": "Women in red and yellow veils seated in the crowd, watching the stage",
-    "caption": "Front rows at the women's stage",
-    "year": "2025",
-    "shape": "square",
-    "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=8"
   },
   {
     "id": "gm25-stage-night",
@@ -72,6 +72,23 @@
     "source": "https://www.instagram.com/p/DSfqMF9ATUd/?img_index=1"
   },
   {
+    "id": "mahotsav6",
+    "image": "photos/mahotsav6.jpg",
+    "alt": "Elders in turbans stand on stage with children dressed in traditional costume",
+    "caption": "Elders and children on one stage",
+    "shape": "square",
+    "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
+    "id": "gm25-seated-women",
+    "image": "photos/gm25-seated-women.jpg",
+    "alt": "Women in red and yellow veils seated in the crowd, watching the stage",
+    "caption": "Front rows at the women's stage",
+    "year": "2025",
+    "shape": "square",
+    "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=8"
+  },
+  {
     "id": "gm25-wide-colours",
     "image": "photos/gm25-wide-colours.jpg",
     "alt": "A wide crowd in red, yellow and orange under coloured drapes",
@@ -81,12 +98,63 @@
     "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=9"
   },
   {
+    "id": "gurjarthali9",
+    "image": "photos/gurjarthali9.jpg",
+    "alt": "Women in yellow and red stand at the Gujari thali food stall",
+    "caption": "The Gujari thali stall",
+    "shape": "square",
+    "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
     "id": "mahotsav5",
     "image": "photos/mahotsav5.jpg",
     "alt": "Women in yellow odhnis and traditional attire dancing together",
     "caption": "Yellow odhnis in a circle dance",
     "shape": "square",
     "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
+    "id": "mahotsav7",
+    "image": "photos/mahotsav7.jpg",
+    "alt": "A large audience in white and saffron turbans sits before the stage",
+    "caption": "A full house before the stage",
+    "shape": "wide",
+    "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
+    "id": "gm25-avenue",
+    "image": "photos/gm25-avenue.jpg",
+    "alt": "Visitors fill the festival avenue under the Gurjar Mahotsav banner",
+    "caption": "The avenue, packed",
+    "year": "2025",
+    "shape": "square",
+    "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=2"
+  },
+  {
+    "id": "gm25-crowd-colours",
+    "image": "photos/gm25-crowd-colours.jpg",
+    "alt": "Women in bright odhnis and men in turbans crowd the mela grounds",
+    "caption": "A sea of odhnis and turbans",
+    "year": "2025",
+    "shape": "square",
+    "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=10"
+  },
+  {
+    "id": "mahotsav2",
+    "image": "photos/mahotsav2.jpg",
+    "alt": "A youth troupe in black and red performs on the main stage",
+    "caption": "Young performers take the stage",
+    "shape": "wide",
+    "source": "https://gurjarartandculturetrust.com/"
+  },
+  {
+    "id": "gm25-elders-mic",
+    "image": "photos/gm25-elders-mic.jpg",
+    "alt": "A woman with a microphone talks with elder women in traditional dress",
+    "caption": "Stories from the elders",
+    "year": "2025",
+    "shape": "square",
+    "source": "https://www.instagram.com/p/DSfs-pUgRNh/?img_index=2"
   },
   {
     "id": "mahotsav4",

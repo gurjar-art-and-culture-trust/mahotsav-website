@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const SECTIONS = ['home', 'about', 'schedule', 'speakers', 'organisers', 'gallery', 'news', 'register', 'location'];
+const SECTIONS = ['home', 'about', 'schedule', 'speakers', 'organisers', 'gallery', 'register', 'location'];
 
 test.describe('home page', () => {
   test('loads without console errors and shows every section in order', async ({ page }) => {
@@ -73,7 +73,7 @@ test.describe('home page', () => {
     await page.goto('/');
     const join = page.locator('#register');
     await expect(join.getByRole('heading', { level: 2 })).toHaveText('Bring Your Family. Celebrate Your Roots.');
-    await expect(join.getByRole('link')).toHaveText(['Event Enquiry', 'Trust Website', 'Support the Trust']);
+    await expect(join.getByRole('link')).toHaveText(['Event Enquiry', 'Support the Trust']);
     await expect(join.getByRole('link', { name: 'Event Enquiry' })).toHaveAttribute('href', /^mailto:gurjarmahotsav@gmail\.com/);
   });
 });

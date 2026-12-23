@@ -23,7 +23,11 @@ test.describe('enquiry pop-up', () => {
 
   test('opens from "Join the Mahotsav" and closes with Escape and the close button', async ({ page, isMobile }) => {
     await page.goto('/');
-    if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
+    if (isMobile) {
+      /* Phones show the header only once the page scrolls. */
+      await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
+      await page.getByRole('button', { name: 'Menu' }).click();
+    }
     await page.locator('#primary-nav').getByRole('link', { name: 'Join the Mahotsav' }).click();
     const dialog = page.getByRole('dialog', { name: 'Event Enquiry' });
     await expect(dialog).toBeVisible();
@@ -47,8 +51,11 @@ test.describe('enquiry pop-up', () => {
     });
     const dialog = await open(page);
     await dialog.getByRole('button', { name: 'Send Enquiry' }).click();
-    await expect(page.getByLabel('Full name')).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.getByLabel('I would like to join as')).toHaveAttribute('aria-invalid', 'true');
+    await expect(dialog.getByLabel('Full name')).toHaveAttribute('aria-invalid', 'true');
+    await expect(dialog.getByLabel('Phone')).toHaveAttribute('aria-invalid', 'true');
+    /* Only the name and phone are required. */
+    await expect(dialog.getByLabel('Email')).not.toHaveAttribute('aria-invalid');
+    await expect(dialog.getByLabel('I would like to join as')).not.toHaveAttribute('aria-invalid');
     await expect(page.getByLabel('Full name')).toBeFocused();
     expect(posted).toBe(false);
   });

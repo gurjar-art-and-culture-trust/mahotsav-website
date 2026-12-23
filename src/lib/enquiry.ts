@@ -7,6 +7,8 @@ export const LIMITS = { name: 100, email: 200, phone: 20, city: 80, organisation
    institution or partner"), plus a catch-all for anything else. */
 export const ROLES = ['Visitor', 'Volunteer', 'Artist', 'Exhibitor', 'Institution', 'Partner', 'General enquiry'] as const;
 export type Role = (typeof ROLES)[number];
+/* Only the name and phone are required; an enquiry that names no role is a general one. */
+export const DEFAULT_ROLE: Role = 'General enquiry';
 
 export const FIELDS = ['name', 'phone', 'email', 'city', 'role', 'organisation', 'message'] as const;
 export type Field = (typeof FIELDS)[number];
@@ -38,7 +40,7 @@ export function checkEnquiry(input: Record<string, unknown>): Checked {
     phone: line(input['phone']),
     email: text(input['email']),
     city: line(input['city']),
-    role: (ROLES as readonly string[]).includes(role) ? (role as Role) : ('' as Role),
+    role: !role ? DEFAULT_ROLE : (ROLES as readonly string[]).includes(role) ? (role as Role) : ('' as Role),
     organisation: line(input['organisation']),
     message: text(input['message']).replace(/\r\n?/g, '\n'),
   };
@@ -48,10 +50,10 @@ export function checkEnquiry(input: Record<string, unknown>): Checked {
   else if (enquiry.name.length > LIMITS.name) errors.name = `Please keep your name under ${LIMITS.name} characters.`;
   if (!PHONE.test(enquiry.phone) || digits < 7 || digits > 15 || enquiry.phone.length > LIMITS.phone)
     errors.phone = 'Please enter a valid phone number.';
-  if (!EMAIL.test(enquiry.email) || enquiry.email.length > LIMITS.email) errors.email = 'Please enter a valid email address.';
-  if (!enquiry.city) errors.city = 'Please enter your city or state.';
-  else if (enquiry.city.length > LIMITS.city) errors.city = `Please keep this under ${LIMITS.city} characters.`;
-  if (!enquiry.role) errors.role = 'Please choose how you would like to join.';
+  if (enquiry.email && (!EMAIL.test(enquiry.email) || enquiry.email.length > LIMITS.email))
+    errors.email = 'Please enter a valid email address, or leave it empty.';
+  if (enquiry.city.length > LIMITS.city) errors.city = `Please keep this under ${LIMITS.city} characters.`;
+  if (!enquiry.role) errors.role = 'Please choose one of the listed options.';
   if (enquiry.organisation.length > LIMITS.organisation) errors.organisation = `Please keep this under ${LIMITS.organisation} characters.`;
   if (enquiry.message.length > LIMITS.message) errors.message = `Please keep your message under ${LIMITS.message} characters.`;
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, enquiry };
@@ -77,8 +79,8 @@ export function enquiryEmail(e: Enquiry, sentAt = new Date()) {
   const rows: [string, string, string?][] = [
     ['Name', e.name],
     ['Phone', e.phone, `tel:${e.phone.replace(/[^\d+]/g, '')}`],
-    ['Email', e.email, `mailto:${e.email}`],
-    ['City / State', e.city],
+    e.email ? ['Email', e.email, `mailto:${e.email}`] : ['Email', '—'],
+    ['City / State', e.city || '—'],
     ['Joining as', e.role],
     ['Organisation', e.organisation || '—'],
   ];
@@ -95,7 +97,7 @@ export function enquiryEmail(e: Enquiry, sentAt = new Date()) {
     e.message || '(no message)',
     '',
     `Received ${stamp} from the enquiry form on gurjarmahotsav.com.`,
-    'Reply to this email to answer them directly.',
+    e.email ? 'Reply to this email to answer them directly.' : 'They left no email: call or WhatsApp them.',
   ].join('\n');
 
   const font = "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
@@ -112,7 +114,7 @@ export function enquiryEmail(e: Enquiry, sentAt = new Date()) {
 
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(subject)}</title></head>
 <body style="margin:0;padding:0;background:#f3e7d4">
-<div style="display:none;max-height:0;overflow:hidden">${escape(`${e.role} enquiry from ${e.name}, ${e.city}`)}</div>
+<div style="display:none;max-height:0;overflow:hidden">${escape(`${e.role} enquiry from ${e.name}${e.city ? `, ${e.city}` : ''}`)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3e7d4"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 6px 24px rgba(60,30,10,.12)">
 <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
@@ -132,13 +134,15 @@ export function enquiryEmail(e: Enquiry, sentAt = new Date()) {
     e.message ? escape(e.message) : '<span style="color:#8a7a66">No message added.</span>'
   }</div>
 </td></tr>
-<tr><td style="padding:18px 28px 12px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>${button(reply, 'Reply by email', '#9c3d1c')}${button(
+<tr><td style="padding:18px 28px 12px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>${e.email ? button(reply, 'Reply by email', '#9c3d1c') : ''}${button(
     `tel:${e.phone.replace(/[^\d+]/g, '')}`,
     'Call',
     '#1d3315',
   )}${wa ? button(`https://wa.me/${wa}`, 'WhatsApp', '#1f7a57') : ''}</tr></table></td></tr>
 <tr><td style="padding:14px 28px 24px;border-top:1px solid #f0e6d6;${font};font-size:12px;line-height:1.6;color:#8a7a66">
-Received ${escape(stamp)} from the enquiry form on gurjarmahotsav.com.<br>Replying to this email answers ${escape(e.name)} directly.
+Received ${escape(stamp)} from the enquiry form on gurjarmahotsav.com.<br>${
+    e.email ? `Replying to this email answers ${escape(e.name)} directly.` : `${escape(e.name)} left no email: call or WhatsApp them.`
+  }
 </td></tr>
 </table>
 <div style="${font};font-size:12px;color:#8a7a66;margin-top:14px">Gurjar Art &amp; Culture Trust · Gurjar Mahotsav 2026</div>
@@ -163,7 +167,7 @@ export async function sendEnquiry(e: Enquiry, config: MailConfig, fetcher: typeo
   const res = await fetcher('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${config.apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: config.from, to: [config.to], reply_to: e.email, subject, text, html }),
+    body: JSON.stringify({ from: config.from, to: [config.to], ...(e.email ? { reply_to: e.email } : {}), subject, text, html }),
   });
   if (!res.ok) throw new Error(`Resend answered ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }

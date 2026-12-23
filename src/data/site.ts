@@ -83,11 +83,10 @@ export const PEOPLE = {
     kickerHi: 'वक्ता',
     title: 'Key Speakers',
     lead: 'Leaders, achievers and artists from across the Gurjar community take the Mahotsav stages this year.',
-    all: 'See all speakers & artists',
+    all: 'View all',
+    allLabel: 'View all speakers and artists',
     facesLabel: 'More speakers and artists, one from each category',
-    railsLabel: 'Key speakers of 2026, moving past in two rows',
-    pause: 'Pause the speakers',
-    play: 'Play the speakers',
+    railsLabel: 'Key speakers of 2026',
     pageTitle: 'Speakers & Artists',
     pageLead: 'Everyone announced for Gurjar Mahotsav 2026, grouped by what they do. Tap a category to jump to it.',
   },
@@ -96,12 +95,11 @@ export const PEOPLE = {
     kickerHi: 'आयोजक',
     title: 'Organisers',
     lead: 'Gurjar Art & Culture Trust and Team Gurjar Mahotsav, who plan, build and run the three days.',
-    all: 'Meet the full team',
-    railLabel: 'The organising team, as festival passes moving past',
+    all: 'View all',
+    allLabel: 'View all organisers',
+    railLabel: 'The organising team, as festival passes',
     pass: 'Organiser pass · 2026',
     passWhen: '25–27 Dec · Surajkund',
-    pause: 'Pause the passes',
-    play: 'Play the passes',
     pageTitle: 'Organisers',
     pageLead: 'The Trust and the team that put Gurjar Mahotsav 2026 together.',
     leadsTitle: 'Leadership',
@@ -127,9 +125,7 @@ export const SECTIONS = {
     title: 'Moments That Bring Us Together.', // GM
     lead: 'Celebrating the colours, people, performances and traditions of Gurjar culture.', // GM
     note: 'Images are displayed without retouching, filters or face alteration.', // GM
-    all: 'See all photos',
-    pause: 'Pause the moving photos',
-    play: 'Play the moving photos',
+    all: 'View all photos',
     open: 'Open photo',
     prev: 'Previous photo',
     next: 'Next photo',
@@ -150,10 +146,10 @@ export const SECTIONS = {
     onlineTitle: 'Online coverage',
   },
   join: {
-    // GM, section and buttons as on the reference site
+    // GM title as on the reference site; a shorter lead and two buttons (client, 2026-12-22)
     kicker: 'Be Part of the Celebration',
     title: 'Bring Your Family. Celebrate Your Roots.',
-    lead: 'Participate in Gurjar Mahotsav 2026 as a visitor, volunteer, artist, exhibitor, institution or partner. Be part of a platform that celebrates our identity and shares our heritage with the world.',
+    lead: 'Come as a visitor, volunteer, artist, exhibitor or partner.',
     actions: [
       {
         label: 'Event Enquiry',
@@ -162,7 +158,6 @@ export const SECTIONS = {
         arrow: true,
         enquiry: true,
       },
-      { label: 'Trust Website', href: 'https://gurjarartandculturetrust.com/', arrow: true },
       { label: 'Support the Trust', href: 'https://gurjarartandculturetrust.com/donateQR.html' },
     ],
   },
@@ -174,6 +169,7 @@ export const SECTIONS = {
     contactTitle: 'Contact details', // UI
     mapTitle: 'Find the ground', // UI
     formTitle: 'Register your interest', // UI
+    formLead: 'Leave your name and number, and the team will call you back.', // UI
     formButton: 'Register', // UI
   },
   /* The enquiry pop-up: kicker and title are the Join section's own words; the rest are plain form labels. */
@@ -182,6 +178,7 @@ export const SECTIONS = {
     title: 'Event Enquiry', // GM (button label)
     lead: 'Tell us a little about yourself and the team will get back to you.', // UI
     button: 'Send Enquiry', // UI
+    required: 'Fields marked * are required.', // UI
     sent: 'Thank you. Your enquiry has been sent, and we will get back to you soon.', // UI
     failed: 'Sorry, your enquiry could not be sent. Please try again, or email us directly.', // UI
   },
@@ -239,7 +236,6 @@ export const NAV = [
   { href: '#about', label: 'About' },
   { href: '#schedule', label: 'Highlights' },
   { href: '#speakers', label: 'Speakers' },
-  { href: '#news', label: 'News' },
   { href: '#gallery', label: 'Gallery' },
   { href: '#location', label: 'Location' },
 ] as const;
@@ -250,7 +246,6 @@ export const FOOTER_NAV = [
   { href: '/speakers', label: 'Speakers & Artists' },
   { href: '/organisers', label: 'Organisers' },
   { href: '/news', label: 'News & Clippings' },
-  { href: '#news', label: 'News & Media' },
   { href: '#gallery', label: 'Gallery' },
   { href: 'https://gurjarartandculturetrust.com/donateQR.html', label: 'Donate / Support' },
 ] as const;

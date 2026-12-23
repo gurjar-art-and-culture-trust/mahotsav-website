@@ -21,10 +21,17 @@ describe('checkEnquiry', () => {
     expect(checkEnquiry({ ...good, message: '', organisation: '' }).ok).toBe(true);
   });
 
+  it('needs only a name and phone, and makes it a general enquiry', () => {
+    expect(checkEnquiry({ name: 'Asha', phone: '98765 43210' })).toEqual({
+      ok: true,
+      enquiry: { name: 'Asha', phone: '98765 43210', email: '', city: '', role: 'General enquiry', organisation: '', message: '' },
+    });
+  });
+
   it('names every field that is wrong', () => {
     const r = checkEnquiry({ name: '', phone: '12', email: 'not-an-email', city: '', role: 'Spy' });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(['city', 'email', 'name', 'phone', 'role']);
+    if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(['email', 'name', 'phone', 'role']);
   });
 
   it('only accepts the listed roles', () => {
@@ -78,6 +85,15 @@ describe('sendEnquiry', () => {
     expect(url).toBe('https://api.resend.com/emails');
     expect(init.headers.Authorization).toBe('Bearer test');
     expect(JSON.parse(init.body)).toMatchObject({ from: DEFAULT_FROM, to: [DEFAULT_TO], reply_to: 'asha@example.com' });
+  });
+
+  it('leaves out Reply-To and the reply button when there is no email', async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response('{"id":"1"}', { status: 200 }));
+    await sendEnquiry({ ...tidy, email: '' }, { apiKey: 'test', to: DEFAULT_TO, from: DEFAULT_FROM }, fetcher);
+    const body = JSON.parse(fetcher.mock.calls[0]![1].body);
+    expect(body).not.toHaveProperty('reply_to');
+    expect(body.html).not.toContain('Reply by email');
+    expect(body.text).toContain('Email:        —');
   });
 
   it('throws when Resend refuses', async () => {

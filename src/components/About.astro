@@ -7,10 +7,10 @@ import '../styles/about.css';
 const years = ABOUT.since.years;
 ---
 
-<section class="section about" id="about" aria-labelledby="about-title">
-  <div class="about__art" aria-hidden="true">
-    <span class="about__wheel"></span>
-    <span class="about__tents"></span>
+<section class="section about" id="about" aria-labelledby="about-title" data-about-film>
+  {/* Behind the copy: the folk-dance film from Mahotsav 2025, muted and looped while the section is on screen. */}
+  <div class="about__film" aria-hidden="true">
+    <video src={ABOUT.video.src} poster={ABOUT.video.poster} muted loop playsinline preload="none" width="540" height="960"></video>
   </div>
   <div class="wrap about__grid">
     <div class="about__copy reveal">
@@ -25,15 +25,6 @@ const years = ABOUT.since.years;
       </p>
       <p class="lead">{ABOUT.lead}</p>
 
-      <a class="about__org" href={TRUST.website}>
-        <Image src={trustLogo} alt="" width={48} height={48} densities={[1, 2]} />
-        <span>
-          <small>{ABOUT.organiser.label}</small>
-          <b>{ABOUT.organiser.name}</b>
-        </span>
-        <Icon name="arrow" />
-      </a>
-
       <ul class="about__facts" aria-label="Gurjar Mahotsav in numbers">
         {ABOUT.stats.map((s) => (
           <li>
@@ -45,51 +36,46 @@ const years = ABOUT.since.years;
         ))}
       </ul>
 
+      {/* The editions as a timeline: a line through one dot a year, 2026 lit as the one coming up. */}
       <div class="about__years">
-        <p>Editions</p>
-        <ol>
+        <p>
+          {ABOUT.since.label} <b>{years[0]}</b>
+        </p>
+        <ol aria-label="Editions">
           {years.map((y, i) => (
             <li class:list={{ 'is-next': i === years.length - 1 }}>{y}</li>
           ))}
         </ol>
       </div>
-    </div>
 
-    <figure class="about__film reveal" data-about-film>
-      <video
-        src={ABOUT.video.src}
-        poster={ABOUT.video.poster}
-        muted
-        loop
-        playsinline
-        preload="none"
-        aria-label={ABOUT.video.label}
-        width="540"
-        height="960"
-      ></video>
-      <p class="about__since">
-        <span>{ABOUT.since.label}</span>
-        <b>{years[0]}</b>
-      </p>
-      <figcaption>
-        <span>{ABOUT.video.caption}</span>
-        <button class="about__toggle" type="button" aria-pressed="false" data-film-toggle>
-          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"></path>
-          </svg>
-          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M8 5v14l11-7z" fill="currentColor"></path>
-          </svg>
-          <span class="visually-hidden">Pause video</span>
-        </button>
-      </figcaption>
-    </figure>
+      <a class="about__org" href={TRUST.website}>
+        <Image src={trustLogo} alt="" width={40} height={40} densities={[1, 2]} />
+        <span>
+          <small>{ABOUT.organiser.label}</small>
+          <b>{ABOUT.organiser.name}</b>
+        </span>
+        <Icon name="arrow" />
+      </a>
+    </div>
   </div>
+  <p class="about__credit">
+    <span>{ABOUT.video.caption}</span>
+    <button class="about__toggle" type="button" aria-pressed="false" data-film-toggle>
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"></path>
+      </svg>
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M8 5v14l11-7z" fill="currentColor"></path>
+      </svg>
+      <span class="visually-hidden">Pause video</span>
+    </button>
+  </p>
 </section>
 
 <script>
-  /* The About film plays (muted, looping) only while it is on screen, and never by itself when the visitor
-     asks for less motion. The button pauses and resumes it; a pause by the visitor sticks. */
+  /* The About film, behind the section, plays (muted, looping) only while the section is on screen, and never
+     by itself when the visitor asks for less motion. The button pauses and resumes it; a pause by the visitor
+     sticks. */
   const film = document.querySelector<HTMLElement>('[data-about-film]');
   const video = film?.querySelector('video');
   const toggle = film?.querySelector<HTMLButtonElement>('[data-film-toggle]');

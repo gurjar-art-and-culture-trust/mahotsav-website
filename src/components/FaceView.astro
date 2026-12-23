@@ -1,0 +1,39 @@
+---
+/* The face viewer for Key Speakers and Organisers. Tap a face in the section's strip and it opens large
+   here, with the name, the role and a link to the profile; the arrows step through the other faces.
+   Without JS the faces stay plain links to the profiles. Filled by scripts/faces.ts. */
+import Icon from './Icon.astro';
+interface Props {
+  id: string;
+  /** Text the heading starts with, before a face is opened. */
+  title: string;
+  /** The page the profile link points to before a face is opened. */
+  href: string;
+}
+const { id, title, href } = Astro.props;
+---
+
+<dialog class="face-view" id={id} aria-labelledby={`${id}-name`} data-face-view>
+  <div class="face-view__card">
+    <div class="face-view__pic" data-face-pic></div>
+    <div class="face-view__body">
+      <span class="face-view__cat" data-face-cat></span>
+      <h3 id={`${id}-name`} data-face-name>
+        {title}
+      </h3>
+      <p class="face-view__role" data-face-role></p>
+      <a class="btn btn--primary face-view__link" href={href} data-face-link>
+        View profile <Icon name="arrow" />
+      </a>
+    </div>
+  </div>
+  <button type="button" class="face-view__nav face-view__nav--prev" aria-label="Previous person" data-face-prev>
+    ‹
+  </button>
+  <button type="button" class="face-view__nav face-view__nav--next" aria-label="Next person" data-face-next>
+    ›
+  </button>
+  <button type="button" class="face-view__close" aria-label="Close" data-face-close>
+    ×
+  </button>
+</dialog>

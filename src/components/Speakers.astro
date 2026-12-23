@@ -1,23 +1,24 @@
 ---
-/* Home: Key Speakers on ivory (design canvas "Speakers A · Ivory, two rails"). Two rails of colour cards
-   drift in opposite directions; under them a row of more faces and the link to /speakers. */
-import { Image } from 'astro:assets';
+/* Home: Key Speakers on ivory. One still row of portrait colour cards that scrolls sideways (swiped on a
+   phone, the arrows on bigger screens); under it a strip of more faces, each opening large in the face
+   viewer, and the link to /speakers. */
+import { Image, getImage } from 'astro:assets';
 import Icon from './Icon.astro';
+import FaceView from './FaceView.astro';
 import { PEOPLE } from '../data/site';
 import { getPeople } from '../lib/people';
 import { asset } from '../lib/assets';
 import '../styles/people-rails.css';
-const { featured, groups, speakers } = await getPeople();
+const { featured, groups } = await getPeople();
 const s = PEOPLE.speakers;
-/* The rails: the featured speakers, then one from every category, so the range shows. */
+/* The row: the featured speakers, then one from every category, so the range shows. */
 const featuredIds = new Set(featured.map((p) => p.id));
 const perCategory = groups.map((g) => g.people.find((p) => !featuredIds.has(p.id))).filter((p) => p !== undefined);
-const onRails = [...featured, ...perCategory];
-const half = Math.ceil(onRails.length / 2);
-const rows = [onRails.slice(0, half), onRails.slice(half)];
-/* The face row: the next speakers of each category, so it does not repeat the rails. */
-const railIds = new Set(onRails.map((p) => p.id));
-const faces = groups.flatMap((g) => g.people.filter((p) => !railIds.has(p.id)).slice(0, 1)).slice(0, 20);
+const onRow = [...featured, ...perCategory];
+/* The face strip: the next speakers of each category, so it does not repeat the row. */
+const rowIds = new Set(onRow.map((p) => p.id));
+const faces = groups.flatMap((g) => g.people.filter((p) => !rowIds.has(p.id)).slice(0, 1)).slice(0, 18);
+const faceImgs = await Promise.all(faces.map((p) => getImage({ src: asset(p.image), width: 400, format: 'webp' })));
 ---
 
 <section class="section speakers" id="speakers" aria-labelledby="speakers-title">
@@ -32,57 +33,79 @@ const faces = groups.flatMap((g) => g.people.filter((p) => !railIds.has(p.id)).s
     </div>
     <div class="rails-head__side">
       <p class="lead">{s.lead}</p>
-      <button class="rails-toggle" type="button" aria-pressed="false" data-rails-toggle data-pause={s.pause} data-play={s.play}>
-        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"></path>
-        </svg>
-        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M8 5v14l11-7z" fill="currentColor"></path>
-        </svg>
-        <span data-rails-label>{s.pause}</span>
-      </button>
+      <div class="row-nav">
+        <button class="row-nav__btn" type="button" aria-label="Earlier speakers" data-row-prev>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="M15 5l-7 7 7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </button>
+        <button class="row-nav__btn" type="button" aria-label="More speakers" data-row-next>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path
+              d="M9 5l7 7-7 7"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
 
-  <div class="rails reveal" role="group" aria-label={s.railsLabel}>
-    {rows.map((row, r) => (
-      <div class="rail">
-        <ul class:list={['rail__track', { 'rail__track--back': r === 1 }]} style={`--dur: ${row.length * 5}s`}>
-          {[false, true].map((copy) =>
-            row.map((p, i) => (
-              <li class={`speaker-card tone-${(i + r * 3) % 6}`} aria-hidden={copy ? 'true' : undefined}>
-                <Image src={asset(p.image)} alt="" width={104} height={104} densities={[1, 2]} format="webp" />
-                <div>
-                  <span class="speaker-card__cat">{p.category}</span>
-                  <h3>{p.name}</h3>
-                  {p.role && <p>{p.role}</p>}
-                </div>
-              </li>
-            )),
-          )}
-        </ul>
-      </div>
-    ))}
-  </div>
+  <section class="people-row reveal" aria-label={s.railsLabel} tabindex="0" data-row>
+    <ul class="people-row__track">
+      {onRow.map((p, i) => (
+        <li class={`speaker-card tone-${i % 6}`}>
+          <Image src={asset(p.image)} alt="" width={240} height={300} densities={[1, 2]} format="webp" />
+          <div class="speaker-card__text">
+            <span class="speaker-card__cat">{p.category}</span>
+            <h3>{p.name}</h3>
+            {p.role && <p>{p.role}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
 
   <div class="wrap">
     <div class="team-strip reveal">
       <ul class="team-strip__faces" aria-label={s.facesLabel}>
-        {faces.map((p) => (
+        {faces.map((p, i) => (
           <li>
-            <a href={`/speakers#p-${p.id}`} title={`${p.name} · ${p.category}`}>
-              <Image src={asset(p.image)} alt={p.name} width={88} densities={[1, 2]} format="webp" />
+            <a
+              href={`/speakers#p-${p.id}`}
+              title={p.name}
+              data-face
+              data-face-img={faceImgs[i]!.src}
+              data-face-name={p.name}
+              data-face-cat={p.category}
+              data-face-role={p.role}
+            >
+              <Image src={asset(p.image)} alt={p.name} width={72} height={90} densities={[1, 2]} format="webp" />
             </a>
           </li>
         ))}
       </ul>
-      <a class="btn btn--primary" href="/speakers">
-        {s.all} ({speakers.length}) <Icon name="arrow" />
+      <a class="btn btn--primary team-strip__all" href="/speakers" aria-label={s.allLabel}>
+        {s.all} <Icon name="arrow" />
       </a>
     </div>
   </div>
+
+  <FaceView id="speaker-view" title="Key Speakers" href="/speakers" />
 </section>
 
 <script>
-  import '../scripts/rails';
+  import '../scripts/people-row';
+  import '../scripts/faces';
 </script>

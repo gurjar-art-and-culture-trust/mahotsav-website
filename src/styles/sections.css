@@ -50,17 +50,7 @@ main .tone-5 {
   --c-chip-fg: var(--leaf-orange-deep);
 }
 
-/* About: gold tint, orange accent */
-main .about {
-  --bg: var(--leaf-gold-tint);
-  --text: #2a1512;
-  --muted: #5a3a30;
-  --accent: var(--leaf-orange-deep);
-  --primary: var(--leaf-orange-deep);
-  --on-primary: #fff;
-
-  background: var(--bg);
-}
+/* About: dark, on its film (about.css) */
 
 /* Speakers: pink tint, pink accent */
 main .speakers.section {
@@ -114,6 +104,10 @@ main .gallery {
 }
 main .gallery .display em {
   color: var(--leaf-gold);
+}
+main .gallery .gallery__all {
+  --primary: var(--leaf-gold);
+  --on-primary: #2a1512;
 }
 
 /* News: gold tint, gold accent; each clipping's tape takes the next leaf colour */

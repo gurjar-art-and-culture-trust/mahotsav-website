@@ -29,15 +29,26 @@
 
 /* Loader: the Gurjar Art & Culture Trust logo inside a stitched ring */
 /* Hero: centred type with scattered polaroids */
-/* Scene hero: the animated mela (hero-scene.css) fills the hero from the header down and the copy sits
-   on top of it. Phones keep the copy centred over the statue under a dark wash; from 861px the statue
-   stands on the right and the copy is left-aligned beside it, with the wash on the left only. */
+/* Scene hero: the animated mela (hero-scene.css) fills the hero and the copy sits on top of it.
+   Phones: the hero has the whole first screen (the header waits until the page scrolls, base.css). The
+   statue and its sun stand from --head below the top to --foot above the bottom edge, on a festive dusk in
+   the leaf colours, and the copy fills the ground from its feet over a plum wash: the logo, the tagline,
+   the dates and the venue, the countdown.
+   From 641px the copy is centred over the statue under a dark wash; from 861px the statue stands on the
+   right and the copy is left-aligned beside it, with the wash on the left only. */
 .hero__stage {
+  --foot: 22.5rem;
+  --head: 3.25rem;
+
   position: relative;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   min-height: calc(100svh - 4.8rem);
+}
+/* With scripts the phone header floats out of sight, so the hero takes the whole screen. */
+:where(.js) .hero__stage {
+  min-height: max(100svh, 34rem);
 }
 .hero__backdrop {
   position: absolute;
@@ -50,19 +61,15 @@
   inset: 0;
   pointer-events: none;
   background: linear-gradient(
-    rgb(31 13 10 / 0.82),
-    rgb(31 13 10 / 0.45) 30%,
-    transparent 42%,
-    transparent 64%,
-    rgb(31 13 10 / 0.7) 82%,
-    rgb(31 13 10 / 0.85)
+    transparent calc(100% - var(--foot) - 4rem),
+    color-mix(in oklab, var(--leaf-plum) 40%, rgb(0 0 0 / 0.6)) calc(100% - var(--foot) + 1.5rem),
+    color-mix(in oklab, var(--leaf-plum) 30%, rgb(0 0 0 / 0.92)) calc(100% - var(--foot) + 7rem)
   );
 }
 .hero__grid {
   flex: 1;
-  /* Room above the title for the scene's tilt and pause buttons on phones. */
-  padding-block: 3.5rem 1.25rem;
-  place-items: stretch center;
+  padding-block: 0 1rem;
+  place-items: end center;
   grid-template-columns: 1fr;
   text-align: center;
 }
@@ -72,9 +79,93 @@
   max-width: 44rem;
 }
 .hero__actions {
+  /* The menu has the same links, so phones keep the first screen for the statue. */
+  display: none;
   flex-wrap: nowrap;
   gap: 0.6rem;
   justify-content: center;
+}
+.hero .scene {
+  --u: min(calc((100cqh - var(--foot) - var(--head)) / 66), 2.6cqw);
+}
+.hero .scene__monument {
+  bottom: calc(var(--foot) - 21.6 * var(--u));
+}
+/* The sun stays behind the statue's head and shoulders, a little smaller than on wide screens. */
+.hero .scene__sun {
+  bottom: calc(var(--foot) + 26 * var(--u));
+  width: calc(42 * var(--u));
+  margin-left: calc(-21 * var(--u));
+}
+.hero .scene__sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 52%, color-mix(in oklab, var(--leaf-gold) 55%, rgb(255 255 255 / 0.8)), transparent calc(40 * var(--u))),
+    linear-gradient(
+      color-mix(in oklab, var(--leaf-violet), #000 45%),
+      var(--leaf-plum) 20%,
+      var(--leaf-pink) 40%,
+      var(--leaf-orange) 60%,
+      var(--leaf-gold) 76%,
+      color-mix(in oklab, var(--leaf-gold), #fff 45%) 88%
+    );
+}
+.hero .scene__hills {
+  background: var(--leaf-plum);
+  opacity: 0.6;
+}
+/* The flags say गुर्जर beside the name; on a phone that is once too often. */
+.hero .scene__flag-left,
+.hero .scene__flag-right {
+  display: none;
+}
+
+@media (min-width: 641px) {
+  .hero__stage {
+    min-height: calc(100svh - 4.8rem);
+  }
+  .hero__backdrop::after {
+    background: linear-gradient(
+      rgb(31 13 10 / 0.82),
+      rgb(31 13 10 / 0.45) 30%,
+      transparent 42%,
+      transparent 64%,
+      rgb(31 13 10 / 0.7) 82%,
+      rgb(31 13 10 / 0.85)
+    );
+  }
+  .hero__grid {
+    /* Room above the title for the scene's tilt and pause buttons */
+    padding-block: 3.5rem 1.25rem;
+    align-items: stretch;
+  }
+  .hero__actions {
+    display: flex;
+  }
+  .hero .scene {
+    --u: min(1cqh, 1.75cqw);
+  }
+  .hero .scene__monument {
+    bottom: calc(7.5 * var(--u));
+  }
+  .hero .scene__sun {
+    bottom: calc(46 * var(--u));
+    width: calc(53 * var(--u));
+    margin-left: calc(-26.5 * var(--u));
+  }
+  .hero .scene__sky::after {
+    content: none;
+  }
+  .hero .scene__hills {
+    background: #7d4038;
+    opacity: 0.75;
+  }
+  .hero .scene__flag-left,
+  .hero .scene__flag-right {
+    display: block;
+  }
 }
 
 /* About */
@@ -169,6 +260,8 @@
   --line: rgb(251 243 230 / 0.3);
 
   grid-area: 1 / 1;
+  /* Phones: the copy fills the ground under the statue's feet (see .hero__stage). */
+  min-height: calc(var(--foot) - 1rem);
   color: var(--text);
   text-shadow: 0 1px 12px rgb(20 12 6 / 0.35);
   display: flex;
@@ -204,10 +297,6 @@
 :is(.register, .gallery)::before {
   background: var(--chalk);
   opacity: 0.07;
-}
-.about::before {
-  left: -12rem;
-  bottom: -10rem;
 }
 .gallery::before {
   left: -14rem;
@@ -452,7 +541,9 @@
   background-position: center bottom;
 }
 
-/* 15 · Programme (design-ui canvas): maroon band, day picker on the left, ivory timeline card */
+/* 15 · Programme (design-ui canvas): maroon band, day picker on the left, ivory timeline card.
+   Phones: compact, so a whole day fits about one screen: the days as a row of small cards, each slot as
+   its time, title, line and tag. */
 .schedule {
   --pg-bg: #4a0e12;
   --pg-gold: #f2c66b;
@@ -483,13 +574,13 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  padding-block: 4.5rem 3.5rem;
+  gap: 1rem;
+  padding-block: 3.4rem 2.5rem;
 }
 .schedule__intro {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 0.7rem;
 }
 .schedule__kicker {
   margin: 0;
@@ -503,20 +594,20 @@
   margin: 0;
   font-family: var(--pg-serif);
   font-weight: 600;
-  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-size: 1.8rem;
   line-height: 1.08;
   color: #fff6e6;
 }
 .schedule__lead {
   margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.6;
+  font-size: 0.95rem;
+  line-height: 1.5;
   color: #e8cfc0;
 }
 .schedule__note {
   margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.6;
+  font-size: 0.75rem;
+  line-height: 1.5;
   color: #d8b9a8;
 }
 
@@ -531,10 +622,10 @@ html:not(.js) .schedule__days {
 }
 .schedule__days [role='tab'] {
   display: flex;
-  flex-direction: column;
+  justify-content: center;
   align-items: center;
-  gap: 0.15rem;
-  padding: 0.75rem 0.25rem;
+  gap: 0.45rem;
+  padding: 0.5rem 0.25rem;
   font: inherit;
   text-align: center;
   cursor: pointer;
@@ -556,21 +647,23 @@ html:not(.js) .schedule__days {
 .schedule__days b {
   font-family: var(--pg-serif);
   font-weight: 700;
-  font-size: 2.125rem;
+  font-size: 1.65rem;
   line-height: 1;
   color: var(--pg-gold);
 }
 .day__text {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0;
+  text-align: left;
 }
 .day__weekday {
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   font-weight: 600;
+  line-height: 1.2;
 }
 .day__label {
-  font-size: 0.7rem;
+  font-size: 0.6rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -595,8 +688,8 @@ html:not(.js) .schedule__days {
 /* The ivory card */
 .schedule__card {
   min-width: 0;
-  padding: 1.25rem 1.1rem 0.4rem;
-  border-radius: 24px;
+  padding: 1rem 1rem 0.2rem;
+  border-radius: 20px;
   background: var(--pg-ivory);
   color: #2a1512;
 }
@@ -609,19 +702,19 @@ html:not(.js) .schedule__panel + .schedule__panel {
   gap: 0.25rem 0.75rem;
   justify-content: space-between;
   align-items: baseline;
-  padding-bottom: 0.75rem;
+  padding-bottom: 0.6rem;
   border-bottom: 1px solid #e0cdb0;
 }
 .schedule__head h3 {
   margin: 0;
   font-family: var(--pg-serif);
   font-weight: 600;
-  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  font-size: 1.15rem;
   color: var(--pg-ink);
 }
 .schedule__head p {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.78rem;
   font-weight: 500;
   color: var(--pg-body);
 }
@@ -636,8 +729,8 @@ html:not(.js) .schedule__panel + .schedule__panel {
   grid-template-areas:
     'dot time'
     'dot body';
-  gap: 0.25rem 0.75rem;
-  padding: 1rem 0;
+  gap: 0.15rem 0.7rem;
+  padding: 0.8rem 0;
   border-bottom: 1px solid var(--pg-rule);
 }
 .slot:last-child {
@@ -655,7 +748,7 @@ html:not(.js) .schedule__panel + .schedule__panel {
 .slot__time {
   grid-area: time;
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--pg-soft);
   font-variant-numeric: tabular-nums;
@@ -663,7 +756,7 @@ html:not(.js) .schedule__panel + .schedule__panel {
 .slot__from {
   font-family: var(--pg-serif);
   font-weight: 700;
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   line-height: 1;
   color: var(--pg-red);
 }
@@ -678,7 +771,7 @@ html:not(.js) .schedule__panel + .schedule__panel {
   content: '';
   width: 14px;
   height: 14px;
-  margin-top: 6px;
+  margin-top: 4px;
   border-radius: 50%;
   background: var(--pg-amber);
   border: 3px solid #f6e2b8;
@@ -695,28 +788,28 @@ html:not(.js) .schedule__panel + .schedule__panel {
   grid-area: body;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.25rem;
 }
 .slot__body h4 {
   margin: 0;
   font-family: var(--pg-serif);
   font-weight: 600;
-  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  font-size: 1.05rem;
   line-height: 1.22;
   color: var(--pg-ink);
 }
 .slot__body p {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.55;
+  font-size: 0.84rem;
+  line-height: 1.45;
   color: var(--pg-body);
 }
 .slot__tag {
   order: 3;
   align-self: flex-start;
-  padding: 0.2rem 0.65rem;
+  padding: 0.15rem 0.55rem;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -734,6 +827,86 @@ html:not(.js) .schedule__panel + .schedule__panel {
 .slot picture,
 .slot__img {
   display: none;
+}
+
+/* From 641px: the roomier programme */
+@media (min-width: 641px) {
+  .schedule__grid {
+    gap: 1.5rem;
+    padding-block: 4.5rem 3.5rem;
+  }
+  .schedule__intro {
+    gap: 1.1rem;
+  }
+  .schedule__title {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+  }
+  .schedule__lead {
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+  .schedule__note {
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  .schedule__days [role='tab'] {
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.75rem 0.25rem;
+  }
+  .schedule__days b {
+    font-size: 2.125rem;
+  }
+  .day__text {
+    gap: 0.1rem;
+    text-align: inherit;
+  }
+  .day__weekday {
+    font-size: 0.875rem;
+  }
+  .day__label {
+    font-size: 0.7rem;
+  }
+  .schedule__card {
+    padding: 1.25rem 1.1rem 0.4rem;
+    border-radius: 24px;
+  }
+  .schedule__head {
+    padding-bottom: 0.75rem;
+  }
+  .schedule__head h3 {
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
+  }
+  .schedule__head p {
+    font-size: 0.9rem;
+  }
+  .slot {
+    gap: 0.25rem 0.75rem;
+    padding: 1rem 0;
+  }
+  .slot__time {
+    font-size: 0.95rem;
+  }
+  .slot__from {
+    font-size: 1.5rem;
+  }
+  .slot__dot::before {
+    margin-top: 6px;
+  }
+  .slot__body {
+    gap: 0.35rem;
+  }
+  .slot__body h4 {
+    font-size: clamp(1.2rem, 2vw, 1.55rem);
+  }
+  .slot__body p {
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+  .slot__tag {
+    padding: 0.2rem 0.65rem;
+    font-size: 0.7rem;
+  }
 }
 
 @media (min-width: 820px) {
@@ -924,10 +1097,10 @@ html:not(.js) .schedule__panel + .schedule__panel {
     max-width: min(42rem, 54%);
   }
   .hero__hi {
-    font-size: clamp(2.4rem, min(4.3vw, 8.5vh), 4.6rem);
-    white-space: nowrap;
+    font-size: clamp(1.8rem, min(2.6vw, 5vh), 2.6rem);
   }
   .hero__title {
+    justify-items: start;
     margin-bottom: 0.6rem;
   }
   .hero__lede {
@@ -939,11 +1112,10 @@ html:not(.js) .schedule__panel + .schedule__panel {
 }
 
 /* 17 · Hero title, facts and countdown.
-   The name is painted in the logo's leaf colours, with 2026 beside it and the Hindi tagline under it.
-   Dates, venue and hours are icon cards. The countdown sits under the buttons; main.ts rolls each digit
-   and gives it the next leaf colour on every change.
-   Phones: the title stays at the top, the facts, buttons and countdown sit on the ground, so the statue
-   shows in between. */
+   The name is the Gurjar Mahotsav logo, its words lightened for the dusk, with 2026 beside it and the Hindi
+   tagline under it. main.ts rolls each countdown digit and gives it the next leaf colour on every change.
+   Phones: the dates and the venue are plain lines under a hairline, and the countdown cards flip like a
+   flip clock. From 641px dates, venue and hours are icon cards and the digits roll. */
 /* leaf-colours:start */
 /* The site palette: the Gurjar Mahotsav logo's leaf colours and the four scroll bar colours, each with a
    deep shade for text and a light tint for section walls. The one place these colours are written;
@@ -987,102 +1159,108 @@ html {
 /* leaf-colours:end */
 .hero__title {
   display: grid;
-  gap: 0.35rem;
-  margin-bottom: 0.4rem;
+  justify-items: center;
+  gap: 0;
+  margin-bottom: 0;
 }
 .hero__hi {
-  font-weight: 900;
-  font-size: clamp(2.1rem, 9.6vw, 5.5rem);
-  line-height: 1.1;
   display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  align-items: baseline;
-  gap: 0 0.3em;
+  align-items: flex-end;
+  gap: 0 0.35rem;
+  font-size: 1.45rem;
+  font-weight: 900;
+  line-height: 1;
 }
 .hero__name {
-  background: linear-gradient(
-    100deg,
-    var(--leaf-3),
-    var(--leaf-2) 18%,
-    var(--leaf-1) 34%,
-    var(--leaf-6) 50%,
-    var(--leaf-4) 66%,
-    var(--leaf-3) 84%,
-    var(--leaf-2)
-  );
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: none;
-  filter: drop-shadow(0 2px 0 rgb(31 13 10 / 0.55)) drop-shadow(0 8px 26px rgb(31 13 10 / 0.5));
-  animation: leaf-flow 14s linear infinite;
+  display: block;
+}
+/* The logo without its ivory plaque (base.css): गुर्जर in cream and महोत्सव in a lighter pink so both read
+   on the dusk, its leaves in their own colours, a soft shadow under it. main.ts writes it in (or lands the
+   loader's logo on it). */
+.hero .gm-logo {
+  width: min(58vw, 14rem);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 1px rgb(31 13 10 / 0.45)) drop-shadow(0 10px 24px rgb(31 13 10 / 0.5));
+  transition: opacity 0.3s;
+}
+.hero .gm-logo:hover {
+  transform: none;
+  box-shadow: none;
+}
+.hero .gm-logo__w1 {
+  fill: #fff3dc;
+}
+.hero .gm-logo__w2 {
+  fill: color-mix(in oklab, var(--leaf-pink), #fff 22%);
 }
 .hero__year {
-  font-size: 0.62em;
-  font-weight: 800;
+  /* On the line of महोत्सव */
+  margin-bottom: 0.7em;
   letter-spacing: 0.02em;
   color: #fff1d6;
 }
 .hero__tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
   font-family: var(--font-hand);
-  font-size: clamp(1.2rem, 4.8vw, 2rem);
+  font-size: 1.2rem;
   font-weight: 700;
   line-height: 1.2;
   color: #ffd98f;
 }
-
-@keyframes leaf-flow {
-  to {
-    background-position: 250% 0;
-  }
+.hero__tag::before,
+.hero__tag::after {
+  content: '';
+  width: 1.75rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
 }
 
-/* Facts: on phones a 2 × 2 grid of chips (dates and hours side by side, venue across, labels hidden);
-   from 641px three cards with labels. */
+/* Facts: on phones plain lines under the name, the dates then the venue (the hours, icons and labels give
+   way); from 641px three cards with icons and labels. */
 .hero__facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem;
-  width: 100%;
-  margin: auto 0 0.9rem;
+  justify-items: center;
+  gap: 0.1rem;
+  width: min(100%, 21rem);
+  margin: 0.8rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(255 217 143 / 0.28);
 }
 
 .fact {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  column-gap: 0.45rem;
-  padding: 0.3rem 0.7rem 0.3rem 0.35rem;
-  border-radius: 14px;
-  background: rgb(31 13 10 / 0.55);
-  border: 1px solid rgb(242 196 127 / 0.3);
-  backdrop-filter: blur(8px);
-  text-align: start;
+  text-align: center;
+}
+.fact__icon,
+.fact--time {
+  display: none;
 }
 .fact__icon {
   grid-row: span 2;
-  display: grid;
   place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
+  width: 2.4rem;
+  height: 2.4rem;
   border-radius: 50%;
   background: var(--fact-c);
   color: #fff;
 }
 .fact__icon svg {
-  width: 1rem;
-  height: 1rem;
+  width: 1.2rem;
+  height: 1.2rem;
 }
 .fact--date {
   --fact-c: var(--leaf-1);
 }
 .fact--venue {
   --fact-c: var(--leaf-2);
-
-  grid-column: 1 / -1;
-  grid-row: 2;
 }
 .fact--time {
   --fact-c: var(--leaf-4);
@@ -1096,9 +1274,15 @@ html {
 }
 .fact dd {
   margin: 0;
-  font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.fact--date dd {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #ffe2a0;
 }
 .fact a {
   color: inherit;
@@ -1114,10 +1298,19 @@ html {
   display: grid;
   justify-items: center;
   gap: 0.45rem;
-  margin-top: 0.9rem;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 1rem;
   text-shadow: none;
 }
 .countdown__label {
+  /* Phones: read out but not shown; the cards speak for themselves. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
   margin: 0;
   font-family: var(--font-hand);
   font-size: 1.05rem;
@@ -1134,7 +1327,7 @@ html {
 }
 .countdown__units {
   display: none;
-  gap: 0.45rem;
+  gap: 0.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1153,17 +1346,44 @@ html {
 .countdown.is-live .countdown__label {
   display: none;
 }
+/* Phones: flip-clock cards, each edged in a leaf colour, with a hinge across the middle of the number */
 .countdown__units li {
+  --tile: var(--leaf-1);
+  --hinge: 1.45rem;
+
+  position: relative;
   display: grid;
   justify-items: center;
-  min-width: 4.1rem;
-  padding: 0.45rem 0.5rem 0.4rem;
-  border-radius: 14px;
-  background: rgb(31 13 10 / 0.6);
-  border: 1px solid rgb(242 196 127 / 0.35);
-  outline: 1.5px dashed rgb(242 196 127 / 0.25);
-  outline-offset: -5px;
+  flex: 1;
+  min-width: 0;
+  max-width: 5.25rem;
+  padding: 0.5rem 0.25rem 0.4rem;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--tile) 55%, transparent);
+  background:
+    linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.03) var(--hinge), rgb(0 0 0 / 0.2) var(--hinge), transparent),
+    color-mix(in oklab, var(--leaf-plum) 25%, rgb(0 0 0 / 0.6));
+  box-shadow:
+    inset 0 3px 0 var(--tile),
+    0 8px 20px rgb(0 0 0 / 0.35);
   backdrop-filter: blur(8px);
+}
+.countdown__units li::after {
+  content: '';
+  position: absolute;
+  inset: var(--hinge) 0 auto;
+  height: 1px;
+  background: rgb(0 0 0 / 0.45);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.countdown__units li:nth-child(2) {
+  --tile: var(--leaf-2);
+}
+.countdown__units li:nth-child(3) {
+  --tile: var(--leaf-3);
+}
+.countdown__units li:nth-child(4) {
+  --tile: var(--leaf-4);
 }
 .countdown__units b {
   display: flex;
@@ -1180,16 +1400,18 @@ html {
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #efe4d0;
+  color: color-mix(in srgb, var(--tile) 40%, #fff);
 }
 
-/* One rolling digit: the old one slides up and out while the new one rolls in, in its own colour. */
+/* One digit, in its own colour. Phones: it flips like a flip clock, the old one folding away and the new
+   one swinging down past flat and settling. From 641px the old one slides up and out as the new one rolls in. */
 .dg {
   position: relative;
   display: inline-block;
   width: 0.62em;
   height: 1em;
   overflow: hidden;
+  perspective: 2.5em;
 }
 .dg > i {
   position: absolute;
@@ -1199,6 +1421,7 @@ html {
   /* A touch of white keeps the darker leaf colours readable on the dark glass. */
   color: color-mix(in srgb, var(--dc, #ffd98f) 80%, #fff);
   transition: color 0.6s;
+  backface-visibility: hidden;
 }
 .dg > i[data-c='1'] {
   --dc: var(--leaf-1);
@@ -1218,11 +1441,26 @@ html {
 .dg > i[data-c='6'] {
   --dc: var(--leaf-6);
 }
+/* .is-out comes last: the old digit still has .is-in. */
 .dg > i.is-in {
-  animation: dg-in 0.55s var(--ease) both;
+  animation: dg-flip 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) 0.16s both;
 }
 .dg > i.is-out {
-  animation: dg-out 0.55s var(--ease) both;
+  animation: dg-fold 0.28s cubic-bezier(0.55, 0, 1, 0.45) both;
+}
+
+@keyframes dg-fold {
+  to {
+    transform: rotateX(-90deg);
+    filter: brightness(0.5);
+  }
+}
+
+@keyframes dg-flip {
+  from {
+    transform: rotateX(90deg);
+    filter: brightness(1.7);
+  }
 }
 
 @keyframes dg-in {
@@ -1240,7 +1478,6 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__name,
   .dg > i.is-in,
   .dg > i.is-out {
     animation: none;
@@ -1248,32 +1485,52 @@ html {
 }
 
 @media (min-width: 641px) {
+  .hero__copy {
+    min-height: auto;
+  }
   .hero .kicker {
     display: inline-block;
+  }
+  .hero__title {
+    gap: 0.35rem;
+    margin-bottom: 0.4rem;
+  }
+  .hero__hi {
+    font-size: 2rem;
+    gap: 0 0.5rem;
+  }
+  .hero .gm-logo {
+    width: clamp(13rem, 34vw, 17rem);
+  }
+  .hero__tag {
+    font-size: clamp(1.2rem, 4.8vw, 2rem);
   }
   .hero__facts {
     grid-template-columns: repeat(3, minmax(0, max-content));
     justify-content: center;
+    justify-items: normal;
     gap: 0.6rem;
-    margin-bottom: 1.4rem;
-  }
-  .fact--venue {
-    grid-column: auto;
-    grid-row: auto;
+    width: auto;
+    margin: auto 0 1.4rem;
+    padding-top: 0;
+    border-top: 0;
   }
   .fact {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 0.45rem;
     padding: 0.5rem 1rem 0.5rem 0.5rem;
     border-radius: 16px;
+    background: rgb(31 13 10 / 0.55);
+    border: 1px solid rgb(242 196 127 / 0.3);
     outline: 1.5px dashed rgb(242 196 127 / 0.22);
     outline-offset: -5px;
+    backdrop-filter: blur(8px);
+    text-align: start;
   }
   .fact__icon {
-    width: 2.4rem;
-    height: 2.4rem;
-  }
-  .fact__icon svg {
-    width: 1.2rem;
-    height: 1.2rem;
+    display: grid;
   }
   .fact dt {
     position: static;
@@ -1289,18 +1546,63 @@ html {
   }
   .fact dd {
     font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: normal;
+    color: inherit;
   }
   .countdown {
+    width: auto;
     margin-top: 1.25rem;
+    padding-top: 0;
+  }
+  .countdown__label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
   }
   .countdown__units {
     gap: 0.6rem;
   }
   .countdown__units li {
+    position: static;
+    flex: initial;
     min-width: 5rem;
+    max-width: none;
+    padding: 0.45rem 0.5rem 0.4rem;
+    border-radius: 14px;
+    border: 1px solid rgb(242 196 127 / 0.35);
+    outline: 1.5px dashed rgb(242 196 127 / 0.25);
+    outline-offset: -5px;
+    background: rgb(31 13 10 / 0.6);
+    box-shadow: none;
+  }
+  .countdown__units li::after {
+    content: none;
+  }
+  .countdown__units li > span {
+    color: #efe4d0;
   }
   .countdown__units b {
     font-size: 2.4rem;
+  }
+  .dg {
+    perspective: none;
+  }
+  .dg > i {
+    backface-visibility: visible;
+  }
+}
+
+@media (min-width: 641px) and (prefers-reduced-motion: no-preference) {
+  .dg > i.is-in {
+    animation: dg-in 0.55s var(--ease) both;
+  }
+  .dg > i.is-out {
+    animation: dg-out 0.55s var(--ease) both;
   }
 }
 
@@ -1309,7 +1611,14 @@ html {
     justify-content: start;
   }
   .hero__tag {
+    justify-content: start;
     font-size: clamp(1.4rem, min(2.2vw, 4vh), 2.1rem);
+  }
+  .hero__tag::before {
+    content: none;
+  }
+  .hero .gm-logo {
+    width: clamp(13rem, min(22vw, 25vh), 20rem);
   }
   .hero__facts {
     justify-content: start;
@@ -1330,7 +1639,9 @@ html {
   }
 }
 
-/* 18 · Sponsor strip under the hero: Softles held still as technology partner, sponsors looping past */
+/* 18 · Sponsor strip under the hero: Softles held still as technology partner, then the sponsors.
+   Phones show all six small and still, two rows of three; tablets one still row of six. From 861px
+   they loop past in one row beside the partner, as before (the list's second copy is only for the loop). */
 .sponsor-strip {
   background: #fbf3e6;
   border-bottom: 1px solid rgb(156 61 28 / 0.15);
@@ -1391,19 +1702,16 @@ html {
 .sponsor-strip__rail-label {
   text-align: center;
 }
-.sponsor-strip__viewport {
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
 .sponsor-strip__track {
-  display: flex;
-  gap: 1rem;
-  width: max-content;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
   margin: 0;
-  padding: 0.35rem 0;
+  padding: 0;
   list-style: none;
-  animation: sponsor-loop 32s linear infinite;
+}
+.sponsor-strip__track li[aria-hidden] {
+  display: none;
 }
 .sponsor-strip__viewport:hover .sponsor-strip__track,
 .sponsor-strip__viewport:focus-within .sponsor-strip__track {
@@ -1412,10 +1720,9 @@ html {
 .sponsor-strip__track a {
   display: grid;
   place-items: center;
-  width: 9.5rem;
-  height: 4.75rem;
-  padding: 0.6rem 1rem;
-  border-radius: 14px;
+  height: 3.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 12px;
   background: #fff;
   border: 1px solid rgb(156 61 28 / 0.14);
   box-shadow: 0 8px 18px -14px rgb(43 29 20 / 0.5);
@@ -1425,8 +1732,10 @@ html {
   transform: translateY(-3px);
 }
 .sponsor-strip__track img {
-  max-height: 3.5rem;
+  max-width: 100%;
+  max-height: 2.6rem;
   width: auto;
+  height: auto;
   object-fit: contain;
 }
 
@@ -1436,7 +1745,44 @@ html {
   }
 }
 
+@media (min-width: 641px) {
+  .sponsor-strip__track {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .sponsor-strip__track a {
+    height: 4rem;
+  }
+  .sponsor-strip__track img {
+    max-height: 3rem;
+  }
+}
+
 @media (min-width: 861px) {
+  .sponsor-strip__viewport {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .sponsor-strip__track {
+    display: flex;
+    gap: 1rem;
+    width: max-content;
+    padding: 0.35rem 0;
+    animation: sponsor-loop 32s linear infinite;
+  }
+  .sponsor-strip__track li[aria-hidden] {
+    display: block;
+  }
+  .sponsor-strip__track a {
+    width: 9.5rem;
+    height: 4.75rem;
+    padding: 0.6rem 1rem;
+    border-radius: 14px;
+  }
+  .sponsor-strip__track img {
+    max-height: 3.5rem;
+  }
   .sponsor-strip__inner {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
@@ -1463,225 +1809,7 @@ html {
   }
 }
 
-/* 19 · About, compact: copy beside a photo card from Mahotsav 2025, the reach figure laid on the photo,
-   three small stats and the run of editions under it. Behind it, the hero's mela drawn faint: the
-   Ferris wheel turning slowly in the corner and the tents along the foot of the section. */
-.about {
-  padding-block: clamp(3.5rem, 7vw, 5.5rem);
-}
-.about__art {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-.about__wheel {
-  position: absolute;
-  top: -6rem;
-  right: -8rem;
-  width: clamp(18rem, 36vw, 30rem);
-  aspect-ratio: 1;
-  background: url('/mahotsav-hero/wheel.webp') center / contain no-repeat;
-  opacity: 0.09;
-  animation: scene-turn 90s linear infinite;
-}
-.about__tents {
-  position: absolute;
-  inset: auto 0 0;
-  height: clamp(4rem, 9vw, 7rem);
-  background: url('/mahotsav-hero/tents.webp') center bottom / auto 100% repeat-x;
-  opacity: 0.13;
-  -webkit-mask-image: linear-gradient(transparent, #000 60%);
-  mask-image: linear-gradient(transparent, #000 60%);
-}
-.about__grid {
-  z-index: 1;
-  gap: 2.25rem;
-  align-items: center;
-}
-.about h2 {
-  font-size: clamp(2rem, 3.3vw, 2.8rem);
-}
-.about .display-sub {
-  margin-bottom: 1rem;
-  font-size: clamp(1.25rem, 1.9vw, 1.6rem);
-}
-.about .lead {
-  margin-bottom: 0.75rem;
-}
-.about__more {
-  font-size: 0.95rem;
-  color: var(--muted);
-}
-.about__ticks {
-  gap: 0.45rem 1.5rem;
-  margin: 1.1rem 0 0;
-  font-size: 0.95rem;
-}
-.about .purpose {
-  margin: 0;
-  padding: 1.1rem 1.3rem;
-  transform: rotate(-0.5deg);
-}
-.about .purpose::before {
-  font-size: 4rem;
-}
-.about .purpose__h {
-  font-size: 1.25rem;
-  margin-bottom: 0.3rem;
-}
-.about .purpose p {
-  line-height: 1.7;
-  font-size: 0.95rem;
-}
-.about .purpose footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  margin-top: 0.6rem;
-}
-.about__side {
-  display: grid;
-  gap: 1rem;
-}
-.about__photo {
-  position: relative;
-  margin: 0;
-  border-radius: var(--r);
-  overflow: hidden;
-  box-shadow: 0 26px 50px -30px rgb(43 29 20 / 0.75);
-}
-.about__photo img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  object-position: center 18%;
-}
-.about__photo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent 45%, rgb(31 13 10 / 0.88));
-  pointer-events: none;
-}
-.about__since {
-  position: absolute;
-  top: 0.9rem;
-  left: 0.9rem;
-  z-index: 1;
-  display: grid;
-  margin: 0;
-  padding: 0.5rem 0.85rem;
-  border-radius: 12px;
-  background: #fbf3e6;
-  color: #9c3d1c;
-  line-height: 1.1;
-  box-shadow: 0 10px 20px -12px rgb(0 0 0 / 0.6);
-  outline: 1.5px dashed rgb(156 61 28 / 0.35);
-  outline-offset: -5px;
-}
-.about__since span {
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-.about__since b {
-  font-family: var(--font-display);
-  font-size: 1.7rem;
-  font-weight: 900;
-}
-.about__reach {
-  position: absolute;
-  inset: auto 1.2rem 1rem;
-  z-index: 1;
-  display: grid;
-  margin: 0;
-  color: #fbf3e6;
-}
-.about__reach b {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(2.8rem, 6vw, 4.2rem);
-  line-height: 1;
-  color: #ffd98f;
-}
-.about__reach > span {
-  font-weight: 600;
-}
-.about__stats {
-  gap: 0.75rem;
-}
-.about__stats .stats__item {
-  padding: 0.9rem 1rem;
-  gap: 0.15rem;
-}
-.about__stats .stats__item b {
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
-}
-.about__stats .stats__item > span {
-  font-size: 0.82rem;
-  line-height: 1.3;
-}
-.about__years {
-  margin-top: 1.4rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.9rem;
-}
-.about__years p {
-  margin: 0;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #9c3d1c;
-}
-.about__years ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.about__years li {
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid rgb(156 61 28 / 0.3);
-  font-weight: 700;
-  font-size: 0.85rem;
-  color: #6b3a22;
-}
-.about__years li.is-next {
-  background: #b4532a;
-  border-color: #b4532a;
-  color: #fff7ee;
-}
-
-@media (min-width: 640px) {
-  .about__ticks {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (min-width: 980px) {
-  .about__grid {
-    grid-template-columns: 1.15fr 1fr;
-    gap: 3rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .about__wheel {
-    animation: none;
-  }
-}
+/* 19 · About: its own file, about.css (the film behind the section, the copy on it). */
 
 /* 20 · People: the pages /speakers and /organisers (the home sections are in people-rails.css) */
 .people {
@@ -1998,21 +2126,18 @@ html {
   }
 }
 
-/* 21 · Gallery: a moving wall of festival photos on the green wall, with a full-screen viewer.
-   Two full-bleed rows drift in opposite directions; each row holds its photos twice and moves by half
-   its width, so the loop has no seam. The rows fade out at both edges. A row stops while it is
-   hovered or holds focus, and the button in the footer stops both. With reduced motion the rows
-   stand still and scroll sideways. Tile widths follow the photo's shape at one row height. */
+/* 21 · Gallery: a bento grid of festival photos on the night-sky wall, with a full-screen viewer.
+   Tiles take the photo's shape (big 2×2, wide 2×1, tall 1×2, square 1×1) and the grid packs them
+   densely. Phones show the first ten on two columns, bigger screens the first thirteen on four; the
+   button opens the viewer on all of them. No captions on the tiles: each photo speaks for itself, and
+   its alt text and caption go to the button's label and the viewer. */
 .gallery {
-  --row-h: 11rem;
-  --wall-gap: 0.6rem;
-
   padding-block: 3rem 2.5rem;
 }
 .gallery__head {
   max-width: 64rem;
   margin-inline: auto;
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.5rem;
   text-align: center;
 }
 .gallery .section-head .lead {
@@ -2028,210 +2153,106 @@ html {
   font-weight: 600;
   color: #e9b872;
 }
-.wall {
+.bento {
   display: grid;
-  gap: var(--wall-gap);
-}
-.wall__row {
-  overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-}
-.wall__track {
-  display: flex;
-  width: max-content;
-  animation: wall-drift 80s linear infinite;
-}
-.wall__row--rev .wall__track {
-  animation-duration: 95s;
-  animation-direction: reverse;
-}
-.wall__row:hover .wall__track,
-.wall__row:focus-within .wall__track,
-.gallery[data-paused] .wall__track {
-  animation-play-state: paused;
-}
-
-@keyframes wall-drift {
-  to {
-    transform: translateX(-50%);
-  }
-}
-.wall__set {
-  display: flex;
-  gap: var(--wall-gap);
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 8.25rem;
+  grid-auto-flow: dense;
+  gap: 0.5rem;
   margin: 0;
-  padding: 0 var(--wall-gap) 0 0;
+  padding: 0;
   list-style: none;
 }
-/* Square and tall photos are cropped a little wider so their captions fit. */
-.wall__tile {
-  flex: none;
-  min-width: 15rem;
-  height: var(--row-h);
-  aspect-ratio: 5 / 4;
+.bento__tile--big {
+  grid-column: span 2;
+  grid-row: span 2;
 }
-.wall__tile--big,
-.wall__tile--wide {
-  aspect-ratio: 3 / 2;
+.bento__tile--wide {
+  grid-column: span 2;
 }
-.wall__tile--tall {
-  aspect-ratio: 1;
+.bento__tile--tall {
+  grid-row: span 2;
 }
-.wall__btn {
-  position: relative;
+.bento__tile:nth-child(n + 11) {
+  display: none;
+}
+.bento__btn {
   display: block;
   width: 100%;
   height: 100%;
   padding: 0;
   border: 0;
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
   background: var(--surface);
   cursor: zoom-in;
-  box-shadow: 0 18px 36px -24px rgb(0 0 0 / 0.7);
 }
-.wall__btn img {
+.bento__btn picture,
+.bento__btn img {
   display: block;
   width: 100%;
   height: 100%;
+}
+.bento__btn img {
   object-fit: cover;
   transition:
     transform 0.9s var(--ease),
     filter 0.5s;
 }
-.wall__btn:hover img,
-.wall__btn:focus-visible img {
+.bento__btn:hover img,
+.bento__btn:focus-visible img {
   transform: scale(1.05);
   filter: saturate(1.12);
 }
-.wall__btn:focus-visible {
+.bento__btn:focus-visible {
   outline: 3px solid var(--accent);
-  outline-offset: -3px;
-}
-.wall__cap {
-  position: absolute;
-  left: 0.6rem;
-  bottom: 0.6rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  max-width: calc(100% - 1.2rem);
-  padding: 0.25rem 0.7rem 0.25rem 0.3rem;
-  border-radius: 999px;
-  background: rgb(20 24 12 / 0.74);
-  color: #fbf3e6;
-  font-size: 0.74rem;
-  font-weight: 700;
-  line-height: 1.3;
-  white-space: nowrap;
-}
-.wall__cap span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.wall__cap b {
-  flex: none;
-  padding: 0.1rem 0.45rem;
-  border-radius: 999px;
-  background: #e9b872;
-  color: #26301a;
-  font-size: 0.64rem;
-  letter-spacing: 0.08em;
+  outline-offset: 2px;
 }
 .gallery__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem 1rem;
-  margin-top: 1.75rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
   text-align: center;
 }
 .gallery__foot .note {
-  flex-basis: 100%;
-  order: 1;
   max-width: none;
   margin: 0;
   font-size: 0.72rem;
 }
-.wall__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  min-height: 2.75rem;
-  padding: 0 1.1rem;
-  border: 1px solid rgb(251 243 230 / 0.35);
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.wall__toggle:hover {
-  background: rgb(251 243 230 / 0.1);
-}
-.wall__toggle:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-.wall__toggle-icon {
-  width: 10px;
-  height: 12px;
-  border-inline: 3px solid currentcolor;
-}
-.wall__toggle[aria-pressed='true'] .wall__toggle-icon {
-  width: 0;
-  height: 0;
-  border-block: 6px solid transparent;
-  border-inline: 10px solid currentcolor;
-  border-inline-end-width: 0;
+
+@media (min-width: 641px) {
+  .bento {
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: clamp(8.5rem, 15vw, 12.5rem);
+    gap: 0.9rem;
+  }
+  .bento__tile:nth-child(n + 11) {
+    display: block;
+  }
+  .bento__tile:nth-child(n + 14) {
+    display: none;
+  }
+  .bento__btn {
+    border-radius: 18px;
+  }
 }
 
 @media (min-width: 900px) {
   .gallery {
-    --row-h: clamp(12rem, (100svh - 30rem) / 2, 18.75rem);
-    --wall-gap: 1rem;
-
-    padding-block: 2.5rem 2.25rem;
+    padding-block: 4rem 3rem;
   }
   .gallery__head {
-    margin-bottom: 2rem;
+    margin-bottom: 2.25rem;
   }
   .gallery .section-head .lead {
     font-size: 1.05rem;
   }
-  .wall__tile {
-    min-width: 19.5rem;
-  }
-  .wall__btn {
-    border-radius: 18px;
-  }
-  .wall__cap {
-    left: 0.85rem;
-    bottom: 0.85rem;
-    font-size: 0.8rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wall__track {
-    animation: none;
-  }
-  .wall__row {
-    overflow-x: auto;
-    mask-image: none;
-    scrollbar-width: thin;
-  }
-  .wall__set[aria-hidden] {
-    display: none;
-  }
-  .wall__btn img {
+  .bento__btn img {
     transition: none;
-  }
-  .wall__toggle {
-    display: none;
   }
 }
 

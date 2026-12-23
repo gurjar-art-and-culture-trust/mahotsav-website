@@ -69,7 +69,7 @@ const e = SECTIONS.enquiry;
           <div class="join-roles__chips">
             {ROLES.map((r, i) => (
               <label class:list={['join-chip', `join-chip--${i % 7}`]}>
-                <input type="radio" name="role" value={r} required data-hint={s.roles[r]} />
+                <input type="radio" name="role" value={r} data-hint={s.roles[r]} />
                 <span class="join-chip__dot" aria-hidden="true" />
                 {r}
               </label>
@@ -89,31 +89,37 @@ const e = SECTIONS.enquiry;
           </legend>
           <div class="join-details__grid">
             <div class="field">
-              <label for="join-name">Full name</label>
+              <label for="join-name">
+                Full name{' '}
+                <span class="field__req" aria-hidden="true">
+                  *
+                </span>
+              </label>
               <input id="join-name" name="name" type="text" autocomplete="name" required maxlength={LIMITS.name} />
             </div>
             <div class="field">
-              <label for="join-phone">Phone</label>
+              <label for="join-phone">
+                Phone{' '}
+                <span class="field__req" aria-hidden="true">
+                  *
+                </span>
+              </label>
               <input id="join-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength={LIMITS.phone} />
             </div>
             <div class="field">
               <label for="join-email">Email</label>
-              <input id="join-email" name="email" type="email" autocomplete="email" required maxlength={LIMITS.email} />
+              <input id="join-email" name="email" type="email" autocomplete="email" maxlength={LIMITS.email} />
             </div>
             <div class="field field--half">
               <label for="join-city">City / State</label>
-              <input id="join-city" name="city" type="text" autocomplete="address-level2" required maxlength={LIMITS.city} />
+              <input id="join-city" name="city" type="text" autocomplete="address-level2" maxlength={LIMITS.city} />
             </div>
             <div class="field field--half">
-              <label for="join-org">
-                Organisation / Group <span class="field__opt">(optional)</span>
-              </label>
+              <label for="join-org">Organisation / Group</label>
               <input id="join-org" name="organisation" type="text" autocomplete="organization" maxlength={LIMITS.organisation} />
             </div>
             <div class="field field--wide">
-              <label for="join-message">
-                Message <span class="field__opt">(optional)</span>
-              </label>
+              <label for="join-message">Message</label>
               <textarea id="join-message" name="message" rows="3" maxlength={LIMITS.message}></textarea>
             </div>
           </div>
@@ -125,6 +131,7 @@ const e = SECTIONS.enquiry;
           <input id="join-website" name="website" type="text" tabindex="-1" autocomplete="off" />
         </div>
         <div class="join-form__foot">
+          <p class="field__note">{e.required}</p>
           <button class="btn btn--primary join-form__send" type="submit">
             {s.button} <Icon name="arrow" />
           </button>

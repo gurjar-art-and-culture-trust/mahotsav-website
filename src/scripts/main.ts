@@ -7,7 +7,8 @@ root.classList.add('js');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Loader (first visit per session): the Mahotsav logo writes itself in and its leaves bloom (2.6s, in CSS),
-   it rests a moment, then flies into the header logo while the ivory screen slides up.
+   it rests a moment, then flies onto the hero's logo (or the header logo when the hero's is not on screen)
+   while the ivory screen slides up, and hands over to it as it lands.
    CSS hides it at 9s whatever happens. */
 const loader = document.querySelector<HTMLElement>('[data-loader]');
 if (loader) {
@@ -32,7 +33,9 @@ if (loader) {
     void Promise.all([wait(2600), loaded])
       .then(() => wait(450))
       .then(() => {
-        const logo = document.querySelector('.brand__mark');
+        const hero = document.querySelector('.hero .gm-logo');
+        const onScreen = hero && hero.getBoundingClientRect().bottom <= innerHeight;
+        const logo = onScreen ? hero : document.querySelector('.brand__mark');
         if (logo) {
           /* Centre to centre, loader logo width to header logo width. */
           const a = mark.getBoundingClientRect();
@@ -45,10 +48,19 @@ if (loader) {
           loader.style.setProperty('--s', String(s));
         }
         loader.classList.add('is-leaving');
+        /* The page's own logo fades in under the landing one. */
+        setTimeout(() => root.classList.remove('intro'), 950);
         setTimeout(finish, 1250);
       });
   }
 }
+
+/* Phones keep the header out of sight on the first screen (base.css); it slides in once the page scrolls. */
+const scrolled = (): void => {
+  root.classList.toggle('is-scrolled', scrollY > 40);
+};
+scrolled();
+addEventListener('scroll', scrolled, { passive: true });
 
 /* Header band: scroll progress. Browsers with scroll-driven animations do it in CSS; others get --progress. */
 const band = document.querySelector<HTMLElement>('.stitch-band');

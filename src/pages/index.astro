@@ -17,6 +17,7 @@ import Footer from '../components/Footer.astro';
 
 /* Draft sections stay in the code but are not shown. See docs/TRACKER.md before turning one back on. */
 const showLegacy = false; // Draft: Legacy timeline (गुर्जर ब्लॉग्स)
+const showNews = false; // Hidden 2026-12-22 at the client's request; the /news page stays.
 ---
 
 <Base>
@@ -28,7 +29,7 @@ const showLegacy = false; // Draft: Legacy timeline (गुर्जर ब्�
   <Speakers />
   <Organisers />
   <Gallery />
-  <News />
+  {showNews && <News />}
   <Join />
   {showLegacy && <Legacy />}
   <Location />

@@ -1,20 +1,21 @@
-/* Key Speakers and Organisers on the home page, from the design canvas: "Speakers A · Ivory, two rails"
-   and "Speakers H · Festival speaker passes". Cards ride on rails that drift sideways for ever; each track
-   holds its cards twice and slides by half its width, so the loop never shows a seam. Card colours come
-   from the logo and the Mahotsav palette, one after another. Selectors start with the section so they win
-   over the older people rules in theme.css whatever order the stylesheets load in. */
+/* Key Speakers and Organisers on the home page. Each section has one still row of cards that scrolls
+   sideways (swiped on a phone; the arrow buttons in the head on bigger screens), then a strip of faces
+   that open large in the face viewer (FaceView.astro), then a short "View all" link. Speakers are
+   portrait colour cards; organisers are festival passes on lanyards, starting with the Trust's leads.
+   Card colours come from the logo, one after another (sections.css). Selectors start with the section
+   so they win over the older people rules in theme.css whatever order the stylesheets load in. */
 
-/* Head: kicker and title on the left; the lead and the pause button on the right. */
+/* Head: kicker and title on the left; the lead and, from tablets up, the row's arrows on the right. */
 .rails-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1.5rem 3rem;
-  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  gap: 1rem 3rem;
+  margin-bottom: 1.5rem;
 }
 .rails-head .display {
-  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  font-size: clamp(2.4rem, 6vw, 4.5rem);
   line-height: 1;
 }
 .rails-head .display i {
@@ -29,91 +30,65 @@
 .rails-head .lead {
   margin: 0;
 }
-.rails-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 0.95rem 0.45rem 0.7rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
+.row-nav {
+  display: none;
+  gap: 0.6rem;
+}
+.row-nav__btn {
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  padding: 0;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
   background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
+  color: var(--primary, currentColor);
   cursor: pointer;
-  opacity: 0.85;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    opacity 0.2s;
 }
-.rails-toggle:hover,
-.rails-toggle:focus-visible {
-  opacity: 1;
+.row-nav__btn svg {
+  width: 1.2rem;
+  height: 1.2rem;
 }
-.rails-toggle svg {
-  width: 16px;
-  height: 16px;
+.row-nav__btn:hover:not(:disabled),
+.row-nav__btn:focus-visible {
+  background: var(--primary, #c8171e);
+  color: var(--on-primary, #fff);
 }
-.rails-toggle .i-play,
-[data-rails-paused] .rails-toggle .i-pause {
+.row-nav__btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* The row: still, scrolls sideways, cards snap to the gutter so the first lines up with the heading. */
+.people-row {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+.people-row::-webkit-scrollbar {
   display: none;
 }
-[data-rails-paused] .rails-toggle .i-play {
-  display: block;
+.people-row:focus-visible {
+  outline: 3px solid var(--accent, #c8171e);
+  outline-offset: -3px;
 }
-
-/* Rails */
-.rails {
-  display: grid;
-  gap: 1.25rem;
-}
-.rail {
-  overflow: hidden;
-}
-.rail__track {
+.people-row__track {
   display: flex;
-  gap: 1.25rem;
+  gap: 0.9rem;
   width: max-content;
   margin: 0;
-  padding: 0 1.25rem 0 0;
+  padding: 0.25rem var(--gutter) 1.25rem;
   list-style: none;
-  animation: rail-x var(--dur, 60s) linear infinite;
 }
-.rail__track--back {
-  animation-direction: reverse;
-  animation-duration: calc(var(--dur, 60s) * 1.25);
-}
-.rail:hover .rail__track,
-.rail:focus-within .rail__track,
-[data-rails-paused] .rail__track {
-  animation-play-state: paused;
-}
-
-/* With JS the script drives the track (and lets it be dragged), so the CSS animation steps aside.
-   touch-action: pan-y keeps vertical page scrolling on phones; sideways swipes move the rail. */
-.rail.is-driven {
-  cursor: grab;
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.rail.is-driven .rail__track {
-  animation: none;
-  will-change: transform;
-}
-.rail.is-dragging {
-  cursor: grabbing;
-}
-.rail.is-driven img {
-  -webkit-user-drag: none;
-  pointer-events: none;
-}
-
-@keyframes rail-x {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
+.people-row__track > li {
+  scroll-snap-align: start;
 }
 
 /* Card tones: background, text, secondary text, chip background, chip text. */
@@ -160,7 +135,7 @@
   --c-chip-fg: #3a0a18;
 }
 
-/* Key Speakers: ivory wall, two rails of colour cards. */
+/* Key Speakers: portrait colour cards, the photo on top. */
 .speakers.section {
   --text: #3a1a08;
   --muted: #5a4034;
@@ -169,7 +144,7 @@
   --on-primary: #fff;
   --line: rgb(58 26 8 / 0.16);
 
-  padding-block: clamp(4rem, 8vw, 7rem);
+  padding-block: clamp(3.5rem, 8vw, 7rem);
   background: #f7eedf;
   color: var(--text);
 }
@@ -177,38 +152,39 @@
   color: #c8171e;
 }
 .speaker-card {
-  display: flex;
-  flex: 0 0 min(80vw, 22.5rem);
-  gap: 1.1rem;
-  align-items: center;
+  display: grid;
+  flex: none;
+  align-content: start;
+  width: min(60vw, 13.5rem);
   box-sizing: border-box;
-  min-height: 9.4rem;
-  padding: 1.1rem 1.4rem 1.1rem 1.1rem;
-  border-radius: 24px;
+  padding: 0.45rem;
+  border-radius: 22px;
   background: var(--c-bg);
   color: var(--c-fg);
+  box-shadow: 0 18px 30px -24px rgb(58 26 8 / 0.6);
 }
 .speaker-card img {
-  flex: none;
-  width: 6.5rem;
-  height: 6.5rem;
-  border: 3px solid rgb(255 255 255 / 0.85);
-  border-radius: 50%;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: 17px;
   object-fit: cover;
   object-position: top;
 }
-.speaker-card > div {
+.speaker-card__text {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.3rem;
   justify-items: start;
   min-width: 0;
+  padding: 0.75rem 0.45rem 0.45rem;
 }
 .speaker-card__cat {
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
   background: var(--c-chip);
   color: var(--c-chip-fg);
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -216,7 +192,7 @@
 .speaker-card h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.4rem;
+  font-size: 1.2rem;
   line-height: 1.15;
   color: inherit;
 }
@@ -224,7 +200,7 @@
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   line-height: 1.4;
   color: var(--c-sub);
   -webkit-line-clamp: 2;
@@ -233,8 +209,6 @@
 .speakers .team-strip {
   --card: #fffaf2;
   --card-line: rgb(200 23 30 / 0.25);
-
-  margin-top: clamp(2rem, 4vw, 3rem);
 }
 
 /* Organisers: festival passes on lanyards over a saffron-to-red wall. */
@@ -256,13 +230,13 @@
 .organisers .display {
   color: #fff8ec;
 }
-.rail--passes .rail__track {
-  gap: 1.9rem;
-  padding: 0.5rem 1.9rem 2rem 0;
+.people-row--passes .people-row__track {
+  gap: 1.1rem;
+  padding-block: 0.5rem 2rem;
 }
 .pass {
   display: flex;
-  flex: 0 0 15.6rem;
+  flex: 0 0 13.5rem;
   flex-direction: column;
   align-items: center;
   transform: rotate(-2deg);
@@ -320,8 +294,8 @@
   text-align: center;
 }
 .pass__body img {
-  width: 9.4rem;
-  height: 9.4rem;
+  width: 8.25rem;
+  height: 8.25rem;
   border: 3px solid var(--c-bg);
   border-radius: 18px;
   object-fit: cover;
@@ -369,22 +343,192 @@
   --primary: #c8171e;
   --on-primary: #fff;
 
-  margin-top: clamp(1.5rem, 3vw, 2.5rem);
   color: #2b1407;
 }
 
-/* Less motion: the rails stand still and scroll by hand, without their copies. */
+/* The face strip: bigger faces, centred over a short "View all" on phones; side by side from tablets. */
+:is(.speakers, .organisers) .team-strip {
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1.1rem 1rem 1.25rem;
+}
+:is(.speakers, .organisers) .team-strip__faces {
+  justify-content: center;
+  padding: 0 0 0 0.5rem;
+}
+:is(.speakers, .organisers) .team-strip__faces li {
+  margin-left: -0.5rem;
+}
+:is(.speakers, .organisers) .team-strip__faces a {
+  cursor: zoom-in;
+}
+:is(.speakers, .organisers) .team-strip__faces img {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+.team-strip__all {
+  flex: none;
+  padding: 0.7rem 1.3rem;
+}
+
+/* The face viewer: the person large on an ivory card, arrows to step through the strip. */
+.face-view {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(26 12 6 / 0.86);
+  color: #2b1407;
+}
+.face-view[open] {
+  display: grid;
+  grid-template-columns: auto auto;
+  place-content: center;
+  gap: 1rem 1.25rem;
+}
+.face-view::backdrop {
+  background: rgb(16 10 6 / 0.5);
+}
+.face-view__card {
+  grid-column: 1 / -1;
+  width: min(78vw, 21rem, 46dvh);
+  padding: 0.55rem 0.55rem 1.25rem;
+  border-radius: 28px;
+  background: #fff8ec;
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.85);
+  text-align: center;
+}
+.face-view__pic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: 22px;
+  background: #eadcc6;
+  object-fit: cover;
+  object-position: top;
+}
+.face-view__body {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 1rem 0.75rem 0;
+}
+.face-view__cat {
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: #c8171e;
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.face-view h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  line-height: 1.1;
+  color: #2b1407;
+}
+.face-view__role {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: #5a4034;
+}
+.face-view__link {
+  --primary: #c8171e;
+  --on-primary: #fff;
+
+  margin-top: 0.4rem;
+  padding: 0.65rem 1.25rem;
+}
+.face-view__nav,
+.face-view__close {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 1px solid rgb(255 248 236 / 0.35);
+  border-radius: 50%;
+  background: rgb(255 248 236 / 0.12);
+  color: #fff8ec;
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.face-view__nav:hover,
+.face-view__close:hover {
+  background: #c8171e;
+}
+.face-view__nav:focus-visible,
+.face-view__close:focus-visible {
+  outline: 3px solid #e9b872;
+  outline-offset: 2px;
+}
+.face-view__nav--prev {
+  justify-self: end;
+}
+.face-view__nav--next {
+  justify-self: start;
+}
+.face-view__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+/* Tablets and up: the row's arrows show, cards grow, the strip sits beside its button. */
+@media (min-width: 641px) {
+  .rails-head {
+    gap: 1.5rem 3rem;
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  }
+  .row-nav {
+    display: flex;
+  }
+  .people-row__track {
+    gap: 1.25rem;
+  }
+  .speaker-card {
+    width: 15rem;
+  }
+  .speaker-card h3 {
+    font-size: 1.35rem;
+  }
+  .people-row--passes .people-row__track {
+    gap: 1.9rem;
+  }
+  .pass {
+    flex-basis: 15.6rem;
+  }
+  .pass__body img {
+    width: 9.4rem;
+    height: 9.4rem;
+  }
+  :is(.speakers, .organisers) .team-strip {
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+  }
+  :is(.speakers, .organisers) .team-strip__faces {
+    justify-content: start;
+  }
+  :is(.speakers, .organisers) .team-strip__faces img {
+    width: 3.9rem;
+    height: 3.9rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .rail__track {
-    animation: none;
-  }
-  .rail {
-    overflow-x: auto;
-  }
-  .rail__track > [aria-hidden='true'] {
-    display: none;
-  }
-  .rails-toggle {
-    display: none;
+  .row-nav__btn {
+    transition: none;
   }
 }
