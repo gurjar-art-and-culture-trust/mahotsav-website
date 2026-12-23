@@ -222,22 +222,6 @@
   height: 100%;
   object-fit: cover;
 }
-.reels-hero__reel figcaption {
-  position: absolute;
-  left: 0.5rem;
-  bottom: 0.5rem;
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
-  background: rgb(31 13 10 / 0.72);
-  color: #fff6e6;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.reels-hero__reel--left figcaption,
-.reels-hero__reel--right figcaption {
-  display: none;
-}
 .reels-hero__reel--front {
   z-index: 2;
   top: 0;
@@ -274,11 +258,6 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-}
-.reels-hero__ctrl-text {
-  display: none;
-  font-size: 0.8125rem;
-  font-weight: 700;
 }
 .reels-hero__toggle {
   display: grid;
@@ -419,7 +398,7 @@
 .hero.reels-hero .dg > i {
   color: inherit;
 }
-.reels-hero__caption {
+.reels-hero__hours {
   margin: 0;
   font-size: 0.6875rem;
   font-weight: 600;
@@ -618,21 +597,12 @@
   .reels-hero__reel--front {
     box-shadow: 0 30px 60px -24px rgb(58 26 8 / 0.55);
   }
-  .reels-hero__reel figcaption {
-    left: 0.75rem;
-    bottom: 0.75rem;
-    padding: 0.25rem 0.75rem;
-    font-size: 0.75rem;
-  }
-  /* Pause and play in the bottom right corner, after "Reels from Mahotsav 2025". */
+  /* Pause and play in the bottom right corner. */
   .reels-hero__ctrl {
     position: absolute;
     right: 0;
     bottom: 2rem;
     translate: none;
-  }
-  .reels-hero__ctrl-text {
-    display: inline;
   }
   .reels-hero__toggle {
     border-color: rgb(43 20 7 / 0.35);
@@ -672,7 +642,7 @@
     text-align: start;
   }
   /* The corner carries the reels' note here. */
-  .reels-hero__caption {
+  .reels-hero__hours {
     display: none;
   }
 }

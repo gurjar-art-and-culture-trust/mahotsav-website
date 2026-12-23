@@ -1,6 +1,6 @@
 /* Section colours: one leaf colour of the logo per section, light walls and deep walls in turn.
    Hero (dark) · About (gold tint, orange) · Programme (maroon, gold) · Speakers (pink tint, pink) ·
-   Organisers (green tint, green) · Gallery (night sky, sky) · News (gold tint, gold) ·
+   Organisers (deep green, gold) · Gallery (night sky, sky) · News (gold tint, gold) ·
    Register (deep pink, gold) · Location (orange tint, orange) · Footer (night green, every leaf).
    The colours themselves live in the leaf-colours block of theme.css; this file only uses the variables.
    Selectors start with "main" or "body" so they win over the section's own sheet, whatever order the
@@ -66,25 +66,36 @@ main .speakers .kicker {
   color: var(--leaf-pink-deep);
 }
 
-/* Organisers: green tint, green accent */
+/* Organisers: a deep green wall, gold accent. Dark, so the cream passes hang out from it and the section
+   reads apart from the pale pink Speakers wall just above. */
 main .organisers.section {
+  --text: #fff8ec;
+  --muted: #d6eadf;
+  --accent: var(--leaf-gold);
+  --primary: var(--leaf-gold);
+  --on-primary: #2a1512;
+  --line: rgb(255 248 236 / 0.22);
+
+  background: radial-gradient(ellipse 70% 55% at 50% 100%, rgb(240 182 47 / 0.16), rgb(240 182 47 / 0) 70%), var(--leaf-green);
+}
+main .organisers .kicker {
+  color: var(--leaf-gold);
+}
+main .organisers .display {
+  color: #fff8ec;
+}
+/* The green pass would melt into the wall: it takes the lighter green. */
+main .organisers .tone-2 {
+  --c-bg: var(--leaf-green-mid);
+  --c-chip-fg: var(--leaf-green-mid);
+}
+/* The face strip is a cream card on the wall: dark text, the green button. */
+main .organisers .team-strip {
   --text: #2a1512;
   --muted: #3a4a40;
   --accent: var(--leaf-green-mid);
   --primary: var(--leaf-green-mid);
   --on-primary: #fff;
-  --line: rgb(18 68 49 / 0.18);
-
-  background: var(--leaf-green-tint);
-}
-main .organisers .kicker {
-  color: var(--leaf-green-mid);
-}
-main .organisers .display {
-  color: #2a1512;
-}
-main .organisers .team-strip {
-  --primary: var(--leaf-green-mid);
   --card-line: rgb(18 68 49 / 0.25);
 }
 

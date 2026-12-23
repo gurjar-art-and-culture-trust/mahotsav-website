@@ -57,3 +57,8 @@ export async function getPeople() {
     team: organisers.filter((p) => !p.lead).sort(byName),
   };
 }
+
+/* The colour (tone-0 to tone-5) of card `i` in a home rail of `count` cards. They run through the six in
+   turn, but the rail loops (scripts/people-row.ts), so the last card never takes the first card's colour:
+   the join would show two of a colour side by side. */
+export const railTone = (i: number, count: number): number => (i > 0 && i === count - 1 && i % 6 === 0 ? 3 : i % 6);

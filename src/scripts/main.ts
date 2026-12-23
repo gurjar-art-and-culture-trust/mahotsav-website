@@ -55,9 +55,20 @@ if (loader) {
   }
 }
 
-/* Phones keep the header out of sight on the first screen (base.css); it slides in once the page scrolls. */
+/* Header: slides away while the page scrolls down, so the page has the whole screen, and comes back as soon
+   as it scrolls up (base.css, .header-hidden). It stays near the top of the page and while its menu or
+   Visitors dropdown is open; keyboard focus in it brings it back (CSS). */
+const header = document.querySelector<HTMLElement>('[data-header]');
+const HIDE_AFTER = 160; // px from the top before it may hide
+const NUDGE = 6; // px the page must move before it counts as a direction
+let lastY = scrollY;
 const scrolled = (): void => {
-  root.classList.toggle('is-scrolled', scrollY > 40);
+  const y = scrollY;
+  root.classList.toggle('is-scrolled', y > 40);
+  if (Math.abs(y - lastY) < NUDGE && y > HIDE_AFTER) return;
+  const open = header?.querySelector('[aria-expanded="true"]');
+  root.classList.toggle('header-hidden', y > lastY && y > HIDE_AFTER && !open);
+  lastY = y;
 };
 scrolled();
 addEventListener('scroll', scrolled, { passive: true });

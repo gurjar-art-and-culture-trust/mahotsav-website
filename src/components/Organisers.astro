@@ -1,12 +1,12 @@
 ---
-/* Home: the organisers as festival passes on lanyards over a saffron-to-red wall. A still row that starts
-   at the Trust's leads (Diwakar Bidhuri first) and scrolls sideways; under it the team's faces, each
-   opening large in the face viewer, and the link to /organisers. */
+/* Home: the organisers as festival passes on lanyards over a saffron-to-red wall. A row that starts at
+   the Trust's leads (Diwakar Bidhuri first) and glides sideways in a loop (scripts/people-row.ts); under
+   it the team's faces, each opening large in the face viewer, and the link to /organisers. */
 import { Image, getImage } from 'astro:assets';
 import Icon from './Icon.astro';
 import FaceView from './FaceView.astro';
 import { PEOPLE } from '../data/site';
-import { getPeople } from '../lib/people';
+import { getPeople, railTone } from '../lib/people';
 import { asset } from '../lib/assets';
 import '../styles/people-rails.css';
 const { leads, team } = await getPeople();
@@ -61,7 +61,7 @@ const faceImgs = await Promise.all(team.map((p) => getImage({ src: asset(p.image
       {onRow.map((p, i) => (
         <li class="pass-slot">
           {/* The tilt is on the pass inside, so the slot the row snaps to stays square. */}
-          <div class:list={['pass', `tone-${i % 6}`, { 'pass--tilt': i % 2 }]}>
+          <div class:list={['pass', `tone-${railTone(i, onRow.length)}`, { 'pass--tilt': i % 2 }]}>
             <span class="pass__strap" aria-hidden="true" />
             <div class="pass__card">
               <div class="pass__top">

@@ -89,7 +89,7 @@ const leaders: readonly { name: string; role: string; image: string; focus: stri
         {leaders.map((l, i) => (
           <li class={`sp-leader sp-leader--${i % 3} reveal`}>
             {l.image ? (
-              <Image class="sp-leader__photo" src={asset(l.image)} alt="" width={240} format="webp" style={`object-position: ${l.focus}`} />
+              <Image class="sp-leader__photo" src={asset(l.image)} alt="" width={320} format="webp" style={`object-position: ${l.focus}`} />
             ) : (
               <span class="sp-leader__photo sp-leader__photo--none" aria-hidden="true">
                 {initials(l.name)}

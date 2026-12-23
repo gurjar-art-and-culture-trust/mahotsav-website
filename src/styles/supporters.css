@@ -1,7 +1,7 @@
 /* Sponsors & well-wishers (home, after the organisers; design canvas: Supporters A, "Ivory honour roll",
    made compact so the section stays short). Phones: slim rows, one under another. From 641px the main
    sponsor across the top and the other four (the technology partner last) two by two; from 901px the
-   leaders three across; from 1081px the main sponsor's dark card stands tall on the left, the other four
+   leaders three across, each a standing card with the photo large on top; from 1081px the main sponsor's dark card stands tall on the left, the other four
    two by two beside it. */
 .supporters {
   padding-block: clamp(3.5rem, 7vw, 5.5rem);
@@ -218,9 +218,9 @@
 .sp-leader {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 1.1rem;
   min-width: 0;
-  padding: 0.7rem 1rem 0.7rem 0.7rem;
+  padding: 0.8rem 1.1rem 0.8rem 0.8rem;
   border-radius: 18px;
   background: #6e1a33;
   color: #fff;
@@ -233,8 +233,8 @@
 }
 .sp-leader__photo {
   flex: 0 0 auto;
-  width: 4.25rem;
-  height: 4.25rem;
+  width: 6.5rem;
+  height: 6.5rem;
   border-radius: 50%;
   object-fit: cover;
   border: 3px solid #f2c66b;
@@ -247,13 +247,13 @@
   color: #f2c66b;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.25rem;
+  font-size: 1.6rem;
 }
 .sp-leader__name {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   line-height: 1.2;
 }
 .sp-leader__role {
@@ -285,6 +285,27 @@
   .sp-leaders__list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
+  }
+  /* Three across: each leader stands as a card, the photo large on top. */
+  .sp-leader {
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.5rem 1.25rem 1.4rem;
+    text-align: center;
+  }
+  .sp-leader__photo {
+    width: 9.5rem;
+    height: 9.5rem;
+    border-width: 4px;
+  }
+  .sp-leader__photo--none {
+    font-size: 2.2rem;
+  }
+  .sp-leader__name {
+    font-size: 1.25rem;
+  }
+  .sp-leader__role {
+    font-size: 0.9rem;
   }
 }
 

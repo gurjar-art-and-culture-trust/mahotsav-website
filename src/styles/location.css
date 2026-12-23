@@ -232,7 +232,7 @@ main .loc-form .field__req {
 main .loc-form .field input,
 main .loc-form .field select {
   border-color: rgb(42 21 18 / 0.14);
-  background: #fffdf8;
+  background-color: #fffdf8; /* the colour only: the select keeps its arrow (base.css) */
   color: #2a1512;
 }
 main .loc-form .field input:focus-visible,

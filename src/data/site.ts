@@ -48,11 +48,10 @@ export const HERO = {
   /* The fan of reels beside the name (design canvas: Hero C). The first stands in front, the other two lean
      behind it. 8 s cuts of the Trust's Mahotsav 2025 reels, muted and looped. */
   reels: [
-    { src: '/video/mahotsav-2025-folk-dance.mp4', poster: '/video/mahotsav-2025-folk-dance.jpg', tag: 'Folk dance, main stage' },
-    { src: '/video/reels/women-dance.mp4', poster: '/video/reels/women-dance.jpg', tag: 'Women’s folk dance' },
-    { src: '/video/reels/turban-dance.mp4', poster: '/video/reels/turban-dance.jpg', tag: 'Pagdi dance' },
+    { src: '/video/mahotsav-2025-folk-dance.mp4', poster: '/video/mahotsav-2025-folk-dance.jpg' },
+    { src: '/video/reels/women-dance.mp4', poster: '/video/reels/women-dance.jpg' },
+    { src: '/video/reels/turban-dance.mp4', poster: '/video/reels/turban-dance.jpg' },
   ],
-  reelsCaption: 'Reels from Mahotsav 2025', // UI
   pause: 'Pause the reels', // UI
   play: 'Play the reels', // UI
 } as const;
@@ -403,9 +402,9 @@ export const STAGES = {
 } as const;
 
 /** Sponsors & well-wishers (home, after the organisers; design canvas: Supporters A). From the organisers'
-    list, 2026-12-23. TODO: the sponsors' logos (a name tile shows until one is set) and a photo of Shri Vijay
-    Pratap (his initials show until then). Photos: Rajesh Nagar from the Haryana Vidhan Sabha site, Manmohan
-    Bhadana from PRS India (low resolution: ask his office for a better one). */
+    list, 2026-12-23. TODO: the sponsors' logos (a name tile shows until one is set). Photos (shown large
+    from 901px, so 600px square or more): Rajesh Nagar from the Haryana Vidhan Sabha site, Manmohan Bhadana
+    from PRS India (low resolution: ask his office for a better one), Vijay Pratap Singh added later. */
 export const SUPPORTERS = {
   kicker: 'With our thanks', // UI
   kickerHi: 'आभार',
@@ -453,7 +452,6 @@ export const TECH_PARTNER = {
 } as const;
 
 export const NAV = [
-  { href: '#about', label: 'About' },
   { href: '#schedule', label: 'Highlights' },
   { href: '#speakers', label: 'Speakers' },
   { href: '#gallery', label: 'Gallery' },
@@ -461,21 +459,20 @@ export const NAV = [
 ] as const;
 
 /** The header's "Visitors" dropdown (a group of tiles in the phone menu): the forms and desks besides
-    Register, which is the header's own button. Tones match each page's colour. `hi`: the name each takes
-    on the footer's signposts, a corner of the mela. */
+    Register, which is the header's own button. Tones match each page's colour. `hi`: its plain Hindi name,
+    shown over the English on the footer's signposts. */
 export const NAV_VISITORS = {
   label: 'Visitors', // UI
   title: 'At the Mahotsav', // UI
   items: [
     { href: '/help-desk', label: 'Help Desk', hi: 'सहायता चौकी', note: 'Safety, medical, stalls', icon: 'help', tone: 'green' },
-    { href: '/feedback', label: 'Feedback', hi: 'चौपाल', note: 'Tell us how it went', icon: 'feedback', tone: 'gold' },
-    { href: '/donate', label: 'Donate', hi: 'गुल्लक', note: 'Support the Trust', icon: 'donate', tone: 'sky' },
-    { href: '/join', label: 'Event Enquiry', hi: 'हाट', note: 'Stalls, volunteers, partners', icon: 'enquiry', tone: 'orange' },
+    { href: '/feedback', label: 'Feedback', hi: 'सुझाव', note: 'Tell us how it went', icon: 'feedback', tone: 'gold' },
+    { href: '/donate', label: 'Donate', hi: 'दान', note: 'Support the Trust', icon: 'donate', tone: 'sky' },
+    { href: '/join', label: 'Event Enquiry', hi: 'पूछताछ', note: 'Stalls, volunteers, partners', icon: 'enquiry', tone: 'orange' },
   ],
 } as const;
 
 export const FOOTER_NAV = [
-  { href: '#about', label: 'About the Mahotsav' },
   { href: '#schedule', label: 'Festival Highlights' },
   { href: '/speakers', label: 'Speakers & Artists' },
   { href: '/organisers', label: 'Organisers' },

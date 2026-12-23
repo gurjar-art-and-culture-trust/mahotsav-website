@@ -1,18 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const SECTIONS = [
-  'home',
-  'about',
-  'schedule',
-  'stages',
-  'speakers',
-  'organisers',
-  'supporters',
-  'gallery',
-  'register',
-  'location',
-  'donate',
-];
+const SECTIONS = ['home', 'schedule', 'stages', 'speakers', 'organisers', 'supporters', 'gallery', 'register', 'location', 'donate'];
 
 test.describe('home page', () => {
   test('loads without console errors and shows every section in order', async ({ page }) => {
@@ -29,7 +17,7 @@ test.describe('home page', () => {
 
   test('has no removed sections', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#thali, #founder')).toHaveCount(0);
+    await expect(page.locator('#thali, #founder, #about')).toHaveCount(0);
   });
 
   test('loads every image', async ({ page }) => {
@@ -151,7 +139,7 @@ test.describe('without JavaScript', () => {
     await expect(links.nth(1)).toHaveAttribute('href', '/help-desk');
     await expect(links.nth(2)).toHaveAttribute('href', '/feedback');
     await expect(links.nth(3)).toHaveAttribute('href', '/donate');
-    await expect(links.nth(0)).toContainText('हाट');
+    await expect(links.nth(0)).toContainText('पूछताछ');
     await expect(links.nth(3)).toContainText('Donate');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);

@@ -1,19 +1,20 @@
 /* People rows (Key Speakers, Organisers): a row of cards that scrolls sideways.
-   - Arrows in the section's head move it a few cards at a time. Each greys out (disabled) at its end of
-     the row, so you can see when there is nothing more that way.
-   - Touch screens swipe it natively; a mouse can drag it (grab and pull), and it settles on a card.
-   - It plays itself: the first move comes soon after the row is on screen, then one card every few
-     seconds, back to the start after the last. It pauses while it is pressed or dragged, while it has
-     keyboard focus, while it is off screen or the tab is hidden, and for a short while after someone
-     swipes, drags or scrolls it sideways or uses the arrows. Scrolling the page up or down over it does not
-     count. It does not play for people who ask for reduced motion.
-   Every move goes to an exact card position, the same places the CSS snaps to (each card's slot is square,
-   so its layout position is its snap position), so the script and the browser's snapping never disagree. */
+   - It glides on its own, slowly and without stopping, and loops: copies of the cards follow the last
+     one (hidden from screen readers and the keyboard), and when the row has moved one full set along it
+     jumps back by exactly that much, which looks the same, so it never reaches an end.
+   - It pauses while the mouse is over it, while it is pressed or dragged, while it has keyboard focus,
+     while it is off screen or the tab is hidden, and for a short while after someone swipes, drags or
+     scrolls it sideways or uses the arrows. Scrolling the page up or down over it does not count. It picks
+     up speed gently when it starts again.
+   - Arrows in the section's head move it a few cards at a time, either way, round the loop.
+   - Touch screens swipe it natively; a mouse can drag it (grab and pull), round the loop either way.
+   For people who ask for reduced motion it does not glide or loop: the cards snap into place, the arrows
+   go to exact card positions and grey out (disabled) at the ends, and a mouse drag settles on a card. */
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FIRST_MOVE = 900; // ms after the row comes on screen before the first automatic step
-const PLAY_EVERY = 2600; // ms between automatic steps
-const RESUME_AFTER = 3500; // ms of quiet after someone moves the row before it plays again
+const SPEED = 40; // px a second while gliding
+const RAMP = 800; // ms to reach full speed after a pause
+const RESUME_AFTER = 3500; // ms of quiet after someone moves the row before it glides again
 const DRAG_START = 6; // px a mouse must move before a press becomes a drag
 const SETTLE_MAX = 900; // ms to wait for a settle before snapping is switched back on anyway
 const EDGE = 2; // px from either end that counts as being at that end
@@ -28,14 +29,54 @@ document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
   const cards = Array.from(track.children) as HTMLElement[];
   if (cards.length < 2) return;
 
+  /* What holds the glide (see "The glide" below). */
+  let onScreen = false;
+  let hovered = false;
+  let focused = false;
+  let pressed = false;
+  let dragging = false;
+  let fingerDown = false;
+  let fingerMoved = false;
+
+  /* --- The loop: copies of the cards after the real ones ------------------------------------------- */
+  const loop = !reduce;
+  /* Every card in the track, copies included: the arrows can stop on any of them. */
+  let items = cards;
+  /* How far the row moves before the picture repeats: from the first card to its first copy. */
+  let loopWidth = 0;
+  const addSet = (): void => {
+    cards.forEach((card) => {
+      const copy = card.cloneNode(true) as HTMLElement;
+      copy.setAttribute('aria-hidden', 'true');
+      copy.inert = true;
+      track.append(copy);
+    });
+    items = Array.from(track.children) as HTMLElement[];
+  };
+  const measure = (): void => {
+    if (!loop) return;
+    if (items.length === cards.length) addSet();
+    loopWidth = items[cards.length]!.offsetLeft - cards[0]!.offsetLeft;
+    if (loopWidth <= 0) return; // not laid out (hidden): try again on the next resize
+    /* Copies enough to scroll two full sets past the start on the widest screen this could get. */
+    const widest = Math.max(row.clientWidth, screen.width, innerWidth);
+    while (track.scrollWidth - widest < 2 * loopWidth) addSet();
+  };
+  /* The same picture, one or more whole sets back: the row is always shown somewhere in its first set. */
+  const wrapped = (left: number): number => (loopWidth > 0 ? ((left % loopWidth) + loopWidth) % loopWidth : left);
+  if (loop) {
+    row.classList.add('is-looping');
+    measure();
+  }
+
   const padLeft = (): number => parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0;
   const maxScroll = (): number => row.scrollWidth - row.clientWidth;
   const behavior = (): ScrollBehavior => (reduce ? 'auto' : 'smooth');
   /* Scroll positions that put each card on the snap line, the first at 0; the last few clamp to the end. */
   const positions = (): number[] => {
     const max = maxScroll();
-    const first = cards[0]!.offsetLeft;
-    return cards.map((c) => Math.min(c.offsetLeft - first, max));
+    const first = items[0]!.offsetLeft;
+    return items.map((c) => Math.min(c.offsetLeft - first, max));
   };
   /* How many whole cards fit on screen: the arrows move that many, at least one. */
   const perView = (): number => {
@@ -54,24 +95,36 @@ document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
     row.scrollTo({ left, behavior: behavior() });
     updateArrows();
   };
+  /* Jump back into the first set (it looks the same), unless someone is still holding the row. */
+  const rewind = (): void => {
+    if (!loop || pressed || fingerDown) return;
+    const left = wrapped(row.scrollLeft);
+    if (Math.abs(left - row.scrollLeft) > 1) row.scrollTo({ left, behavior: 'instant' });
+  };
   row.addEventListener('scrollend', () => {
+    /* An arrow's move is still on its way (this is the end of the jump round the loop it started with):
+       leave it be, or the rewind would stop it where it is. */
+    if (aim !== null && performance.now() - aimAt < 1000 && Math.abs(row.scrollLeft - aim) > 1) return;
     aim = null;
+    rewind();
     updateArrows();
   });
 
-  /* Move by `count` cards forward (dir 1) or back (dir -1). Arrows stop at the ends; autoplay (wrap)
-     goes back to the start after the last card. */
-  const go = (dir: 1 | -1, count = 1, wrap = false): void => {
-    const now = from();
+  /* Move by `count` cards forward (dir 1) or back (dir -1). Without the loop they stop at the ends. */
+  const go = (dir: 1 | -1, count = 1): void => {
+    let now = from();
     const max = maxScroll();
+    if (loop && dir < 0 && now < loopWidth) {
+      /* Back round the loop: go to the same picture one set on, then back from there, so there is always
+         room to go back, even from the first card. */
+      row.scrollTo({ left: row.scrollLeft + loopWidth, behavior: 'instant' });
+      now += loopWidth;
+    }
     const pos = positions();
     if (dir > 0) {
-      if (now >= max - EDGE) {
-        if (wrap) moveTo(0);
-        return;
-      }
+      if (now >= max - EDGE) return;
       const i = pos.findIndex((p) => p > now + EDGE);
-      moveTo(pos[Math.min(i + count - 1, pos.length - 1)]!);
+      if (i >= 0) moveTo(pos[Math.min(i + count - 1, pos.length - 1)]!);
     } else {
       if (now <= EDGE) return;
       let i = 0;
@@ -82,9 +135,14 @@ document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
     }
   };
 
-  /* --- Arrow states: each is disabled at its end of the row ---------------------------------------- */
+  /* --- Arrow states: without the loop, each is disabled at its end of the row ---------------------- */
   function updateArrows(): void {
     if (!prev || !next) return;
+    if (loop) {
+      prev.disabled = false;
+      next.disabled = false;
+      return;
+    }
     const at = from();
     const max = maxScroll();
     const atStart = at <= EDGE;
@@ -105,69 +163,102 @@ document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
     },
     { passive: true },
   );
-  addEventListener('resize', updateArrows);
-  addEventListener('load', updateArrows);
+  const refit = (): void => {
+    measure();
+    rewind();
+    updateArrows();
+  };
+  addEventListener('resize', refit);
+  addEventListener('load', refit);
   updateArrows();
 
-  /* --- Autoplay ------------------------------------------------------------------------------------ */
-  let timer = 0;
-  let onScreen = false;
-  let focused = false;
-  let pressed = false;
-  let dragging = false;
-  let fingerDown = false;
-  let fingerMoved = false;
+  /* --- The glide ----------------------------------------------------------------------------------- */
   let quietUntil = 0;
+  let wake = 0;
+  let frame = 0;
+  let began = 0;
+  let last = 0;
+  /* Where the glide has the row, to a fraction of a pixel: some browsers round scrollLeft to whole pixels,
+     and at this speed that would lose most of every step. */
+  let at = 0;
 
   const canPlay = (): boolean =>
-    !reduce && onScreen && !focused && !pressed && !dragging && !fingerDown && document.visibilityState === 'visible';
+    loop && onScreen && !hovered && !focused && !pressed && !dragging && !fingerDown && document.visibilityState === 'visible';
 
-  const schedule = (delay = PLAY_EVERY): void => {
-    clearTimeout(timer);
-    if (!canPlay()) return;
-    const wait = Math.max(delay, quietUntil - Date.now());
-    timer = window.setTimeout(() => {
-      if (canPlay()) go(1, 1, true);
-      schedule();
-    }, wait);
+  const stop = (): void => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  };
+  const step = (t: number): void => {
+    if (!canPlay()) return stop();
+    frame = requestAnimationFrame(step);
+    const dt = Math.min(t - last, 250); // a long gap (a stall, a busy tab) is not a leap
+    last = t;
+    /* Something else moved the row (a swipe, the arrows): carry on from where it is now. */
+    if (Math.abs(row.scrollLeft - at) > 2) at = row.scrollLeft;
+    at = wrapped(at + (SPEED * Math.min(1, (t - began) / RAMP) * dt) / 1000);
+    row.scrollLeft = at;
+  };
+  const play = (): void => {
+    clearTimeout(wake);
+    if (!canPlay()) return stop();
+    const wait = quietUntil - Date.now();
+    if (wait > 0) {
+      stop();
+      wake = window.setTimeout(play, wait);
+      return;
+    }
+    if (frame) return;
+    began = last = performance.now();
+    at = row.scrollLeft;
+    frame = requestAnimationFrame(step);
   };
   /* Someone moved the row themselves: hold off for a short while. */
   const touched = (): void => {
     quietUntil = Date.now() + RESUME_AFTER;
-    schedule();
+    play();
   };
 
   new IntersectionObserver(
     ([entry]) => {
-      const was = onScreen;
       onScreen = !!entry?.isIntersecting;
-      /* Coming on screen: start soon, not a whole step later. */
-      if (onScreen && !was) schedule(FIRST_MOVE);
-      else schedule();
+      play();
     },
     { threshold: 0.3 },
   ).observe(row);
-  document.addEventListener('visibilitychange', () => schedule(FIRST_MOVE));
+  document.addEventListener('visibilitychange', play);
+
+  /* A mouse resting on the row holds it still, so a card can be read. */
+  row.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    hovered = true;
+    play();
+  });
+  row.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    hovered = false;
+    play();
+  });
 
   /* Pause for keyboard focus only: a mouse click on an arrow also focuses it, and that should not stop it. */
   section?.addEventListener('focusin', (e) => {
     focused = (e.target as HTMLElement).matches(':focus-visible');
-    schedule();
+    play();
   });
   section?.addEventListener('focusout', () => {
     focused = false;
-    schedule(FIRST_MOVE);
+    play();
   });
 
-  /* A finger on the row holds autoplay. Only a sideways swipe (the row itself scrolled) counts as moving
-     it; a finger that just scrolls the page up or down over the row lets autoplay carry on. */
+  /* A finger on the row holds it. Only a sideways swipe (the row itself scrolled) counts as moving it; a
+     finger that just scrolls the page up or down over the row lets the glide carry on. */
   row.addEventListener(
     'touchstart',
     () => {
       fingerDown = true;
       fingerMoved = false;
       aim = null;
-      clearTimeout(timer);
+      play();
     },
     { passive: true },
   );
@@ -182,7 +273,7 @@ document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
     if (!fingerDown) return;
     fingerDown = false;
     if (fingerMoved) touched();
-    else schedule();
+    else play();
   };
   row.addEventListener('touchend', fingerUp, { passive: true });
   row.addEventListener('touchcancel', fingerUp, { passive: true });
@@ -218,14 +309,16 @@ document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
   /* Each settle gets a number; a new press makes any earlier settle's late callbacks do nothing. */
   let settleId = 0;
 
-  const snapBackOn = (): void => {
+  const endDrag = (): void => {
     row.classList.remove('is-dragging');
     dragging = false;
+    rewind();
     touched();
   };
 
-  /* Snapping fights a drag, so it is off while dragging. On release the row glides to a card and only
-     then is snapping switched back on, when it has nothing left to move. */
+  /* Without the loop the row snaps to cards, and snapping fights a drag, so it is off while dragging. On
+     release the row glides to a card and only then is snapping switched back on, when it has nothing left
+     to move. The looping row does not snap: it just stays where it is let go. */
   const settle = (): void => {
     const id = ++settleId;
     const now = row.scrollLeft;
@@ -246,7 +339,7 @@ document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
       if (id !== settleId) return; // a new press took over
       if (Math.abs(row.scrollLeft - target) < 1 || performance.now() - started > SETTLE_MAX) {
         row.scrollTo({ left: target, behavior: 'instant' });
-        snapBackOn();
+        endDrag();
         return;
       }
       requestAnimationFrame(check);
@@ -257,7 +350,7 @@ document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
   row.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     settleId++; // cancel a settle still running from the last drag
-    /* Stop any glide under way (autoplay, arrows, the last settle) so the drag starts from where it is. */
+    /* Stop any move under way (the glide, the arrows, the last settle) so the drag starts from where it is. */
     row.scrollTo({ left: row.scrollLeft, behavior: 'instant' });
     aim = null;
     pressed = true;
@@ -265,7 +358,7 @@ document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
     pointerId = e.pointerId;
     startX = e.clientX;
     startScroll = row.scrollLeft;
-    schedule();
+    play();
   });
   row.addEventListener('pointermove', (e) => {
     if (!pressed || e.pointerId !== pointerId) return;
@@ -282,15 +375,20 @@ document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
       }
       getSelection()?.removeAllRanges();
     }
+    /* Round the loop: keep the drag inside the first set, whichever way it goes. */
+    const left = startScroll - dx;
+    if (loop) startScroll += wrapped(left) - left;
     row.scrollLeft = startScroll - dx;
   });
   const release = (e: PointerEvent): void => {
     if (!pressed || e.pointerId !== pointerId) return;
     pressed = false;
     if (row.hasPointerCapture(pointerId)) row.releasePointerCapture(pointerId);
-    if (moved) settle();
-    else if (row.classList.contains('is-dragging')) snapBackOn();
-    else schedule();
+    if (moved) {
+      if (loop) endDrag();
+      else settle();
+    } else if (row.classList.contains('is-dragging')) endDrag();
+    else play();
   };
   row.addEventListener('pointerup', release);
   row.addEventListener('pointercancel', release);
@@ -308,5 +406,5 @@ document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
   );
   row.addEventListener('dragstart', (e) => e.preventDefault());
 
-  schedule();
+  play();
 });

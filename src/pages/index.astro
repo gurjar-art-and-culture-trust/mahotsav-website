@@ -18,13 +18,14 @@ import Footer from '../components/Footer.astro';
 
 /* Draft sections stay in the code but are not shown. See docs/TRACKER.md before turning one back on. */
 const showLegacy = false; // Draft: Legacy timeline (गुर्जर ब्लॉग्स)
+const showAbout = false; // "Roots & Legacy" (What is Gurjar Mahotsav?), hidden 2026-12-23 at the client's request.
 const showNews = false; // Hidden 2026-12-22 at the client's request; the /news page stays.
 ---
 
 <Base>
   <Header slot="header" />
   <Hero />
-  <About />
+  {showAbout && <About />}
   <Programme />
   <Stages />
   <Speakers />

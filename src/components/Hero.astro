@@ -10,7 +10,7 @@ import '../styles/hero-reels.css';
    Phones: one column that fits the first screen under the header; the dates and the venue share one short
    line and the long line about the festival gives way. The button on the front reel pauses the reels.
    From 1081px the copy sits on the left, the fan on the right with its arch running to the hero's foot, and
-   the pause button sits in the bottom right corner beside "Reels from Mahotsav 2025".
+   the pause button sits in the bottom right corner. The reels carry no captions or labels.
    The logo writes itself in (main.ts, data-logo-anim) and the countdown's digits roll (main.ts). The reels
    load and play only while the hero is on screen, never by themselves under Reduce Motion, and the button on
    the front reel pauses and plays them all. */
@@ -71,18 +71,14 @@ const reels = [
     <div class="reels-hero__fan">
       <span class="reels-hero__arch" aria-hidden="true"></span>
       {reels.map((r) => (
-        <figure class={`reels-hero__reel reels-hero__reel--${r.spot}`}>
+        <div class={`reels-hero__reel reels-hero__reel--${r.spot}`}>
           <video data-src={r.src} poster={r.poster} muted loop playsinline preload="none" width="270" height="480" aria-hidden="true" />
-          <figcaption>{r.tag}</figcaption>
-        </figure>
+        </div>
       ))}
     </div>
 
     <!-- Pause and play for the reels: on the front reel on phones, in the bottom right corner on desktops. -->
     <div class="reels-hero__ctrl">
-      <span class="reels-hero__ctrl-text" aria-hidden="true">
-        {HERO.reelsCaption}
-      </span>
       <button class="reels-hero__toggle" type="button" aria-pressed="false" data-reels-toggle data-pause={HERO.pause} data-play={HERO.play}>
         <svg class="reels-hero__i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
@@ -122,9 +118,7 @@ const reels = [
         </ol>
         <p class="countdown__status" data-status role="status"></p>
       </div>
-      <p class="reels-hero__caption">
-        {HERO.reelsCaption} · {EVENT.hours} daily
-      </p>
+      <p class="reels-hero__hours">{EVENT.hours} daily</p>
     </div>
   </div>
 </section>

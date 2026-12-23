@@ -1,7 +1,7 @@
 /* Signposts beside the footer logo (design canvas: "Footer · Visitors B · Signposts" and its phone version).
-   The four Visitors links are arrow boards on wooden posts, each named for a corner of the mela, in the
-   leaf colours: Haat (Event Enquiry) gold, Sahayata Chowki (Help Desk) red, Chaupal (Feedback) green,
-   Gullak (Donate) clay.
+   The four Visitors links are arrow boards on wooden posts, each with its plain Hindi name over the
+   English, in the leaf colours: Event Enquiry (पूछताछ) gold, Help Desk (सहायता चौकी) red, Feedback (सुझाव)
+   green, Donate (दान) clay.
    Phones and tablets: the logo, then one post in the middle with the four boards taking turns left and right.
    From 1200px: a post either side of the logo, its two boards pointing out. Boards lean a little and stand
    straight on hover (not under Reduce Motion). The board rules start with .signs to beat the footer's

@@ -411,6 +411,22 @@ figure {
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
   border-bottom: 1px solid var(--line);
 }
+
+/* Out of the way while the page scrolls down, back as soon as it scrolls up (main.ts sets .header-hidden).
+   It goes up by its own height only, so the scroll-progress band under it stays at the top of the screen.
+   Keyboard focus inside brings it back. */
+.js .site-header {
+  transition: translate 0.35s var(--ease);
+}
+.js.header-hidden .site-header:not(:has(:focus-visible)) {
+  translate: 0 -100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .site-header {
+    transition: none;
+  }
+}
 .stitch-band {
   /* Scroll progress in the four leaf colours of the GACT logo: it fills left to right as the page scrolls. */
   position: absolute;
@@ -2052,6 +2068,25 @@ picture {
 .field textarea {
   resize: vertical;
   min-height: 8rem;
+}
+/* Dropdowns ("Join as"): the browser's own arrow sits hard against the right edge, so draw one with room
+   round it, in line with the field's text padding. Forced colours (Windows contrast themes) keep the
+   browser's arrow, which they recolour. */
+.field select {
+  appearance: none;
+  padding-right: 2.75rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%232a1512' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 0.8rem auto;
+  cursor: pointer;
+}
+
+@media (forced-colors: active) {
+  .field select {
+    appearance: auto;
+    background-image: none;
+  }
 }
 .field input:focus-visible,
 .field select:focus-visible,

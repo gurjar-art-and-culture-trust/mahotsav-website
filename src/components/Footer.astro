@@ -17,8 +17,8 @@ const social = await getCollection('social');
 /* "instagram-mahotsav" uses the Instagram mark too. */
 const socialIcon = (id: string) => `i-${id.split('-')[0]}` as IconName;
 /* The signposts beside the footer logo (design canvas: Footer · Visitors B · Signposts): the Visitors links as
-   corners of the mela. Left, pointing left: before and at the mela (Haat, Sahayata Chowki). Right, pointing
-   right: after it (Chaupal, Gullak). */
+   boards with their plain Hindi names. Left, pointing left: before and at the mela (Event Enquiry, Help
+   Desk). Right, pointing right: after it (Feedback, Donate). */
 const visitor = (href: string) => NAV_VISITORS.items.find((v) => v.href === href)!;
 const signs = [
   { side: 'left', label: 'Before and at the Mahotsav', items: [visitor('/join'), visitor('/help-desk')] },

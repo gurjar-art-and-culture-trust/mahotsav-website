@@ -26,11 +26,8 @@ test.describe('enquiry form', () => {
 
   test('"Register Now" in the header opens the registration page', async ({ page, isMobile }) => {
     await page.goto('/');
-    if (isMobile) {
-      /* Phones show the header only once the page scrolls. */
-      await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
-      await page.getByRole('button', { name: 'Menu' }).click();
-    }
+    /* Phones: the link is in the menu. */
+    if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
     await page.locator('#primary-nav').getByRole('link', { name: 'Register Now' }).click();
     await expect(page).toHaveURL(/\/register\/?$/);
     await expect(page.locator('[data-register]')).toBeVisible();

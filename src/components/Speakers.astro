@@ -1,12 +1,12 @@
 ---
-/* Home: Key Speakers on ivory. One still row of portrait colour cards that scrolls sideways (swiped on a
-   phone, the arrows on bigger screens); under it a strip of more faces, each opening large in the face
-   viewer, and the link to /speakers. */
+/* Home: Key Speakers on ivory. One row of portrait colour cards that glides sideways in a loop
+   (scripts/people-row.ts; swiped on a phone, the arrows on bigger screens); under it a strip of more
+   faces, each opening large in the face viewer, and the link to /speakers. */
 import { Image, getImage } from 'astro:assets';
 import Icon from './Icon.astro';
 import FaceView from './FaceView.astro';
 import { PEOPLE } from '../data/site';
-import { getPeople } from '../lib/people';
+import { getPeople, railTone } from '../lib/people';
 import { asset } from '../lib/assets';
 import '../styles/people-rails.css';
 const { featured, groups } = await getPeople();
@@ -65,7 +65,7 @@ const faceImgs = await Promise.all(faces.map((p) => getImage({ src: asset(p.imag
   <section class="people-row reveal" aria-label={s.railsLabel} tabindex="0" data-row>
     <ul class="people-row__track">
       {onRow.map((p, i) => (
-        <li class={`speaker-card tone-${i % 6}`}>
+        <li class={`speaker-card tone-${railTone(i, onRow.length)}`}>
           <Image src={asset(p.image)} alt="" width={240} height={300} densities={[1, 2]} format="webp" />
           <div class="speaker-card__text">
             <span class="speaker-card__cat">{p.category}</span>

@@ -1,10 +1,10 @@
 /* Key Speakers and Organisers on the home page. Each section has one row of cards that scrolls sideways
-   and plays itself (swiped on touch screens, dragged with a mouse, the arrow buttons in the head on bigger
-   screens; see scripts/people-row.ts), then a strip of faces
-   that open large in the face viewer (FaceView.astro), then a short "View all" link. Speakers are
-   portrait colour cards; organisers are festival passes on lanyards, starting with the Trust's leads.
-   Card colours come from the logo, one after another (sections.css). Selectors start with the section
-   so they win over the older people rules in theme.css whatever order the stylesheets load in. */
+   and glides on its own in a loop (swiped on touch screens, dragged with a mouse, the arrow buttons in the
+   head on bigger screens; see scripts/people-row.ts), then a strip of faces that open large in the face
+   viewer (FaceView.astro), then a short "View all" link. Speakers are portrait colour cards; organisers
+   are festival passes on lanyards, starting with the Trust's leads. Card colours come from the logo, one
+   after another (sections.css). Selectors start with the section so they win over the older people rules
+   in theme.css whatever order the stylesheets load in. */
 
 /* Head: kicker and title on the left; the lead and, from tablets up, the row's arrows on the right. */
 .rails-head {
@@ -98,8 +98,12 @@
     cursor: grab;
   }
 }
+/* A looping row (people-row.ts, when motion is allowed) glides on its own and must not snap back to a card. */
+.people-row.is-looping,
 .people-row.is-dragging {
   scroll-snap-type: none;
+}
+.people-row.is-dragging {
   cursor: grabbing;
   user-select: none;
 }
