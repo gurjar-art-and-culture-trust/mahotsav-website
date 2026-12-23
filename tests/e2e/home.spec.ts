@@ -73,7 +73,9 @@ test.describe('home page', () => {
     await page.goto('/');
     const join = page.locator('#register');
     await expect(join.getByRole('heading', { level: 2 })).toHaveText('Bring Your Family. Celebrate Your Roots.');
-    await expect(join.getByRole('link')).toHaveText(['Event Enquiry', 'Support the Trust']);
+    await expect(join.getByRole('link')).toHaveText(['Register Now', 'Event Enquiry', 'Support the Trust']);
+    await expect(join.getByRole('link', { name: 'Register Now' })).toHaveAttribute('href', '/register');
+    await expect(join.getByRole('link', { name: 'Support the Trust' })).toHaveAttribute('href', '/donate');
     await expect(join.getByRole('link', { name: 'Event Enquiry' })).toHaveAttribute('href', /^mailto:gurjarmahotsav@gmail\.com/);
   });
 });

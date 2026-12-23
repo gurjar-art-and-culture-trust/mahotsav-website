@@ -21,16 +21,13 @@ const fill = async (page: Page) => {
 test.describe('enquiry pop-up', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('opens from "Join the Mahotsav" and closes with Escape and the close button', async ({ page, isMobile }) => {
+  test('"Register Now" in the header goes to /register, not the pop-up', async ({ page }) => {
     await page.goto('/');
-    if (isMobile) {
-      /* Phones show the header only once the page scrolls. */
-      await page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
-      await page.getByRole('button', { name: 'Menu' }).click();
-    }
-    await page.locator('#primary-nav').getByRole('link', { name: 'Join the Mahotsav' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Event Enquiry' });
-    await expect(dialog).toBeVisible();
+    await expect(page.locator('#primary-nav').getByRole('link', { name: 'Register Now' })).toHaveAttribute('href', '/register');
+  });
+
+  test('opens from "Event Enquiry" and closes with Escape and the close button', async ({ page }) => {
+    const dialog = await open(page);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await page.locator('#register').getByRole('link', { name: 'Event Enquiry' }).click();

@@ -1,5 +1,5 @@
 ---
-import { NAV, HERO, TRUST } from '../data/site';
+import { NAV, HERO, TRUST, MAIN_CTA } from '../data/site';
 import { mahotsavLogoSvg } from '../lib/mahotsav-logo';
 interface Props {
   /** False on pages other than home: in-page links then go back to the home page. */
@@ -45,8 +45,12 @@ const at = (href: string) => (home || !href.startsWith('#') ? href : `/${href}`)
           </li>
         ))}
         <li class="primary-nav__cta">
-          <a class="btn btn--primary" href="/join">
-            Join the Mahotsav
+          <a
+            class="btn btn--primary"
+            href={MAIN_CTA.href}
+            aria-current={Astro.url.pathname.replace(/\/$/, '') === MAIN_CTA.href ? 'page' : undefined}
+          >
+            {MAIN_CTA.label}
           </a>
         </li>
       </ul>

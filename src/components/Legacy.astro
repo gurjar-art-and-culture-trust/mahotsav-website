@@ -2,7 +2,7 @@
 import Photo from './Photo.astro';
 import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
-import { SECTIONS, EVENT } from '../data/site';
+import { SECTIONS, EVENT, MAIN_CTA } from '../data/site';
 import { asset } from '../lib/assets';
 const entries = await getCollection('timeline');
 const s = SECTIONS.legacy;
@@ -38,8 +38,8 @@ const word = await getImage({ src: asset('photos/krantiyatra1.jpg'), width: 1200
       <p>
         {EVENT.dates} · {EVENT.venueShort}
       </p>
-      <a class="btn btn--primary" href="/join">
-        Join the Mahotsav
+      <a class="btn btn--primary" href={MAIN_CTA.href}>
+        {MAIN_CTA.label}
       </a>
     </li>
   </ol>

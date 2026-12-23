@@ -69,6 +69,27 @@ export const ABOUT = {
     caption: 'Folk dance on the main stage, Mahotsav 2025',
     label: 'Video: a dancer in an orange ghagra and navy odhni performs a folk dance on the Gurjar Mahotsav 2025 stage',
   },
+  /* The reel wall behind the section: 8 s cuts of the Trust's Mahotsav 2025 Instagram reels (event media,
+     sources.json), three columns drifting past. The folk-dance film above sits in the middle column. */
+  reels: {
+    caption: 'Reels from Mahotsav 2025',
+    pause: 'Pause the reels',
+    play: 'Play the reels',
+    columns: [
+      [
+        { src: '/video/reels/women-dance.mp4', poster: '/video/reels/women-dance.jpg', tag: 'Women’s folk dance' },
+        { src: '/video/reels/men-dance.mp4', poster: '/video/reels/men-dance.jpg', tag: 'Men’s group dance' },
+      ],
+      [
+        { src: '/video/mahotsav-2025-folk-dance.mp4', poster: '/video/mahotsav-2025-folk-dance.jpg', tag: 'Folk dance, main stage' },
+        { src: '/video/reels/bindu-dara-singh.mp4', poster: '/video/reels/bindu-dara-singh.jpg', tag: 'Bindu Dara Singh' },
+      ],
+      [
+        { src: '/video/reels/turban-dance.mp4', poster: '/video/reels/turban-dance.jpg', tag: 'Pagdi dance' },
+        { src: '/video/reels/sherry-singh-bhati.mp4', poster: '/video/reels/sherry-singh-bhati.jpg', tag: 'Sherry Singh Bhati' },
+      ],
+    ],
+  },
   stats: [
     { value: 15, prefix: '', suffix: ' Lakh+', label: 'Visitors & community reach', big: true },
     { value: 13, prefix: '', suffix: '+', label: 'Regional cultures showcased' },
@@ -151,14 +172,13 @@ export const SECTIONS = {
     title: 'Bring Your Family. Celebrate Your Roots.',
     lead: 'Come as a visitor, volunteer, artist, exhibitor or partner.',
     actions: [
+      { label: 'Register Now', href: '/register', primary: true, arrow: true },
       {
         label: 'Event Enquiry',
         href: 'mailto:gurjarmahotsav@gmail.com?subject=Gurjar%20Mahotsav%202026%20Enquiry',
-        primary: true,
-        arrow: true,
         enquiry: true,
       },
-      { label: 'Support the Trust', href: 'https://gurjarartandculturetrust.com/donateQR.html' },
+      { label: 'Support the Trust', href: '/donate' },
     ],
   },
   location: {
@@ -221,7 +241,7 @@ export const TRUST = {
     { label: '+91 98119 90031', tel: '+919811990031' },
   ],
   address: '1023 B, Bazar Mohalla, Tughlakabad, New Delhi – 110044',
-  donate: 'https://gurjarartandculturetrust.com/donateQR.html',
+  donate: '/donate',
   website: 'https://gurjarartandculturetrust.com/',
 } as const;
 
@@ -247,5 +267,11 @@ export const FOOTER_NAV = [
   { href: '/organisers', label: 'Organisers' },
   { href: '/news', label: 'News & Clippings' },
   { href: '#gallery', label: 'Gallery' },
-  { href: 'https://gurjarartandculturetrust.com/donateQR.html', label: 'Donate / Support' },
+  { href: '/register', label: 'Register' },
+  { href: '/help-desk', label: 'Help Desk' },
+  { href: '/feedback', label: 'Feedback' },
+  { href: '/donate', label: 'Donate / Support' },
 ] as const;
+
+/** The site's main call to action: the header button and the 2026 step of the Legacy timeline. */
+export const MAIN_CTA = { label: 'Register Now', href: '/register' } as const;

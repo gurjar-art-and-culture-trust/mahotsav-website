@@ -21,26 +21,103 @@ main .about.section {
   content: none;
 }
 
-/* The film, behind everything, under a wash that is darkest where the copy sits */
+/* The reel wall, behind everything: three columns of 9:16 reels, tilted a little, drifting up and down past
+   each other, under a wash that is darkest where the copy sits */
 .about .about__film {
   position: absolute;
   inset: 0;
   z-index: 0;
   margin: 0;
+  overflow: hidden;
   pointer-events: none;
 }
-.about .about__film video {
+.about .about__reels {
+  --gap: 0.75rem;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  padding-inline: var(--gap);
+}
+.about .about__col {
+  /* Tilt the whole wall a touch; columns 1 and 3 drift up, the middle one down */
+  transform: rotate(-6deg) scale(1.18);
+  transform-origin: center;
+}
+.about .about__track {
+  display: grid;
+  gap: var(--gap);
+  animation: about-drift calc(46s + var(--i) * 8s) linear infinite;
+}
+.about .about__col:nth-child(2) .about__track {
+  animation-direction: reverse;
+}
+.about.is-paused .about__track {
+  animation-play-state: paused;
+}
+
+@keyframes about-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    /* One of the three copies of the column, so the next copy lands where the first began */
+    transform: translateY(calc(-100% / 3 - var(--gap) / 3));
+  }
+}
+.about .about__reel {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 9 / 16;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #3a1a14;
+  box-shadow:
+    0 0 0 1px rgb(255 217 143 / 0.22),
+    0 18px 40px -20px rgb(0 0 0 / 0.7);
+}
+.about .about__reel video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 30%;
+}
+.about .about__reel figcaption {
+  position: absolute;
+  left: 0.6rem;
+  bottom: 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: rgb(31 13 10 / 0.6);
+  color: #fbf3e6;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.about .about__reel figcaption::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #ff5a4f;
+  box-shadow: 0 0 0 3px rgb(255 90 79 / 0.3);
 }
 .about .about__film::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgb(31 13 10 / 0.5), rgb(31 13 10 / 0.35) 22%, rgb(31 13 10 / 0.82) 52%, rgb(31 13 10 / 0.94));
+  background: linear-gradient(rgb(31 13 10 / 0.55), rgb(31 13 10 / 0.4) 22%, rgb(31 13 10 / 0.84) 52%, rgb(31 13 10 / 0.95));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about .about__track {
+    animation: none;
+  }
 }
 
 .about .about__grid {
@@ -296,12 +373,20 @@ main .about.section {
     min-height: min(100svh, 46rem);
   }
   .about .about__film {
-    left: 42%;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%);
-    mask-image: linear-gradient(90deg, transparent, #000 30%);
+    left: 46%;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%);
+    mask-image: linear-gradient(90deg, transparent, #000 26%);
+  }
+  .about .about__reels {
+    --gap: 1rem;
+
+    padding-inline: 1rem 2rem;
+  }
+  .about .about__col {
+    transform: rotate(-6deg) scale(1.08);
   }
   .about .about__film::after {
-    background: linear-gradient(rgb(31 13 10 / 0.4), rgb(31 13 10 / 0.25) 50%, rgb(31 13 10 / 0.7));
+    background: linear-gradient(rgb(31 13 10 / 0.45), transparent 18%, transparent 78%, rgb(31 13 10 / 0.75));
   }
   .about .about__copy {
     max-width: 36rem;
