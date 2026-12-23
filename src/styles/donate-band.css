@@ -1,0 +1,205 @@
+/* Home donation band above the footer (design canvas: Donate E). Phones first: one column, QR first;
+   the QR, words and buttons sit in one row from 1081px. Buttons keep the site's stitched 10px shape. */
+.donate-band {
+  /* The footer's torn edge rises 17px into the section above it. */
+  padding-block: clamp(2.5rem, 6vw, 3.5rem) calc(clamp(2.5rem, 6vw, 3.5rem) + 17px);
+}
+.donate-band__box {
+  border-radius: 28px;
+  overflow: hidden;
+}
+.donate-band__top {
+  --primary: var(--leaf-gold);
+  --on-primary: #2a1512;
+  --text: var(--leaf-gold-tint);
+
+  display: grid;
+  gap: 1.5rem;
+  justify-items: start;
+  padding: clamp(1.5rem, 4vw, 2.25rem) clamp(1.25rem, 4vw, 2.5rem);
+  background: var(--leaf-green-night);
+  color: var(--leaf-gold-tint);
+}
+.donate-band__qr {
+  padding: 8px;
+  border-radius: 16px;
+  background: #fff;
+}
+.donate-band__qr img {
+  display: block;
+  width: 116px;
+  height: 116px;
+}
+.donate-band__copy {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.donate-band__kicker {
+  margin: 0;
+  font:
+    700 1.375rem / 1.3 'Kalam',
+    cursive;
+  color: var(--leaf-gold);
+}
+.donate-band__title {
+  margin: 0;
+  font:
+    900 clamp(1.75rem, 5vw, 2.375rem) / 1.1 'Martel',
+    Georgia,
+    serif;
+  color: var(--leaf-gold-tint);
+}
+.donate-band__upi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0;
+  font-size: 1.0625rem;
+  color: #d6e6dc;
+}
+.donate-band__upi code {
+  font:
+    600 1rem ui-monospace,
+    'SF Mono',
+    Menlo,
+    monospace;
+  color: var(--leaf-gold-tint);
+  overflow-wrap: anywhere;
+}
+.donate-band__cp {
+  min-height: 34px;
+  padding: 0 0.85rem;
+  border-radius: 10px;
+  border: 1px solid rgb(240 182 47 / 0.6);
+  background: transparent;
+  color: var(--leaf-gold);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.donate-band__cp:hover {
+  background: var(--leaf-gold);
+  color: #2a1512;
+}
+.donate-band__cp:focus-visible {
+  outline: 3px solid var(--leaf-gold-tint);
+  outline-offset: 3px;
+}
+.donate-band__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.donate-band__actions .btn:focus-visible {
+  outline-color: var(--leaf-gold-tint);
+}
+.donate-band__toggle svg {
+  transition: transform 0.25s var(--ease);
+}
+.donate-band__toggle:hover svg {
+  transform: none;
+}
+.donate-band__toggle[aria-expanded='false'] svg {
+  transform: rotate(180deg);
+}
+
+/* A strip of the logo's eight leaf colours */
+.donate-band__leaves {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  height: 6px;
+}
+.donate-band__leaves span:nth-child(1) {
+  background: var(--leaf-pink);
+}
+.donate-band__leaves span:nth-child(2) {
+  background: var(--leaf-orange);
+}
+.donate-band__leaves span:nth-child(3) {
+  background: var(--leaf-gold);
+}
+.donate-band__leaves span:nth-child(4) {
+  background: var(--leaf-sky);
+}
+.donate-band__leaves span:nth-child(5) {
+  background: var(--leaf-violet);
+}
+.donate-band__leaves span:nth-child(6) {
+  background: var(--leaf-plum);
+}
+.donate-band__leaves span:nth-child(7) {
+  background: var(--leaf-maroon);
+}
+.donate-band__leaves span:nth-child(8) {
+  background: var(--leaf-green);
+}
+
+/* Bank details */
+.donate-band__bank {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem clamp(1.25rem, 4vw, 2.5rem) 1.75rem;
+  background: #edf3ef;
+  color: #2a1512;
+}
+.donate-band__bank[hidden] {
+  display: none;
+}
+.donate-band__bank-h {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--leaf-green);
+}
+.donate-band__rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 0;
+  margin: 0;
+}
+.donate-band__rows > div {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  padding-inline: 0 1.1rem;
+}
+.donate-band__rows dt {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #3f5a4c;
+}
+.donate-band__rows dd {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.donate-band__rows dd.is-mono {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+@media (min-width: 700px) {
+  .donate-band__rows {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1081px) {
+  .donate-band__top {
+    grid-template-columns: auto 1fr auto;
+    gap: 2.25rem;
+    align-items: center;
+  }
+  .donate-band__rows {
+    grid-template-columns: 1.6fr 1.1fr 1fr 1fr 1.6fr 0.7fr;
+  }
+  .donate-band__rows > div + div {
+    padding-inline-start: 1.1rem;
+    border-inline-start: 1px solid #cfe0d5;
+  }
+}

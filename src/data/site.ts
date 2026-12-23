@@ -45,6 +45,16 @@ export const HERO = {
   /** The secondary button's label on phones, where both buttons share one line. */
   secondaryShort: 'Our Story',
   tagline: 'Our Culture · Our Identity · Our Pride', // GM
+  /* The fan of reels beside the name (design canvas: Hero C). The first stands in front, the other two lean
+     behind it. 8 s cuts of the Trust's Mahotsav 2025 reels, muted and looped. */
+  reels: [
+    { src: '/video/mahotsav-2025-folk-dance.mp4', poster: '/video/mahotsav-2025-folk-dance.jpg', tag: 'Folk dance, main stage' },
+    { src: '/video/reels/women-dance.mp4', poster: '/video/reels/women-dance.jpg', tag: 'Women’s folk dance' },
+    { src: '/video/reels/turban-dance.mp4', poster: '/video/reels/turban-dance.jpg', tag: 'Pagdi dance' },
+  ],
+  reelsCaption: 'Reels from Mahotsav 2025', // UI
+  pause: 'Pause the reels', // UI
+  play: 'Play the reels', // UI
 } as const;
 
 export const COUNTDOWN = {
@@ -57,37 +67,26 @@ export const ABOUT = {
   kickerHi: 'संस्कृति · विरासत · गौरव', // GM
   title: 'What is Gurjar Mahotsav?', // GM
   subtitle: ['A Community of Pride.', 'A Heritage to Celebrate.'], // GM
-  /* One short paragraph, cut down from the GM text, as the organisers asked: less text, more festival. */
-  lead: 'A celebration that brings the Gurjar community together and shares its art and crafts, dress and dishes, dance and dialect with the world.', // GM
   organiser: { label: 'Organised by', name: 'Gurjar Art & Culture Trust' }, // GM
-  /* Editions: 2022 and 2023 on the Trust's events page, GM'24 on the Mahotsav Instagram, 2025 in the event media. */
-  since: { label: 'Celebrating since', years: ['2022', '2023', '2024', '2025', '2026'] },
-  /* 12 s of the folk-dance reel from Mahotsav 2025 (event media, the Trust's Instagram), muted and looped. */
-  video: {
-    src: '/video/mahotsav-2025-folk-dance.mp4',
-    poster: '/video/mahotsav-2025-folk-dance.jpg',
-    caption: 'Folk dance on the main stage, Mahotsav 2025',
-    label: 'Video: a dancer in an orange ghagra and navy odhni performs a folk dance on the Gurjar Mahotsav 2025 stage',
-  },
-  /* The reel wall behind the section: 8 s cuts of the Trust's Mahotsav 2025 Instagram reels (event media,
-     sources.json), three columns drifting past. The folk-dance film above sits in the middle column. */
-  reels: {
-    caption: 'Reels from Mahotsav 2025',
-    pause: 'Pause the reels',
-    play: 'Play the reels',
-    columns: [
-      [
-        { src: '/video/reels/women-dance.mp4', poster: '/video/reels/women-dance.jpg', tag: 'Women’s folk dance' },
-        { src: '/video/reels/men-dance.mp4', poster: '/video/reels/men-dance.jpg', tag: 'Men’s group dance' },
-      ],
-      [
-        { src: '/video/mahotsav-2025-folk-dance.mp4', poster: '/video/mahotsav-2025-folk-dance.jpg', tag: 'Folk dance, main stage' },
-        { src: '/video/reels/bindu-dara-singh.mp4', poster: '/video/reels/bindu-dara-singh.jpg', tag: 'Bindu Dara Singh' },
-      ],
-      [
-        { src: '/video/reels/turban-dance.mp4', poster: '/video/reels/turban-dance.jpg', tag: 'Pagdi dance' },
-        { src: '/video/reels/sherry-singh-bhati.mp4', poster: '/video/reels/sherry-singh-bhati.jpg', tag: 'Sherry Singh Bhati' },
-      ],
+  /* "The mela grows each year" (design canvas: About N and About · Hara): the editions are the ground the
+     mela stands on, and each year adds to it. The years play by themselves; a tap picks one. Only what is
+     certain is shown: which edition each year was, and its dates (2022 and 2023 from the Trust's events page,
+     timeline.json; 2024 from NBT, Dec 2024, news.json › nbt-2024-20-lakh; 2025 from timeline.json). Visitor
+     numbers, states and places for past years were taken out on 2026-12-23: the organisers are not sure of
+     them. 2026 from SITE. `short` is the line under a year on wide screens, left empty where there is none. */
+  since: { label: 'Celebrating since', tagHi: 'हर साल बड़ा मेला', years: ['2022', '2023', '2024', '2025', '2026'] }, // UI
+  mela: {
+    label: 'Pick a year', // UI
+    hint: 'Tap a year', // UI
+    pause: 'Pause the animation', // UI
+    play: 'Play the animation', // UI
+    gate: { big: '25–27', small: 'Dec' }, // GM
+    editions: [
+      { year: '2022', short: '', title: 'The first Mahotsav', text: '23–24 December' }, // TRUST
+      { year: '2023', short: '', title: 'The second Mahotsav', text: '23–24 December' }, // TRUST
+      { year: '2024', short: '', title: 'The third Mahotsav', text: '23–25 December' }, // TRUST
+      { year: '2025', short: '', title: 'The fourth Mahotsav', text: '23–25 December' }, // TRUST
+      { year: '2026', short: '25–27 Dec', title: 'This year · 25–27 December', text: 'Surajkund Mela Ground, Faridabad' }, // GM
     ],
   },
   stats: [
@@ -174,7 +173,7 @@ export const SECTIONS = {
     actions: [
       { label: 'Register Now', href: '/register', primary: true, arrow: true },
       { label: 'Event Enquiry', href: '/join' }, // the full form on its own page (it replaced the old pop-up)
-      { label: 'Support the Trust', href: '/donate' },
+      // Two buttons only, as in the hero: the Donate band further down the page asks for support.
     ],
   },
   location: {
@@ -391,12 +390,6 @@ export const STAGES = {
   title: 'Seven stages. Three days.', // UI
   lead: 'Every part of Gurjar life gets its own stage at Surajkund, 25–27 December.', // UI
   centre: { big: '७ मंच', small: '३ दिन', line: '25–27 Dec · Surajkund' },
-  samvaadTitle: 'On Samvaad Manch', // UI
-  /* From the organisers' note. */
-  samvaad: [
-    { b: 'Education', rest: ' with Dr. Reena Verma' },
-    { b: 'Paryavaran Prahari', rest: ': Ramveer Tanwar, the “Pond Man”, on the environment, for about 1.5 to 2 hours' },
-  ],
   note: 'Stage-wise timings will be announced by the organisers.', // UI
   list: [
     { key: 'swagat', name: 'Swagat', hi: 'स्वागत मंच', tone: 'gold' },
@@ -440,6 +433,15 @@ export const SUPPORTERS = {
   ],
 } as const;
 
+/* Home, just above the footer: a slim green band asking for a donation (design canvas: Donate E, "Slim band
+   above the footer"). The QR, UPI ID, Razorpay link and bank account come from QR_PAGES.donate. */
+export const DONATE_BAND = {
+  kickerHi: 'दान पत्र',
+  title: 'Keep our traditions alive', // UI
+  payTo: 'Scan, or pay to', // UI
+  bankButton: 'Bank details', // UI
+} as const;
+
 /** Credit in the footer, as the user asked. */
 export const TECH_PARTNER = {
   label: 'Technology partner',
@@ -456,15 +458,16 @@ export const NAV = [
 ] as const;
 
 /** The header's "Visitors" dropdown (a group of tiles in the phone menu): the forms and desks besides
-    Register, which is the header's own button. Tones match each page's colour. */
+    Register, which is the header's own button. Tones match each page's colour. `hi`: the name each takes
+    on the footer's signposts, a corner of the mela. */
 export const NAV_VISITORS = {
   label: 'Visitors', // UI
   title: 'At the Mahotsav', // UI
   items: [
-    { href: '/help-desk', label: 'Help Desk', note: 'Safety, medical, stalls', icon: 'help', tone: 'green' },
-    { href: '/feedback', label: 'Feedback', note: 'Tell us how it went', icon: 'feedback', tone: 'gold' },
-    { href: '/donate', label: 'Donate', note: 'Support the Trust', icon: 'donate', tone: 'sky' },
-    { href: '/join', label: 'Event Enquiry', note: 'Stalls, volunteers, partners', icon: 'enquiry', tone: 'orange' },
+    { href: '/help-desk', label: 'Help Desk', hi: 'सहायता चौकी', note: 'Safety, medical, stalls', icon: 'help', tone: 'green' },
+    { href: '/feedback', label: 'Feedback', hi: 'चौपाल', note: 'Tell us how it went', icon: 'feedback', tone: 'gold' },
+    { href: '/donate', label: 'Donate', hi: 'गुल्लक', note: 'Support the Trust', icon: 'donate', tone: 'sky' },
+    { href: '/join', label: 'Event Enquiry', hi: 'हाट', note: 'Stalls, volunteers, partners', icon: 'enquiry', tone: 'orange' },
   ],
 } as const;
 
@@ -476,9 +479,7 @@ export const FOOTER_NAV = [
   { href: '/news', label: 'News & Clippings' },
   { href: '#gallery', label: 'Gallery' },
   { href: '/register', label: 'Register' },
-  { href: '/help-desk', label: 'Help Desk' },
-  { href: '/feedback', label: 'Feedback' },
-  { href: '/donate', label: 'Donate / Support' },
+  // Help Desk, Feedback and Donate are on the signposts beside the footer logo.
 ] as const;
 
 /** The site's main call to action: the header button and the 2026 step of the Legacy timeline. */

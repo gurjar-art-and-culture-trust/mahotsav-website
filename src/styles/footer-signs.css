@@ -1,0 +1,253 @@
+/* Signposts beside the footer logo (design canvas: "Footer · Visitors B · Signposts" and its phone version).
+   The four Visitors links are arrow boards on wooden posts, each named for a corner of the mela, in the
+   leaf colours: Haat (Event Enquiry) gold, Sahayata Chowki (Help Desk) red, Chaupal (Feedback) green,
+   Gullak (Donate) clay.
+   Phones and tablets: the logo, then one post in the middle with the four boards taking turns left and right.
+   From 1200px: a post either side of the logo, its two boards pointing out. Boards lean a little and stand
+   straight on hover (not under Reduce Motion). The board rules start with .signs to beat the footer's
+   ".footer nav a" link style, and the hover keeps the board's own ink (not the footer's accent and underline). */
+.footer__emblem {
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.signs {
+  --wood: #6b3f22;
+  --mound: #e7d6bb;
+
+  position: relative;
+  display: grid;
+  gap: 0.875rem;
+  width: min(100%, 22rem);
+  padding: 1.6rem 0 1.9rem;
+}
+/* The post, its cap and the mound it stands in */
+.signs::before,
+.signs::after,
+.signs__post::before,
+.signs__post::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.signs::before {
+  top: 0.6rem;
+  bottom: 1rem;
+  left: 50%;
+  width: 16px;
+  translate: -50% 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--wood);
+}
+.signs::after {
+  bottom: 0.25rem;
+  left: 50%;
+  width: 6rem;
+  height: 1.25rem;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--mound);
+}
+.signs__post {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.signs__post li {
+  position: relative;
+  z-index: 1;
+  display: flex;
+}
+.signs__post--right li {
+  justify-content: flex-end;
+}
+
+/* A board: an arrow pointing to its side */
+.signs .sign {
+  --fill: var(--leaf-gold);
+  --ink: #fff;
+  --tone: var(--fill);
+  --tilt: -2deg;
+  --nudge: -4px;
+
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(19rem, 86vw);
+  min-height: 4.5rem;
+  padding: 0.5rem 1rem 0.5rem 2rem;
+  clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 50%);
+  background: var(--fill);
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.14);
+  color: var(--ink);
+  text-decoration: none;
+  rotate: var(--tilt);
+  transition:
+    rotate 0.35s var(--ease),
+    translate 0.35s var(--ease);
+}
+.signs__post--right .sign {
+  --nudge: 4px;
+
+  padding: 0.5rem 2rem 0.5rem 1rem;
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%);
+}
+.signs__post li:nth-child(2) .sign {
+  --tilt: 1.5deg;
+}
+.signs__post--right li:nth-child(1) .sign {
+  --tilt: 2deg;
+}
+.signs__post--right li:nth-child(2) .sign {
+  --tilt: -1.5deg;
+}
+.signs .sign:hover,
+.signs .sign:focus-visible {
+  color: var(--ink);
+  text-decoration: none;
+  rotate: 0deg;
+  translate: var(--nudge) 0;
+}
+.signs .sign:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+  clip-path: none;
+}
+.signs .sign--enquiry {
+  --fill: var(--leaf-gold);
+  --ink: #2a1512;
+  --tone: #8a5200;
+}
+.signs .sign--help {
+  --fill: #c8171e;
+}
+.signs .sign--feedback {
+  --fill: #2e7d4f;
+}
+.signs .sign--donate {
+  --fill: #a8431c;
+}
+.signs .sign__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--tone);
+}
+.signs .sign__icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.signs .sign__text {
+  display: grid;
+  line-height: 1.2;
+}
+.signs .sign__hi {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.signs .sign__en {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.88;
+}
+
+/* Wide screens: a post either side of the logo, as the canvas's 1440 design. */
+@media (min-width: 1200px) {
+  .footer__emblem {
+    display: grid;
+    grid-template: 'all' / minmax(0, 1fr);
+    place-items: center;
+    padding-inline: 0;
+  }
+  .footer__emblem > * {
+    grid-area: all;
+  }
+  /* The logo takes the space between the posts, up to 400px. */
+  .gm-logo--emblem {
+    z-index: 1;
+    width: clamp(300px, 100vw - 52.5rem, 400px);
+  }
+  .signs {
+    grid-template-columns: 25rem 1fr 25rem;
+    width: min(100% - 2.5rem, var(--wrap));
+    padding: 0;
+  }
+  .signs::before,
+  .signs::after {
+    content: none;
+  }
+  .signs__post {
+    position: relative;
+    gap: 1.4rem;
+    padding: 1.6rem 0 1.9rem;
+  }
+  .signs__post--right {
+    grid-column: 3;
+  }
+  .signs__post::before {
+    top: 0.6rem;
+    bottom: 1rem;
+    width: 16px;
+    border-radius: 4px 4px 0 0;
+    background: var(--wood);
+  }
+  .signs__post::after {
+    bottom: 0.25rem;
+    width: 4.5rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: var(--mound);
+  }
+  .signs__post--left::before {
+    right: 2.1rem;
+  }
+  .signs__post--left::after {
+    right: 0.4rem;
+  }
+  .signs__post--right::before {
+    left: 2.1rem;
+  }
+  .signs__post--right::after {
+    left: 0.4rem;
+  }
+  /* Each pair hangs from the post on the logo's side. */
+  .signs__post--left li {
+    justify-content: flex-end;
+  }
+  .signs__post--right li {
+    justify-content: flex-start;
+  }
+  .signs .sign {
+    width: 20.5rem;
+    min-height: 5.4rem;
+    padding-left: 2.5rem;
+  }
+  .signs__post--right .sign {
+    padding: 0.5rem 2.5rem 0.5rem 1.4rem;
+  }
+  .signs .sign__icon {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+  .signs .sign__hi {
+    font-size: 1.45rem;
+  }
+  .signs .sign__en {
+    font-size: 0.8rem;
+  }
+}

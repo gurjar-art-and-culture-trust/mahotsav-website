@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const SECTIONS = ['home', 'about', 'schedule', 'speakers', 'organisers', 'gallery', 'register', 'location'];
+const SECTIONS = ['home', 'about', 'schedule', 'speakers', 'organisers', 'gallery', 'register', 'location', 'donate'];
 
 test.describe('home page', () => {
   test('loads without console errors and shows every section in order', async ({ page }) => {
@@ -73,10 +73,34 @@ test.describe('home page', () => {
     await page.goto('/');
     const join = page.locator('#register');
     await expect(join.getByRole('heading', { level: 2 })).toHaveText('Bring Your Family. Celebrate Your Roots.');
-    await expect(join.getByRole('link')).toHaveText(['Register Now', 'Event Enquiry', 'Support the Trust']);
+    /* Two buttons on every screen, as in the hero; the Donate band further down asks for support. */
+    await expect(join.getByRole('link')).toHaveText(['Register Now', 'Event Enquiry']);
     await expect(join.getByRole('link', { name: 'Register Now' })).toHaveAttribute('href', '/register');
     await expect(join.getByRole('link', { name: 'Event Enquiry' })).toHaveAttribute('href', '/join');
-    await expect(join.getByRole('link', { name: 'Support the Trust' })).toHaveAttribute('href', '/donate');
+    await expect(join.locator('a[href="/donate"]')).toHaveCount(0);
+    /* Nothing in the section is wider than the screen. */
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('donate band sits above the footer and opens the bank details', async ({ page }) => {
+    await page.goto('/');
+    const band = page.locator('#donate');
+    /* The last section before the footer, after Location. */
+    await expect(page.locator('main > section').last()).toHaveId('donate');
+    await expect(band.getByRole('heading', { level: 2 })).toHaveText('Keep our traditions alive');
+    await expect(band.getByRole('img', { name: /UPI QR code/ })).toBeVisible();
+    await expect(band.locator('code')).toHaveText('gact2.05@cmsidfc');
+    await expect(band.getByRole('link', { name: /Donate via Razorpay/ })).toHaveAttribute('href', /razorpay\.com/);
+    const toggle = band.getByRole('button', { name: 'Bank details' });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(band.getByText('10147039561')).toBeHidden();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(band.getByText('10147039561')).toBeVisible();
+    await expect(band.getByText('IDFB0020102')).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 });
 
@@ -106,6 +130,21 @@ test.describe('programme tabs', () => {
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+  test('footer signposts link to the four Visitors pages', async ({ page }) => {
+    await page.goto('/');
+    const signs = page.getByRole('navigation', { name: 'At the Mahotsav' });
+    const links = signs.getByRole('link');
+    await expect(links).toHaveCount(4);
+    await expect(links.nth(0)).toHaveAttribute('href', '/join');
+    await expect(links.nth(1)).toHaveAttribute('href', '/help-desk');
+    await expect(links.nth(2)).toHaveAttribute('href', '/feedback');
+    await expect(links.nth(3)).toHaveAttribute('href', '/donate');
+    await expect(links.nth(0)).toContainText('हाट');
+    await expect(links.nth(3)).toContainText('Donate');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('shows all content, including every programme day', async ({ page }) => {
     await page.goto('/');
     for (const id of ['d1', 'd2', 'd3']) await expect(page.locator(`#panel-${id}`)).toBeVisible();

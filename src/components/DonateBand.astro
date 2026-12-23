@@ -1,0 +1,122 @@
+---
+/* Home, just above the footer: a slim green band asking for a donation (design canvas: Donate E, "Slim band
+   above the footer"). The Trust's UPI QR, the UPI ID with a copy button, the Razorpay link and a button that
+   opens the bank account under a strip of the logo's leaf colours. Phones: one column, QR first.
+   Without JS the bank details stay open; with JS they start closed. Data: DONATE_BAND and QR_PAGES.donate. */
+import Icon from './Icon.astro';
+import { DONATE_BAND as d, QR_PAGES, TRUST } from '../data/site';
+import '../styles/donate-band.css';
+
+const s = QR_PAGES.donate;
+---
+
+<section class="donate-band" id="donate" aria-labelledby="donate-band-title">
+  <div class="wrap">
+    <div class="donate-band__box reveal">
+      <div class="donate-band__top">
+        {s.qr && (
+          <div class="donate-band__qr">
+            <img src={s.qr} alt={`UPI QR code for ${TRUST.name}`} width="116" height="116" loading="lazy" decoding="async" />
+          </div>
+        )}
+        <div class="donate-band__copy">
+          <p class="donate-band__kicker" lang="hi">
+            {d.kickerHi}
+          </p>
+          <h2 id="donate-band-title" class="donate-band__title">
+            {d.title}
+          </h2>
+          <p class="donate-band__upi">
+            <span>{d.payTo}</span>
+            <code>{s.upi}</code>
+            <button type="button" class="donate-band__cp" data-copy={s.upi} data-done={s.copied} aria-label={`${s.copy} UPI ID`}>
+              {s.copy}
+            </button>
+          </p>
+        </div>
+        <div class="donate-band__actions">
+          <a class="btn btn--lg btn--primary" href={s.razorpay} target="_blank" rel="noopener">
+            {s.onlineButton} <Icon name="arrow" />
+            <span class="visually-hidden">(opens Razorpay in a new tab)</span>
+          </a>
+          <button
+            type="button"
+            class="btn btn--lg btn--ghost donate-band__toggle"
+            aria-expanded="true"
+            aria-controls="donate-band-bank"
+            data-bank-toggle
+          >
+            {d.bankButton}
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 15l6-6 6 6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="donate-band__leaves" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <div class="donate-band__bank" id="donate-band-bank">
+        <h3 class="donate-band__bank-h">{s.bankTitle}</h3>
+        <dl class="donate-band__rows">
+          {s.bank.map(([k, v]) => (
+            <div>
+              <dt>{k}</dt>
+              <dd class={k === 'Account number' || k === 'IFSC' ? 'is-mono' : undefined}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const band = document.querySelector<HTMLElement>('.donate-band');
+  if (band) {
+    /* Bank details: closed until asked for (open without JS). */
+    const toggle = band.querySelector<HTMLButtonElement>('[data-bank-toggle]');
+    const bank = band.querySelector<HTMLElement>('#donate-band-bank');
+    if (toggle && bank) {
+      const set = (open: boolean) => {
+        toggle.setAttribute('aria-expanded', String(open));
+        bank.hidden = !open;
+      };
+      set(false);
+      toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
+    }
+
+    /* Copy the UPI ID and say "Copied" for a moment. */
+    band.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+      const label = b.textContent ?? 'Copy';
+      b.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(b.dataset['copy'] ?? '');
+          b.textContent = b.dataset['done'] ?? 'Copied';
+          setTimeout(() => (b.textContent = label), 1600);
+        } catch {
+          /* No clipboard: select the ID so it can be copied by hand. */
+          const v = b.previousElementSibling;
+          if (v) getSelection()?.selectAllChildren(v);
+        }
+      });
+    });
+  }
+</script>
