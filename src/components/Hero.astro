@@ -1,87 +1,168 @@
 ---
 import Icon from './Icon.astro';
-import HeroScene from './HeroScene.astro';
-import { HERO, EVENT, COUNTDOWN } from '../data/site';
+import { HERO, EVENT, COUNTDOWN, MAIN_CTA, NAV_VISITORS } from '../data/site';
 import { mahotsavLogoSvg } from '../lib/mahotsav-logo';
-// Hero backdrop: the animated mela with Raja Mihir Bhoj's statue; the copy sits on top of it.
-// The name is the Gurjar Mahotsav logo itself (its words written in, its leaves opening); the h1 still reads
-// the name as text. The countdown sits under the buttons, and its digits change leaf colour on every tick (main.ts).
+import '../styles/hero-reels.css';
+/* Hero, built to the design canvas: "Hero C · Ivory, fanned reels" (desktop) and "Hero C · Phone". On an
+   ivory wall: the Trust's line, the Gurjar Mahotsav logo with 2026 (the Hindi tagline is in the heading for
+   screen readers only), the dates and the venue, a fan of three Mahotsav 2025 reels in front of a gold arch,
+   the two buttons and the countdown.
+   Phones: one column that fits the first screen under the header; the dates and the venue share one short
+   line and the long line about the festival gives way. The button on the front reel pauses the reels.
+   From 1081px the copy sits on the left, the fan on the right with its arch running to the hero's foot, and
+   the pause button sits in the bottom right corner beside "Reels from Mahotsav 2025".
+   The logo writes itself in (main.ts, data-logo-anim) and the countdown's digits roll (main.ts). The reels
+   load and play only while the hero is on screen, never by themselves under Reduce Motion, and the button on
+   the front reel pauses and plays them all. */
 const units = ['days', 'hours', 'minutes', 'seconds'] as const;
+/* The short forms on the phone's one line of dates and venue (the canvas's "Hero C · Phone"). */
+const datesShort = '25–27 Dec 2026';
+const venueTown = 'Surajkund, Faridabad';
+const enquiry = NAV_VISITORS.items.find((v) => v.href === '/join')!;
+const [front, left, right] = HERO.reels;
+const reels = [
+  { ...left!, spot: 'left' },
+  { ...right!, spot: 'right' },
+  { ...front!, spot: 'front' },
+];
 ---
 
-<section class="hero" id="home" aria-labelledby="hero-title">
-  <div class="hero__stage">
-    <div class="hero__backdrop">
-      <HeroScene position="right" />
+<section class="hero reels-hero" id="home" aria-labelledby="hero-title" data-reels-hero>
+  <div class="wrap reels-hero__inner">
+    <div class="reels-hero__copy">
+      <p class="reels-hero__kicker">{HERO.kicker}</p>
+      <h1 id="hero-title" class="reels-hero__title">
+        <span class="reels-hero__name" lang="hi">
+          <span class="visually-hidden">{HERO.titleHi.join(' ')}</span>
+          <span class="gm-logo reels-hero__logo" data-logo-anim set:html={mahotsavLogoSvg} />
+          <span class="reels-hero__year">{HERO.year}</span>
+        </span>
+        <span class="reels-hero__tag" lang="hi">
+          {HERO.taglineHi}
+        </span>
+      </h1>
+      <p class="reels-hero__lede">{HERO.lede}</p>
+      <dl class="reels-hero__facts">
+        <div class="reels-hero__fact">
+          <span class="reels-hero__icon">
+            <Icon name="i-calendar" />
+          </span>
+          <dt>Dates</dt>
+          <dd>
+            <span class="reels-hero__long">{EVENT.dates}</span>
+            <span class="reels-hero__short">{datesShort}</span>
+          </dd>
+        </div>
+        <div class="reels-hero__fact">
+          <span class="reels-hero__icon">
+            <Icon name="i-pin" />
+          </span>
+          <dt>Venue</dt>
+          <dd>
+            <a href={EVENT.mapsUrl} target="_blank" rel="noopener">
+              <span class="reels-hero__long">{EVENT.venueShort}</span>
+              <span class="reels-hero__short">{venueTown}</span>
+            </a>
+          </dd>
+        </div>
+      </dl>
     </div>
-    <div class="wrap hero__grid">
-      <div class="hero__copy">
-        <p class="kicker">{HERO.kicker}</p>
-        <h1 id="hero-title" class="hero__title">
-          <span class="hero__hi" lang="hi">
-            <span class="hero__name">
-              <span class="visually-hidden">{HERO.titleHi.join(' ')}</span>
-              <span class="gm-logo hero__logo" data-logo-anim set:html={mahotsavLogoSvg} />
-            </span>
-            <span class="hero__year">{HERO.year}</span>
-          </span>
-          <span class="hero__tag" lang="hi">
-            {HERO.taglineHi}
-          </span>
-        </h1>
-        <p class="hero__lede">{HERO.lede}</p>
-        <dl class="hero__facts">
-          <div class="fact fact--date">
-            <span class="fact__icon">
-              <Icon name="i-calendar" />
-            </span>
-            <dt>Dates</dt>
-            <dd>{EVENT.dates}</dd>
-          </div>
-          <div class="fact fact--venue">
-            <span class="fact__icon">
-              <Icon name="i-pin" />
-            </span>
-            <dt>Venue</dt>
-            <dd>
-              <a href={EVENT.mapsUrl} target="_blank" rel="noopener">
-                {EVENT.venueShort}
-              </a>
-            </dd>
-          </div>
-          <div class="fact fact--time">
-            <span class="fact__icon">
-              <Icon name="i-clock" />
-            </span>
-            <dt>Opening Hours</dt>
-            <dd>{EVENT.hours}</dd>
-          </div>
-        </dl>
-        <div class="hero__actions">
-          <a class="btn btn--primary btn--lg" href="#schedule">
-            {HERO.primary} <Icon name="arrow" />
-          </a>
-          <a class="btn btn--ghost btn--lg" href="#about">
-            <span class="hero__short">{HERO.secondaryShort}</span>
-            <span class="hero__long">{HERO.secondary}</span>
-          </a>
-        </div>
-        <div class="countdown" data-countdown data-start={EVENT.start} data-end={EVENT.end}>
-          <p class="countdown__label">{COUNTDOWN.label}</p>
-          <p class="countdown__fallback">
-            {EVENT.dates} · {EVENT.hours}
-          </p>
-          <ol class="countdown__units" aria-hidden="true">
-            {units.map((u, i) => (
-              <li>
-                <b data-unit={u}>--</b>
-                <span>{COUNTDOWN.units[i]}</span>
-              </li>
-            ))}
-          </ol>
-          <p class="countdown__status" data-status role="status"></p>
-        </div>
+
+    <div class="reels-hero__fan">
+      <span class="reels-hero__arch" aria-hidden="true"></span>
+      {reels.map((r) => (
+        <figure class={`reels-hero__reel reels-hero__reel--${r.spot}`}>
+          <video data-src={r.src} poster={r.poster} muted loop playsinline preload="none" width="270" height="480" aria-hidden="true" />
+          <figcaption>{r.tag}</figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <!-- Pause and play for the reels: on the front reel on phones, in the bottom right corner on desktops. -->
+    <div class="reels-hero__ctrl">
+      <span class="reels-hero__ctrl-text" aria-hidden="true">
+        {HERO.reelsCaption}
+      </span>
+      <button class="reels-hero__toggle" type="button" aria-pressed="false" data-reels-toggle data-pause={HERO.pause} data-play={HERO.play}>
+        <svg class="reels-hero__i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+        </svg>
+        <svg class="reels-hero__i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+        <span class="visually-hidden" data-reels-label>
+          {HERO.pause}
+        </span>
+      </button>
+    </div>
+
+    <div class="reels-hero__end">
+      <!-- Two calls to action, side by side even on phones: register, and Event Enquiry (stalls, volunteers,
+           partners), the one from the header's Visitors menu that matters most here. -->
+      <div class="reels-hero__actions">
+        <a class="btn btn--primary btn--lg" href={MAIN_CTA.href}>
+          {MAIN_CTA.label} <Icon name="arrow" />
+        </a>
+        <a class="btn btn--ghost btn--lg" href={enquiry.href}>
+          {enquiry.label}
+        </a>
       </div>
+      <div class="countdown" data-countdown data-start={EVENT.start} data-end={EVENT.end}>
+        <p class="countdown__label">{COUNTDOWN.label}</p>
+        <p class="countdown__fallback">
+          {EVENT.dates} · {EVENT.hours}
+        </p>
+        <ol class="countdown__units" aria-hidden="true">
+          {units.map((u, i) => (
+            <li>
+              <b data-unit={u}>--</b>
+              <span>{COUNTDOWN.units[i]}</span>
+            </li>
+          ))}
+        </ol>
+        <p class="countdown__status" data-status role="status"></p>
+      </div>
+      <p class="reels-hero__caption">
+        {HERO.reelsCaption} · {EVENT.hours} daily
+      </p>
     </div>
   </div>
 </section>
+
+<script>
+  /* The fan's reels: each gets its file once the hero is near the screen; they play only while the hero is in
+     view and the visitor has not paused them, and never by themselves under Reduce Motion. */
+  const hero = document.querySelector<HTMLElement>('[data-reels-hero]');
+  const toggle = hero?.querySelector<HTMLButtonElement>('[data-reels-toggle]');
+  if (hero && toggle) {
+    const videos = [...hero.querySelectorAll<HTMLVideoElement>('video')];
+    const label = toggle.querySelector<HTMLElement>('[data-reels-label]')!;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let held = calm.matches;
+    let inView = false;
+    const sync = () => {
+      const on = inView && !held;
+      for (const v of videos) {
+        if (on) {
+          if (!v.src && v.dataset.src) v.src = v.dataset.src;
+          void v.play().catch(() => undefined);
+        } else v.pause();
+      }
+      hero.classList.toggle('is-paused', held);
+      toggle.setAttribute('aria-pressed', String(held));
+      label.textContent = held ? (toggle.dataset.play ?? '') : (toggle.dataset.pause ?? '');
+    };
+    toggle.addEventListener('click', () => {
+      held = !held;
+      sync();
+    });
+    new IntersectionObserver(
+      (entries) => {
+        inView = entries.some((e) => e.isIntersecting);
+        sync();
+      },
+      { threshold: 0.15 },
+    ).observe(hero);
+    sync();
+  }
+</script>

@@ -45,6 +45,16 @@ export const HERO = {
   /** The secondary button's label on phones, where both buttons share one line. */
   secondaryShort: 'Our Story',
   tagline: 'Our Culture · Our Identity · Our Pride', // GM
+  /* The fan of reels beside the name (design canvas: Hero C). The first stands in front, the other two lean
+     behind it. 8 s cuts of the Trust's Mahotsav 2025 reels, muted and looped. */
+  reels: [
+    { src: '/video/mahotsav-2025-folk-dance.mp4', poster: '/video/mahotsav-2025-folk-dance.jpg', tag: 'Folk dance, main stage' },
+    { src: '/video/reels/women-dance.mp4', poster: '/video/reels/women-dance.jpg', tag: 'Women’s folk dance' },
+    { src: '/video/reels/turban-dance.mp4', poster: '/video/reels/turban-dance.jpg', tag: 'Pagdi dance' },
+  ],
+  reelsCaption: 'Reels from Mahotsav 2025', // UI
+  pause: 'Pause the reels', // UI
+  play: 'Play the reels', // UI
 } as const;
 
 export const COUNTDOWN = {
@@ -174,7 +184,7 @@ export const SECTIONS = {
     actions: [
       { label: 'Register Now', href: '/register', primary: true, arrow: true },
       { label: 'Event Enquiry', href: '/join' }, // the full form on its own page (it replaced the old pop-up)
-      { label: 'Support the Trust', href: '/donate' },
+      // Two buttons only, as in the hero: the Donate band further down the page asks for support.
     ],
   },
   location: {

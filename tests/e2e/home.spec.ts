@@ -73,10 +73,14 @@ test.describe('home page', () => {
     await page.goto('/');
     const join = page.locator('#register');
     await expect(join.getByRole('heading', { level: 2 })).toHaveText('Bring Your Family. Celebrate Your Roots.');
-    await expect(join.getByRole('link')).toHaveText(['Register Now', 'Event Enquiry', 'Support the Trust']);
+    /* Two buttons on every screen, as in the hero; the Donate band further down asks for support. */
+    await expect(join.getByRole('link')).toHaveText(['Register Now', 'Event Enquiry']);
     await expect(join.getByRole('link', { name: 'Register Now' })).toHaveAttribute('href', '/register');
     await expect(join.getByRole('link', { name: 'Event Enquiry' })).toHaveAttribute('href', '/join');
-    await expect(join.getByRole('link', { name: 'Support the Trust' })).toHaveAttribute('href', '/donate');
+    await expect(join.locator('a[href="/donate"]')).toHaveCount(0);
+    /* Nothing in the section is wider than the screen. */
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
   });
 });
 
