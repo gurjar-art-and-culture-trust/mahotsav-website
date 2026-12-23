@@ -5,6 +5,13 @@
     "date": "25",
     "month": "Dec",
     "source": "https://gurjarmahotsav.com/",
+    "ceremony": {
+      "label": "Inauguration · उद्घाटन",
+      "by": "Inaugurated by",
+      "guest": "Shri Rajesh Nagar",
+      "role": "Minister of State, Government of Haryana",
+      "from": "Organisers' programme note, December 2026. Title: Haryana Vidhan Sabha council of ministers (haryanaassembly.gov.in/council-of-ministers). No time is shown on purpose."
+    },
     "slots": [
       {
         "time": "10:00 AM – 12:00 PM",
@@ -71,6 +78,14 @@
     "date": "27",
     "month": "Dec",
     "source": "https://gurjarmahotsav.com/",
+    "ceremony": {
+      "label": "Closing ceremony · समापन समारोह",
+      "time": "6:00 PM",
+      "by": "Presided over by",
+      "guest": "Shri Krishan Pal Gurjar",
+      "role": "Union Minister of State for Cooperation",
+      "from": "Organisers' programme note, December 2026. Title: PMO list of the Union Council of Ministers, 2025–26 (pmindia.gov.in)."
+    },
     "slots": [
       {
         "time": "10:00 AM – 1:00 PM",

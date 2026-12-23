@@ -13,6 +13,18 @@ const programme = defineCollection({
     date: z.string(),
     month: z.string(),
     source,
+    /** A ceremony on this day and its chief guest. `time` is left out where the organisers do not want one shown. */
+    ceremony: z
+      .object({
+        label: z.string(),
+        time: z.string().optional(),
+        by: z.string(),
+        guest: z.string(),
+        role: z.string(),
+        /** Where the details and the guest's title come from. */
+        from: z.string().min(10),
+      })
+      .optional(),
     slots: z
       .array(
         z.object({
