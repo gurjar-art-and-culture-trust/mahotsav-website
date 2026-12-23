@@ -80,16 +80,6 @@ const socialIcon = (id: string) => `i-${id.split('-')[0]}` as IconName;
         set:html={mahotsavLogoSvg}
       />
     </div>
-    <div class="footer__partner">
-      <a class="partner-badge" href={TECH_PARTNER.href} target="_blank" rel="noopener">
-        <span class="partner-badge__label">{TECH_PARTNER.label}</span>
-        <span class="partner-badge__name">
-          {TECH_PARTNER.name}
-          <Icon name="arrow" />
-        </span>
-        <span class="visually-hidden"> (opens in a new tab)</span>
-      </a>
-    </div>
     <div class="wrap footer__legal">
       <p class="footer__trust">
         <Image src={logo} alt="" width={36} height={36} densities={[1, 2]} />
@@ -97,8 +87,20 @@ const socialIcon = (id: string) => `i-${id.split('-')[0]}` as IconName;
           <b>{TRUST.name}</b> · {TRUST.tag}
         </span>
       </p>
+      <a class="partner-badge partner-badge--compact" href={TECH_PARTNER.href} target="_blank" rel="noopener">
+        <span class="partner-badge__label">{TECH_PARTNER.label}</span>
+        <span class="partner-badge__name">
+          {TECH_PARTNER.name}
+          <Icon name="arrow" />
+        </span>
+        <span class="visually-hidden"> (opens in a new tab)</span>
+      </a>
       <p>
-        © {TRUST.name}. All rights reserved. · {HERO.tagline}
+        © {TRUST.name}. All rights reserved.
+        <span class="footer__tagline">
+          <span class="footer__sep"> · </span>
+          {HERO.tagline}
+        </span>
       </p>
     </div>
   </div>
