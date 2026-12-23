@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const SECTIONS = ['home', 'about', 'schedule', 'speakers', 'organisers', 'gallery', 'register', 'location'];
+const SECTIONS = ['home', 'about', 'schedule', 'speakers', 'organisers', 'gallery', 'register', 'location', 'donate'];
 
 test.describe('home page', () => {
   test('loads without console errors and shows every section in order', async ({ page }) => {
@@ -79,6 +79,26 @@ test.describe('home page', () => {
     await expect(join.getByRole('link', { name: 'Event Enquiry' })).toHaveAttribute('href', '/join');
     await expect(join.locator('a[href="/donate"]')).toHaveCount(0);
     /* Nothing in the section is wider than the screen. */
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('donate band sits above the footer and opens the bank details', async ({ page }) => {
+    await page.goto('/');
+    const band = page.locator('#donate');
+    /* The last section before the footer, after Location. */
+    await expect(page.locator('main > section').last()).toHaveId('donate');
+    await expect(band.getByRole('heading', { level: 2 })).toHaveText('Keep our traditions alive');
+    await expect(band.getByRole('img', { name: /UPI QR code/ })).toBeVisible();
+    await expect(band.locator('code')).toHaveText('gact2.05@cmsidfc');
+    await expect(band.getByRole('link', { name: /Donate via Razorpay/ })).toHaveAttribute('href', /razorpay\.com/);
+    const toggle = band.getByRole('button', { name: 'Bank details' });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(band.getByText('10147039561')).toBeHidden();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(band.getByText('10147039561')).toBeVisible();
+    await expect(band.getByText('IDFB0020102')).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });

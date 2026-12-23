@@ -3,9 +3,8 @@
    ring small, then the stages as a grid. From 1081px: text on the left, the ring on the right with the
    stages sitting on it. Each stage takes one leaf colour (--s-bg, --s-fg). The ring of dots turns slowly
    and stops under Reduce Motion.
-   Phones (most visitors) get a compact version: no Samvaad Manch note and no ring (the heading already
-   says seven stages, three days), just the seven stages as small cards, two to a row. From 641px the ring
-   and the note come back. */
+   Phones (most visitors) get a compact version: no ring (the heading already says seven stages, three
+   days), just the seven stages as small cards, two to a row. From 641px the ring comes back. */
 .stages {
   padding-bottom: clamp(5rem, 14vw, 11rem);
   background: #fffaf2;
@@ -82,26 +81,6 @@
 .stages__text .lead {
   margin: 0;
   color: #5a3a30;
-}
-.stages__samvaad {
-  display: none;
-  gap: 0.5rem;
-  margin-top: 1.4rem;
-  padding: 1.1rem 1.3rem;
-  border-radius: 20px;
-  background: #edf3ef;
-  color: #1e3a2d;
-}
-.stages__samvaad p {
-  margin: 0;
-  line-height: 1.55;
-}
-.stages__samvaad-h {
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--leaf-green);
 }
 .stages__note {
   margin: 0.75rem 0 0;
@@ -300,9 +279,6 @@
 @media (min-width: 641px) {
   .stages__inner {
     gap: 2.5rem;
-  }
-  .stages__samvaad {
-    display: grid;
   }
   .stages__list {
     grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -401,12 +401,6 @@ export const STAGES = {
   title: 'Seven stages. Three days.', // UI
   lead: 'Every part of Gurjar life gets its own stage at Surajkund, 25–27 December.', // UI
   centre: { big: '७ मंच', small: '३ दिन', line: '25–27 Dec · Surajkund' },
-  samvaadTitle: 'On Samvaad Manch', // UI
-  /* From the organisers' note. */
-  samvaad: [
-    { b: 'Education', rest: ' with Dr. Reena Verma' },
-    { b: 'Paryavaran Prahari', rest: ': Ramveer Tanwar, the “Pond Man”, on the environment, for about 1.5 to 2 hours' },
-  ],
   note: 'Stage-wise timings will be announced by the organisers.', // UI
   list: [
     { key: 'swagat', name: 'Swagat', hi: 'स्वागत मंच', tone: 'gold' },
@@ -448,6 +442,15 @@ export const SUPPORTERS = {
     { name: 'Shri Manmohan Bhadana', role: 'MLA, Samalkha', image: 'people/manmohan-bhadana.jpg', focus: '50% 40%' },
     { name: 'Shri Vijay Pratap Singh', role: 'Congress leader, Faridabad', image: 'people/vijay-pratap.jpg', focus: '50% 40%' },
   ],
+} as const;
+
+/* Home, just above the footer: a slim green band asking for a donation (design canvas: Donate E, "Slim band
+   above the footer"). The QR, UPI ID, Razorpay link and bank account come from QR_PAGES.donate. */
+export const DONATE_BAND = {
+  kickerHi: 'दान पत्र',
+  title: 'Keep our traditions alive', // UI
+  payTo: 'Scan, or pay to', // UI
+  bankButton: 'Bank details', // UI
 } as const;
 
 /** Credit in the footer, as the user asked. */
