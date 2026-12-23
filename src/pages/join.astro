@@ -162,7 +162,7 @@ const e = SECTIONS.enquiry;
             {TRUST.phones.map((p) => (
               <li>
                 <Icon name="i-phone" />
-                <a href={`tel:${p.tel}`}>{p.label}</a>
+                <a href={`tel:${p.tel}`}>{p.label.replaceAll(' ', '\u00a0')}</a>
               </li>
             ))}
           </ul>

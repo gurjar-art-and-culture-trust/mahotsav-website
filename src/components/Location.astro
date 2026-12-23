@@ -58,7 +58,7 @@ const e = SECTIONS.enquiry;
             <Icon name="i-phone" /> Phone
           </dt>
           <dd>
-            <a href={`tel:${TRUST.phones[0].tel}`}>{TRUST.phones[0].label}</a>
+            <a href={`tel:${TRUST.phones[0].tel}`}>{TRUST.phones[0].label.replaceAll(' ', '\u00a0')}</a>
           </dd>
         </div>
       </dl>
