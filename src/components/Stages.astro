@@ -1,7 +1,7 @@
 ---
 /* Home, after the programme: the seven festival stages on a ring (design canvas: Stages H, kept to the
    site's rule of no festival motifs: plain rings, a slowly turning ring of dots and a spoke to each stage,
-   in place of the canvas's flower ornament). The heading, lead and the Samvaad Manch note on one side; on
+   in place of the canvas's flower ornament). The heading, lead and timings note on one side; on
    the other "७ मंच · ३ दिन" at the hub and the seven stages around it, each in its leaf colour. Phones and
    tablets show the ring small, with the stages as a grid under it; from 1081px they sit on the ring. The
    dots stop turning under Reduce Motion. Behind it all, faint, the mela ground from the hero's own
@@ -32,9 +32,6 @@ const dots = Array.from({ length: 36 }, (_, i) => {
   const a = (i * 2 * Math.PI) / 36;
   return { cx: (80 * Math.cos(a)).toFixed(1), cy: (80 * Math.sin(a)).toFixed(1), r: i % 3 ? 1.1 : 2 };
 });
-/* The Samvaad Manch line as one string, so no stray spaces creep in around the bold words. */
-const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const samvaadHtml = s.samvaad.map((l) => `<b>${esc(l.b)}</b>${esc(l.rest)}`).join(', and ') + '.';
 ---
 
 <section class="section stages" id="stages" aria-labelledby="stages-title">
@@ -52,10 +49,6 @@ const samvaadHtml = s.samvaad.map((l) => `<b>${esc(l.b)}</b>${esc(l.rest)}`).joi
         {s.title}
       </h2>
       <p class="lead">{s.lead}</p>
-      <div class="stages__samvaad">
-        <p class="stages__samvaad-h">{s.samvaadTitle}</p>
-        <p set:html={samvaadHtml} />
-      </div>
       <p class="stages__note">{s.note}</p>
     </div>
 
