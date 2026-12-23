@@ -4,7 +4,9 @@ import { Image } from 'astro:assets';
 import Icon, { type IconName } from './Icon.astro';
 import logo from '../assets/logo.png';
 import { mahotsavLogoSvg } from '../lib/mahotsav-logo';
-import { TRUST, FOOTER_NAV, HERO, TECH_PARTNER } from '../data/site';
+import { TRUST, FOOTER_NAV, HERO, TECH_PARTNER, NAV_VISITORS } from '../data/site';
+import { VISITOR_ICONS } from '../lib/visitor-icons';
+import '../styles/footer-signs.css';
 interface Props {
   /** False on pages other than home: in-page links then go back to the home page. */
   home?: boolean;
@@ -14,6 +16,14 @@ const at = (href: string) => (home || !href.startsWith('#') ? href : `/${href}`)
 const social = await getCollection('social');
 /* "instagram-mahotsav" uses the Instagram mark too. */
 const socialIcon = (id: string) => `i-${id.split('-')[0]}` as IconName;
+/* The signposts beside the footer logo (design canvas: Footer · Visitors B · Signposts): the Visitors links as
+   corners of the mela. Left, pointing left: before and at the mela (Haat, Sahayata Chowki). Right, pointing
+   right: after it (Chaupal, Gullak). */
+const visitor = (href: string) => NAV_VISITORS.items.find((v) => v.href === href)!;
+const signs = [
+  { side: 'left', label: 'Before and at the Mahotsav', items: [visitor('/join'), visitor('/help-desk')] },
+  { side: 'right', label: 'After the Mahotsav', items: [visitor('/feedback'), visitor('/donate')] },
+];
 ---
 
 <footer class="footer">
@@ -79,6 +89,31 @@ const socialIcon = (id: string) => `i-${id.split('-')[0]}` as IconName;
         data-logo-anim
         set:html={mahotsavLogoSvg}
       />
+      <nav class="signs" aria-label={NAV_VISITORS.title}>
+        {signs.map((post) => (
+          <ul class={`signs__post signs__post--${post.side}`} aria-label={post.label}>
+            {post.items.map((v) => (
+              <li>
+                <a class={`sign sign--${v.icon}`} href={v.href}>
+                  <span class="sign__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                      <path d={VISITOR_ICONS[v.icon]} />
+                    </svg>
+                  </span>
+                  <span class="sign__text">
+                    <span class="sign__hi" lang="hi">
+                      {v.hi}
+                    </span>
+                    <span class="sign__en">
+                      {v.label} <span aria-hidden="true">→</span>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </nav>
     </div>
     <div class="wrap footer__legal">
       <p class="footer__trust">

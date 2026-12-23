@@ -458,15 +458,16 @@ export const NAV = [
 ] as const;
 
 /** The header's "Visitors" dropdown (a group of tiles in the phone menu): the forms and desks besides
-    Register, which is the header's own button. Tones match each page's colour. */
+    Register, which is the header's own button. Tones match each page's colour. `hi`: the name each takes
+    on the footer's signposts, a corner of the mela. */
 export const NAV_VISITORS = {
   label: 'Visitors', // UI
   title: 'At the Mahotsav', // UI
   items: [
-    { href: '/help-desk', label: 'Help Desk', note: 'Safety, medical, stalls', icon: 'help', tone: 'green' },
-    { href: '/feedback', label: 'Feedback', note: 'Tell us how it went', icon: 'feedback', tone: 'gold' },
-    { href: '/donate', label: 'Donate', note: 'Support the Trust', icon: 'donate', tone: 'sky' },
-    { href: '/join', label: 'Event Enquiry', note: 'Stalls, volunteers, partners', icon: 'enquiry', tone: 'orange' },
+    { href: '/help-desk', label: 'Help Desk', hi: 'सहायता चौकी', note: 'Safety, medical, stalls', icon: 'help', tone: 'green' },
+    { href: '/feedback', label: 'Feedback', hi: 'चौपाल', note: 'Tell us how it went', icon: 'feedback', tone: 'gold' },
+    { href: '/donate', label: 'Donate', hi: 'गुल्लक', note: 'Support the Trust', icon: 'donate', tone: 'sky' },
+    { href: '/join', label: 'Event Enquiry', hi: 'हाट', note: 'Stalls, volunteers, partners', icon: 'enquiry', tone: 'orange' },
   ],
 } as const;
 
@@ -478,9 +479,7 @@ export const FOOTER_NAV = [
   { href: '/news', label: 'News & Clippings' },
   { href: '#gallery', label: 'Gallery' },
   { href: '/register', label: 'Register' },
-  { href: '/help-desk', label: 'Help Desk' },
-  { href: '/feedback', label: 'Feedback' },
-  { href: '/donate', label: 'Donate / Support' },
+  // Help Desk, Feedback and Donate are on the signposts beside the footer logo.
 ] as const;
 
 /** The site's main call to action: the header button and the 2026 step of the Legacy timeline. */

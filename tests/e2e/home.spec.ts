@@ -130,6 +130,21 @@ test.describe('programme tabs', () => {
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
+  test('footer signposts link to the four Visitors pages', async ({ page }) => {
+    await page.goto('/');
+    const signs = page.getByRole('navigation', { name: 'At the Mahotsav' });
+    const links = signs.getByRole('link');
+    await expect(links).toHaveCount(4);
+    await expect(links.nth(0)).toHaveAttribute('href', '/join');
+    await expect(links.nth(1)).toHaveAttribute('href', '/help-desk');
+    await expect(links.nth(2)).toHaveAttribute('href', '/feedback');
+    await expect(links.nth(3)).toHaveAttribute('href', '/donate');
+    await expect(links.nth(0)).toContainText('हाट');
+    await expect(links.nth(3)).toContainText('Donate');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test('shows all content, including every programme day', async ({ page }) => {
     await page.goto('/');
     for (const id of ['d1', 'd2', 'd3']) await expect(page.locator(`#panel-${id}`)).toBeVisible();
