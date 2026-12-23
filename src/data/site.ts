@@ -442,11 +442,14 @@ export const DONATE_BAND = {
   bankButton: 'Bank details', // UI
 } as const;
 
-/** Credit in the footer, as the user asked. */
+/** Technology partner: credited in the home thanks section (Supporters) and in the footer, as the user asked. */
 export const TECH_PARTNER = {
   label: 'Technology partner',
   name: 'Softles Labs',
   href: 'https://www.softles.in/',
+  /* For the card in the thanks section, from softles.in ("Web Design, Development & Automation Agency"). */
+  line: 'Websites, web apps & AI automation', // UI
+  logo: 'sponsors/softles.png',
 } as const;
 
 export const NAV = [

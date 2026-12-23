@@ -1,10 +1,11 @@
 ---
 /* Home, after the organisers: sponsors and well-wishers (design canvas: Supporters A, "Ivory honour roll",
-   made compact). The four sponsors in one row of slim cards, the main sponsor's dark and first; then the
-   leaders who support the Mahotsav, each with a round photo. A sponsor without a logo yet shows its initials on a tile, and a
-   leader without a photo shows his initials. Data: SUPPORTERS in site.ts. */
+   made compact). The sponsors and the technology partner on slim cards, the main sponsor's dark and first
+   (on wide screens it stands tall on the left, the other four two by two beside it); then the leaders who support the Mahotsav, each with a round photo. A sponsor without a logo yet shows its initials on a tile, and a
+   leader without a photo shows his initials. The technology partner's card links to its site.
+   Data: SUPPORTERS and TECH_PARTNER in site.ts. */
 import { Image } from 'astro:assets';
-import { SUPPORTERS as s } from '../data/site';
+import { SUPPORTERS as s, TECH_PARTNER } from '../data/site';
 import { asset } from '../lib/assets';
 import '../styles/supporters.css';
 
@@ -17,6 +18,19 @@ const initials = (name: string) =>
     .map((w) => w[0])
     .join('');
 /* Typed loosely so a leader without a photo yet (image: '') still has a place, even when every entry has one. */
+/* The main sponsor, the partners, then the technology partner (Softles Labs), all on the same card. */
+const cards: readonly { name: string; tier: string; line: string; tone: string; logo: string; href?: string }[] = [
+  { ...s.main, tone: 'main' },
+  ...s.partners,
+  {
+    name: TECH_PARTNER.name,
+    tier: TECH_PARTNER.label,
+    line: TECH_PARTNER.line,
+    tone: 'violet',
+    logo: TECH_PARTNER.logo,
+    href: TECH_PARTNER.href,
+  },
+];
 const leaders: readonly { name: string; role: string; image: string; focus: string }[] = s.leaders;
 ---
 
@@ -35,11 +49,11 @@ const leaders: readonly { name: string; role: string; image: string; focus: stri
     </div>
 
     <ul class="sp-sponsors" role="list">
-      {[{ ...s.main, tone: 'main' }, ...s.partners].map((p) => (
+      {cards.map((p) => (
         <li class={`sp-card sp-card--${p.tone} reveal`}>
           <div class="sp-logo">
             {p.logo ? (
-              <Image src={asset(p.logo)} alt={p.name} height={96} densities={[1, 2]} format="webp" />
+              <Image src={asset(p.logo)} alt={p.name} height={80} densities={[1, 2]} format="webp" />
             ) : (
               <span class="sp-logo__mark" aria-hidden="true">
                 {initials(p.name)}
@@ -48,7 +62,16 @@ const leaders: readonly { name: string; role: string; image: string; focus: stri
           </div>
           <div class="sp-card__text">
             <span class="sp-chip">{p.tier}</span>
-            <h3 class="sp-card__name">{p.name}</h3>
+            <h3 class="sp-card__name">
+              {p.href ? (
+                <a class="sp-card__link" href={p.href} target="_blank" rel="noopener">
+                  {p.name}
+                  <span class="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              ) : (
+                p.name
+              )}
+            </h3>
             <p class="sp-card__line">{p.line}</p>
           </div>
         </li>
