@@ -157,10 +157,9 @@ export interface MailConfig {
   from: string;
 }
 
-/* Until gurjarmahotsav.com is verified in Resend, mail goes out from Resend's test sender. That sender only
-   delivers to the address that owns the Resend account (set ENQUIRY_TO to it). */
+/* The sender must be on a domain verified in Resend: gurjarartandculturetrust.com. */
 export const DEFAULT_TO = 'gurjarmahotsav@gmail.com';
-export const DEFAULT_FROM = 'Gurjar Mahotsav <onboarding@resend.dev>';
+export const DEFAULT_FROM = 'Gurjar Mahotsav <support@gurjarartandculturetrust.com>';
 
 export async function sendEnquiry(e: Enquiry, config: MailConfig, fetcher: typeof fetch = fetch) {
   const { subject, text, html } = enquiryEmail(e);

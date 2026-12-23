@@ -64,15 +64,13 @@ and long-term caching. Set `SITE_URL` if the site is not served from `https://gu
 The enquiry form posts to `/api/enquiry`, which emails it through [Resend](https://resend.com) with the visitor's
 address as Reply-To. Set these environment variables in the Vercel project:
 
-| Variable         | Required | Default                                   |
-| ---------------- | -------- | ----------------------------------------- |
-| `RESEND_API_KEY` | yes      | none: without it the form says it failed  |
-| `ENQUIRY_TO`     | no       | `gurjarmahotsav@gmail.com`                |
-| `ENQUIRY_FROM`   | no       | `Gurjar Mahotsav <onboarding@resend.dev>` |
+| Variable         | Required | Default                                                  |
+| ---------------- | -------- | -------------------------------------------------------- |
+| `RESEND_API_KEY` | yes      | none: without it the form says it failed                 |
+| `ENQUIRY_TO`     | no       | `gurjarmahotsav@gmail.com`                               |
+| `ENQUIRY_FROM`   | no       | `Gurjar Mahotsav <support@gurjarartandculturetrust.com>` |
 
-Resend cannot send _from_ a Gmail address. Until a domain is verified in Resend, mail goes out from Resend's test
-sender `onboarding@resend.dev`, which only delivers to the email address that owns the Resend account, so create
-the Resend account with `gurjarmahotsav@gmail.com`. Once `gurjarmahotsav.com` is verified in Resend, set
-`ENQUIRY_FROM` to an address on it (for example `Gurjar Mahotsav <enquiry@gurjarmahotsav.com>`).
+The sender must be on a domain verified in Resend. `gurjarartandculturetrust.com` is the verified domain, so mail goes
+out from `support@gurjarartandculturetrust.com`; `ENQUIRY_FROM` can change it to another address on that domain.
 
 For local testing, put the variables in a `.env` file (never committed).
