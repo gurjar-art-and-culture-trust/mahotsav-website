@@ -1,22 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
-/* On phones the header stays out of sight on the first screen and slides in once the page scrolls. */
+/* The header shows from the start on every page, home included (the home hero no longer sits under it). */
 const reveal = (page: Page) => page.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }));
 const headerEdge = (page: Page) => page.locator('.site-header').evaluate((el) => Math.round(el.getBoundingClientRect().bottom));
 
-test('phones hide the header on the first screen and show it once the page scrolls', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'the header only hides on phones');
-  await page.goto('/');
-  await expect.poll(() => headerEdge(page)).toBeLessThanOrEqual(0);
-  await reveal(page);
-  await expect.poll(() => headerEdge(page)).toBeGreaterThan(0);
-  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  await expect.poll(() => headerEdge(page)).toBeLessThanOrEqual(0);
-});
-
-test('every page but home shows the header from the start on phones', async ({ page, isMobile }) => {
-  test.skip(!isMobile, 'the header only hides on phones');
-  for (const path of ['/feedback', '/register', '/help-desk', '/donate', '/join', '/news']) {
+test('phones show the header from the start on every page', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phone header');
+  for (const path of ['/', '/feedback', '/register', '/help-desk', '/donate', '/join', '/news']) {
     await page.goto(path);
     await expect.poll(() => headerEdge(page)).toBeGreaterThan(0);
   }
