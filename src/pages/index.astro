@@ -7,12 +7,13 @@ import About from '../components/About.astro';
 import Programme from '../components/Programme.astro';
 import Speakers from '../components/Speakers.astro';
 import Organisers from '../components/Organisers.astro';
+import Stages from '../components/Stages.astro';
+import Supporters from '../components/Supporters.astro';
 import Legacy from '../components/Legacy.astro';
 import Gallery from '../components/Gallery.astro';
 import News from '../components/News.astro';
 import Join from '../components/Join.astro';
 import Location from '../components/Location.astro';
-import Enquiry from '../components/Enquiry.astro';
 import Footer from '../components/Footer.astro';
 
 /* Draft sections stay in the code but are not shown. See docs/TRACKER.md before turning one back on. */
@@ -26,13 +27,14 @@ const showNews = false; // Hidden 2026-12-22 at the client's request; the /news 
   <SponsorStrip />
   <About />
   <Programme />
+  <Stages />
   <Speakers />
   <Organisers />
+  <Supporters />
   <Gallery />
   {showNews && <News />}
   <Join />
   {showLegacy && <Legacy />}
   <Location />
-  <Enquiry />
   <Footer slot="footer" />
 </Base>

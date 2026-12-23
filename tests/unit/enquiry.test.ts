@@ -10,7 +10,7 @@ const good = {
   organisation: '',
   message: 'We would like a stall for handicrafts.',
 };
-const tidy: Enquiry = { ...good, name: 'Asha Gurjar', role: 'Exhibitor' };
+const tidy: Enquiry = { ...good, form: 'enquiry', name: 'Asha Gurjar', role: 'Exhibitor', rating: '' };
 
 describe('checkEnquiry', () => {
   it('accepts a complete enquiry and tidies it', () => {
@@ -24,7 +24,17 @@ describe('checkEnquiry', () => {
   it('needs only a name and phone, and makes it a general enquiry', () => {
     expect(checkEnquiry({ name: 'Asha', phone: '98765 43210' })).toEqual({
       ok: true,
-      enquiry: { name: 'Asha', phone: '98765 43210', email: '', city: '', role: 'General enquiry', organisation: '', message: '' },
+      enquiry: {
+        form: 'enquiry',
+        name: 'Asha',
+        phone: '98765 43210',
+        email: '',
+        city: '',
+        role: 'General enquiry',
+        organisation: '',
+        message: '',
+        rating: '',
+      },
     });
   });
 
@@ -45,6 +55,37 @@ describe('checkEnquiry', () => {
 
   it('rejects over-long messages', () => {
     expect(checkEnquiry({ ...good, message: 'x'.repeat(3001) }).ok).toBe(false);
+  });
+});
+
+describe('checkEnquiry: registration and feedback', () => {
+  it('registration step 1 needs only a valid phone', () => {
+    const r = checkEnquiry({ form: 'register-1', phone: '98765 43210', name: '', city: '' });
+    expect(r.ok).toBe(true);
+    expect(checkEnquiry({ form: 'register-1', phone: '' })).toMatchObject({ ok: false, errors: { phone: expect.any(String) } });
+  });
+
+  it('registration step 2 carries the role and the step 1 details', () => {
+    const r = checkEnquiry({ form: 'register-2', phone: '98765 43210', name: 'Asha', role: 'Volunteer', email: 'asha@example.com' });
+    expect(r).toMatchObject({ ok: true, enquiry: { form: 'register-2', role: 'Volunteer', rating: '' } });
+  });
+
+  it('feedback needs a 1–5 rating and nothing else', () => {
+    expect(checkEnquiry({ form: 'feedback', rating: '4' })).toMatchObject({
+      ok: true,
+      enquiry: { form: 'feedback', rating: '4', name: '', phone: '' },
+    });
+    expect(checkEnquiry({ form: 'feedback', rating: '' })).toMatchObject({ ok: false, errors: { rating: expect.any(String) } });
+    expect(checkEnquiry({ form: 'feedback', rating: '9' }).ok).toBe(false);
+    /* A phone, if given, must still be a real one. */
+    expect(checkEnquiry({ form: 'feedback', rating: '5', phone: '12' })).toMatchObject({
+      ok: false,
+      errors: { phone: expect.any(String) },
+    });
+  });
+
+  it('treats an unknown form as a general enquiry and ignores a stray rating', () => {
+    expect(checkEnquiry({ ...good, form: 'something', rating: '5' })).toEqual({ ok: true, enquiry: tidy });
   });
 });
 
@@ -74,6 +115,24 @@ describe('enquiryEmail', () => {
     expect(mail.html).toContain('https://wa.me/919876543210');
     expect(mail.text).toContain('12:00 pm IST');
     expect(mail.text).toContain('Organisation: —');
+  });
+});
+
+describe('enquiryEmail for the QR pages', () => {
+  const at = new Date('2026-12-22T06:30:00Z');
+
+  it('names a step 1 registration by name or phone', () => {
+    const base = { ...tidy, form: 'register-1' as const, email: '', organisation: '', message: '' };
+    expect(enquiryEmail(base, at).subject).toBe('New registration: Asha Gurjar (Faridabad, Haryana)');
+    expect(enquiryEmail({ ...base, name: '', city: '' }, at).subject).toBe('New registration: 98765 43210');
+  });
+
+  it('gives feedback its rating and copes with no contact details', () => {
+    const mail = enquiryEmail({ ...tidy, form: 'feedback', name: '', phone: '', email: '', city: '', rating: '4' }, at);
+    expect(mail.subject).toBe('Feedback 4/5 · Anonymous');
+    expect(mail.text).toContain('Rating:');
+    expect(mail.html).not.toContain('tel:');
+    expect(mail.text).toContain('They left no contact details.');
   });
 });
 

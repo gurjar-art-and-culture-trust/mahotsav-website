@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Photo from './Photo.astro';
 import { asset } from '../lib/assets';
 import { EVENT, SECTIONS } from '../data/site';
+import '../styles/programme-ceremony.css';
 const days = await getCollection('programme');
 const s = SECTIONS.programme;
 
@@ -83,6 +84,35 @@ const flags = ['#d71920', '#e9a93a', '#2e9b6a', '#e94b7a'];
               Gates open {open} · Close {close}
             </p>
           </div>
+          {data.ceremony && (
+            <div class="ceremony">
+              <svg
+                class="ceremony__mark"
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="9" r="6" />
+                <path d="M8.5 13.9 7 22l5-2.6 5 2.6-1.5-8.1" />
+              </svg>
+              <div class="ceremony__text">
+                <p class="ceremony__label">
+                  {data.ceremony.label}
+                  {data.ceremony.time && <span class="ceremony__time">{data.ceremony.time}</span>}
+                </p>
+                <p class="ceremony__guest">
+                  {data.ceremony.by} <b>{data.ceremony.guest}</b>
+                  <span class="ceremony__role">{data.ceremony.role}</span>
+                </p>
+              </div>
+            </div>
+          )}
           <ol class="schedule__slots">
             {data.slots.map((slot, i) => {
               const [from, until] = split(slot.time);

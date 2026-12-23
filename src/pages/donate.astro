@@ -1,0 +1,114 @@
+---
+/* /donate: the donation QR page, laid out like the Trust's own donate page. First "Donate online": the
+   Trust's Razorpay payment page (card, UPI, net banking; any amount). Then "Scan & pay": the Trust's UPI QR
+   (QR_PAGES.donate.qr in site.ts; a placeholder if empty) with a download link, its UPI ID with a copy
+   button and, on phones, a button that opens a UPI app straight away. Then the bank account for a transfer,
+   each line copyable. Details are the ones on the Trust's donate pages. */
+import QrPage from '../components/QrPage.astro';
+import Icon from '../components/Icon.astro';
+import { QR_PAGES, TRUST } from '../data/site';
+const s = QR_PAGES.donate;
+/* The payee name as the bank account has it, so UPI apps show the same name the bank does. */
+const payee = s.bank.find(([k]) => k === 'Account name')?.[1] ?? TRUST.name;
+const upiLink = `upi://pay?pa=${encodeURIComponent(s.upi)}&pn=${encodeURIComponent(payee)}&cu=INR`;
+---
+
+<QrPage
+  title="Donate | Gurjar Art & Culture Trust"
+  description="Support Gurjar Art & Culture Trust and Gurjar Mahotsav 2026 online, by UPI or by bank transfer."
+  kicker={s.kicker}
+  kickerHi={s.kickerHi}
+  heading={s.title}
+  lead={s.lead}
+  tone="sky"
+>
+  <div class="give">
+    <section class="qp-card give__online" aria-labelledby="give-online">
+      <div class="give__online-text">
+        <p class="give__tag">{s.onlineKicker}</p>
+        <h2 id="give-online" class="qp-form__h">
+          {s.onlineTitle}
+        </h2>
+        <p class="qp-form__lead">{s.onlineLead}</p>
+      </div>
+      <a class="btn btn--primary give__rzp" href={s.razorpay} target="_blank" rel="noopener">
+        {s.onlineButton} <Icon name="arrow" />
+        <span class="visually-hidden">(opens Razorpay in a new tab)</span>
+      </a>
+    </section>
+
+    <section class="qp-card give__scan" aria-labelledby="give-scan">
+      <h2 id="give-scan" class="qp-form__h">
+        {s.scanTitle}
+      </h2>
+      <div class="give__qr">
+        {s.qr ? (
+          <img src={s.qr} alt={`UPI QR code for ${TRUST.name}, UPI ID ${s.upi}`} width="240" height="240" />
+        ) : (
+          <div class="give__qr-soon" role="img" aria-label="The Trust's QR code will appear here">
+            <span>QR</span>
+            <small>coming soon</small>
+          </div>
+        )}
+      </div>
+      <p class="give__hint">{s.scanHint}</p>
+      {s.qr && (
+        <a class="text-link give__download" href={s.qr} download="Gurjar-Art-and-Culture-Trust-UPI-QR.png">
+          {s.download}
+        </a>
+      )}
+      <div class="give__line">
+        <span class="give__k">UPI ID</span>
+        <code class="give__v">{s.upi}</code>
+        <button class="give__copy" type="button" data-copy={s.upi} data-done={s.copied} aria-label={`${s.copy} UPI ID`}>
+          {s.copy}
+        </button>
+      </div>
+      <a class="btn btn--ghost give__app" href={upiLink}>
+        Pay with a UPI app <Icon name="arrow" />
+      </a>
+    </section>
+
+    <section class="qp-card give__bank" aria-labelledby="give-bank">
+      <h2 id="give-bank" class="qp-form__h">
+        {s.bankTitle}
+      </h2>
+      <dl class="give__rows">
+        {s.bank.map(([k, v]) => (
+          <div class="give__line">
+            <dt class="give__k">{k}</dt>
+            <dd class="give__v">{v}</dd>
+            <button class="give__copy" type="button" data-copy={v} data-done={s.copied} aria-label={`${s.copy} ${k}`}>
+              {s.copy}
+            </button>
+          </div>
+        ))}
+      </dl>
+      <p class="give__thanks" lang="en">
+        {s.thanks} <span lang="hi">धन्यवाद</span>
+      </p>
+    </section>
+  </div>
+</QrPage>
+
+<script>
+  /* Copy buttons: copy the value and say "Copied" for a moment. */
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+    const label = b.textContent ?? 'Copy';
+    b.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset['copy'] ?? '');
+        b.textContent = b.dataset['done'] ?? 'Copied';
+        b.classList.add('is-done');
+        setTimeout(() => {
+          b.textContent = label;
+          b.classList.remove('is-done');
+        }, 1600);
+      } catch {
+        /* No clipboard (old browser or no permission): select the value so it can be copied by hand. */
+        const v = b.previousElementSibling;
+        if (v) getSelection()?.selectAllChildren(v);
+      }
+    });
+  });
+</script>

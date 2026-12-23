@@ -1,6 +1,6 @@
 /* Progressive enhancement only: without JS every section is visible and usable. */
 import { getCountdown, pad } from '../lib/countdown';
-import { checkEnquiry, FIELDS, type Field } from '../lib/enquiry';
+import { wireEnquiryForm } from './enquiry-form';
 
 const root = document.documentElement;
 root.classList.add('js');
@@ -85,108 +85,7 @@ if (band && !CSS.supports('animation-timeline: scroll()')) {
   paint();
 }
 
-/* Enquiry forms: the pop-up ("Event Enquiry" opens it), the registration card in Find Us and the full form
-   on /join. Each checks its fields in place and sends without leaving the page. */
-function wireEnquiryForm(form: HTMLFormElement) {
-  const status = form.querySelector<HTMLElement>('[data-enquiry-status]')!;
-  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-  const say = (message: string, tone: 'ok' | 'error' | '') => {
-    status.textContent = message;
-    status.dataset['tone'] = tone;
-  };
-  const showErrors = (errors: Partial<Record<Field, string>>) => {
-    for (const name of FIELDS) {
-      const el = form.elements.namedItem(name);
-      if (!el) continue;
-      /* A radio group (the role tiles on /join) reports on its fieldset; a single field on itself. */
-      const group = el instanceof RadioNodeList ? form.querySelector<HTMLElement>(`[data-group="${name}"]`) : (el as HTMLElement);
-      if (!group) continue;
-      const id = `${group.id}-error`;
-      document.getElementById(id)?.remove();
-      group.removeAttribute('aria-invalid');
-      group.removeAttribute('aria-describedby');
-      const message = errors[name];
-      if (message) {
-        const note = document.createElement('p');
-        note.className = 'field__error';
-        note.id = id;
-        note.textContent = message;
-        if (el instanceof RadioNodeList) group.append(note);
-        else {
-          group.after(note);
-          group.setAttribute('aria-invalid', 'true');
-        }
-        group.setAttribute('aria-describedby', id);
-      }
-    }
-    /* Focus the first field with an error in page order (on /join the role tiles come before the name). */
-    form.querySelector<HTMLElement>('[aria-invalid="true"], [data-group][aria-describedby] input')?.focus();
-  };
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const data = Object.fromEntries(new FormData(form));
-    const checked = checkEnquiry(data);
-    if (!checked.ok && !checked.spam) {
-      showErrors(checked.errors);
-      say('', '');
-      return;
-    }
-    showErrors({});
-    button.disabled = true;
-    say('Sending…', '');
-    fetch(form.action, {
-      method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    })
-      .then(async (res) => {
-        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; errors?: Partial<Record<Field, string>> };
-        if (res.ok && body.ok) {
-          form.reset();
-          say(form.dataset['sent'] ?? 'Sent.', 'ok');
-        } else {
-          if (body.errors) showErrors(body.errors);
-          say(form.dataset['failed'] ?? 'Not sent.', 'error');
-        }
-      })
-      .catch(() => say(form.dataset['failed'] ?? 'Not sent.', 'error'))
-      .finally(() => {
-        button.disabled = false;
-      });
-  });
-  return say;
-}
-
-const dialog = document.querySelector<HTMLDialogElement>('[data-enquiry-dialog]');
-const dialogForm = dialog?.querySelector<HTMLFormElement>('[data-enquiry]');
-if (dialog && dialogForm && typeof dialog.showModal === 'function') {
-  const say = wireEnquiryForm(dialogForm);
-  const status = dialogForm.querySelector<HTMLElement>('[data-enquiry-status]')!;
-  for (const trigger of document.querySelectorAll<HTMLElement>('[data-open-enquiry]')) {
-    trigger.addEventListener('click', (event) => {
-      event.preventDefault();
-      /* Close the phone menu first if the button was inside it. */
-      const navToggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
-      if (navToggle?.getAttribute('aria-expanded') === 'true') navToggle.click();
-      dialog.showModal();
-    });
-  }
-  dialog.querySelector('[data-enquiry-close]')?.addEventListener('click', () => dialog.close());
-  /* A click on the dimmed backdrop (outside the panel) closes it too. */
-  dialog.addEventListener('click', (event) => {
-    if (event.target !== dialog) return;
-    const r = dialog.getBoundingClientRect();
-    const inside = event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom;
-    if (!inside) dialog.close();
-  });
-  dialog.addEventListener('close', () => {
-    if (status.dataset['tone'] === 'ok') say('', '');
-  });
-}
-document.querySelectorAll<HTMLFormElement>('[data-enquiry]').forEach((f) => {
-  if (f !== dialogForm) wireEnquiryForm(f);
-});
+document.querySelectorAll<HTMLFormElement>('[data-enquiry]').forEach((f) => wireEnquiryForm(f));
 
 /* Countdown. Each digit rolls: the old one slides up and out, the new one rolls in, and every change
    takes the next of the logo's six leaf colours (data-c, styled in theme.css). */
@@ -391,5 +290,31 @@ if (toggle && menu) {
   });
   matchMedia('(min-width: 1081px)').addEventListener('change', (m) => {
     if (m.matches) set(false);
+  });
+}
+
+/* The header's Visitors dropdown (desktop only: on phones and tablets its links sit open in the menu as
+   tiles, and the button stays hidden by CSS). Opens on click, closes on Escape, on a click outside, or
+   when focus leaves it. */
+const more = document.querySelector<HTMLElement>('[data-nav-more]');
+const moreBtn = more?.querySelector<HTMLButtonElement>('.nav-more__btn');
+if (more && moreBtn) {
+  moreBtn.hidden = false;
+  const show = (open: boolean): void => {
+    moreBtn.setAttribute('aria-expanded', String(open));
+    more.classList.toggle('is-open', open);
+  };
+  moreBtn.addEventListener('click', () => show(moreBtn.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('click', (e) => {
+    if (!more.contains(e.target as Node)) show(false);
+  });
+  more.addEventListener('focusout', (e) => {
+    if (!more.contains(e.relatedTarget as Node | null)) show(false);
+  });
+  more.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && moreBtn.getAttribute('aria-expanded') === 'true') {
+      show(false);
+      moreBtn.focus();
+    }
   });
 }

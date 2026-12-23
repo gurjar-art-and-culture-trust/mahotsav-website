@@ -59,24 +59,27 @@ const faceImgs = await Promise.all(team.map((p) => getImage({ src: asset(p.image
   <section class="people-row people-row--passes reveal" aria-label={o.railLabel} tabindex="0" data-row>
     <ul class="people-row__track">
       {onRow.map((p, i) => (
-        <li class:list={['pass', `tone-${i % 6}`, { 'pass--tilt': i % 2 }]}>
-          <span class="pass__strap" aria-hidden="true" />
-          <div class="pass__card">
-            <div class="pass__top">
-              <span class="pass__slot" aria-hidden="true" />
-              <span class="pass__kind">{o.pass}</span>
-              <span class="pass__fest" lang="hi">
-                गुर्जर महोत्सव
-              </span>
-            </div>
-            <div class="pass__body">
-              <Image src={asset(p.image)} alt="" width={150} height={150} densities={[1, 2]} format="webp" />
-              <h3>{p.name}</h3>
-              <span class="pass__role">{p.role ?? p.category}</span>
-            </div>
-            <div class="pass__foot">
-              <span>{o.passWhen}</span>
-              <span class="pass__code" aria-hidden="true" />
+        <li class="pass-slot">
+          {/* The tilt is on the pass inside, so the slot the row snaps to stays square. */}
+          <div class:list={['pass', `tone-${i % 6}`, { 'pass--tilt': i % 2 }]}>
+            <span class="pass__strap" aria-hidden="true" />
+            <div class="pass__card">
+              <div class="pass__top">
+                <span class="pass__slot" aria-hidden="true" />
+                <span class="pass__kind">{o.pass}</span>
+                <span class="pass__fest" lang="hi">
+                  गुर्जर महोत्सव
+                </span>
+              </div>
+              <div class="pass__body">
+                <Image src={asset(p.image)} alt="" width={150} height={150} densities={[1, 2]} format="webp" />
+                <h3>{p.name}</h3>
+                <span class="pass__role">{p.role ?? p.category}</span>
+              </div>
+              <div class="pass__foot">
+                <span>{o.passWhen}</span>
+                <span class="pass__code" aria-hidden="true" />
+              </div>
             </div>
           </div>
         </li>

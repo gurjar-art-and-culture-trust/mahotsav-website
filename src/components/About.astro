@@ -5,12 +5,37 @@ import trustLogo from '../assets/logo.png';
 import { ABOUT, TRUST } from '../data/site';
 import '../styles/about.css';
 const years = ABOUT.since.years;
+const reels = ABOUT.reels;
 ---
 
 <section class="section about" id="about" aria-labelledby="about-title" data-about-film>
-  {/* Behind the copy: the folk-dance film from Mahotsav 2025, muted and looped while the section is on screen. */}
-  <div class="about__film" aria-hidden="true">
-    <video src={ABOUT.video.src} poster={ABOUT.video.poster} muted loop playsinline preload="none" width="540" height="960"></video>
+  {/* Behind the copy: a wall of reels from Mahotsav 2025 in three columns, drifting up and down past each
+      other, muted and looped. Each column is drawn three times so the drift loops without a seam, even on tall phones. */}
+  <div class="about__film about__reels" aria-hidden="true">
+    {reels.columns.map((col, c) => (
+      <div class="about__col" style={`--i: ${c}`}>
+        <div class="about__track">
+          {[0, 1, 2].map((copy) =>
+            col.map((r) => (
+              <figure class="about__reel">
+                <video
+                  data-src={r.src}
+                  poster={r.poster}
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  width="270"
+                  height="480"
+                  data-copy={copy}
+                ></video>
+                <figcaption>{r.tag}</figcaption>
+              </figure>
+            )),
+          )}
+        </div>
+      </div>
+    ))}
   </div>
   <div class="wrap about__grid">
     <div class="about__copy reveal">
@@ -59,36 +84,45 @@ const years = ABOUT.since.years;
     </div>
   </div>
   <p class="about__credit">
-    <span>{ABOUT.video.caption}</span>
-    <button class="about__toggle" type="button" aria-pressed="false" data-film-toggle>
+    <span>{reels.caption}</span>
+    <button class="about__toggle" type="button" aria-pressed="false" data-film-toggle data-pause={reels.pause} data-play={reels.play}>
       <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"></path>
       </svg>
       <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M8 5v14l11-7z" fill="currentColor"></path>
       </svg>
-      <span class="visually-hidden">Pause video</span>
+      <span class="visually-hidden">{reels.pause}</span>
     </button>
   </p>
 </section>
 
 <script>
-  /* The About film, behind the section, plays (muted, looping) only while the section is on screen, and never
-     by itself when the visitor asks for less motion. The button pauses and resumes it; a pause by the visitor
-     sticks. */
+  /* The reel wall plays (muted, looping) only while the section is on screen, and never by itself when the
+     visitor asks for less motion. A reel loads its video the first time it scrolls into the section, and only
+     reels on screen play, so phones decode a few at a time. The button pauses the drift and every reel; a
+     pause by the visitor sticks. */
   const film = document.querySelector<HTMLElement>('[data-about-film]');
-  const video = film?.querySelector('video');
   const toggle = film?.querySelector<HTMLButtonElement>('[data-film-toggle]');
-  if (film && video && toggle) {
+  if (film && toggle) {
+    const videos = [...film.querySelectorAll<HTMLVideoElement>('.about__reel video')];
     const label = toggle.querySelector('.visually-hidden')!;
+    const words = { pause: toggle.dataset.pause ?? '', play: toggle.dataset.play ?? '' };
     let held = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let inView = false;
+    const seen = new Set<HTMLVideoElement>();
+    const play = (v: HTMLVideoElement): void => {
+      if (!v.src && v.dataset.src) v.src = v.dataset.src;
+      void v.play().catch(() => undefined);
+    };
     const sync = (): void => {
-      const playing = inView && !held;
-      if (playing) void video.play().catch(() => undefined);
-      else video.pause();
+      const on = inView && !held;
+      for (const v of videos) {
+        if (on && seen.has(v)) play(v);
+        else v.pause();
+      }
       toggle.setAttribute('aria-pressed', String(held));
-      label.textContent = held ? 'Play video' : 'Pause video';
+      label.textContent = held ? words.play : words.pause;
       film.classList.toggle('is-paused', held);
     };
     toggle.addEventListener('click', () => {
@@ -101,10 +135,20 @@ const years = ABOUT.since.years;
           inView = entries.some((e) => e.isIntersecting);
           sync();
         },
-        { threshold: 0.3 },
+        { threshold: 0.2 },
       ).observe(film);
+      const each = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) seen.add(v);
+          else seen.delete(v);
+        }
+        sync();
+      });
+      videos.forEach((v) => each.observe(v));
     } else {
       inView = true;
+      videos.forEach((v) => seen.add(v));
     }
     sync();
   }

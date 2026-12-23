@@ -1,0 +1,96 @@
+/* Programme: the day's ceremony and its chief guest, shown above that day's slots
+   (the inauguration on Day 1, the closing ceremony on Day 3). */
+.ceremony {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  margin: 0.75rem 0 0.1rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #efd29a;
+  border-radius: 14px;
+  background: #fdf1d8;
+}
+.ceremony__mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 0.1rem;
+  color: #a5480f;
+}
+.ceremony__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.ceremony__label,
+.ceremony__guest {
+  margin: 0;
+}
+.ceremony__label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  align-items: center;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8e1015;
+}
+.ceremony__time {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--pg-ink);
+  color: #fff6e6;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.ceremony__guest {
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--pg-body);
+}
+.ceremony__guest b {
+  font-family: var(--pg-serif);
+  font-weight: 600;
+  color: var(--pg-ink);
+}
+.ceremony__role {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--pg-soft);
+}
+
+@media (min-width: 641px) {
+  .ceremony {
+    gap: 0.85rem;
+    align-items: center;
+    margin-top: 0.9rem;
+    padding: 0.75rem 1rem;
+    border-radius: 16px;
+  }
+  .ceremony__mark {
+    width: 28px;
+    height: 28px;
+    margin-top: 0;
+  }
+  .ceremony__label {
+    font-size: 0.72rem;
+  }
+  .ceremony__guest {
+    font-size: 0.95rem;
+  }
+  .ceremony__guest b {
+    font-size: 1.05rem;
+  }
+
+  /* Title on the same line as the name once there is room */
+  .ceremony__role {
+    display: inline;
+    font-size: 0.85rem;
+  }
+  .ceremony__role::before {
+    content: ' · ';
+  }
+}
