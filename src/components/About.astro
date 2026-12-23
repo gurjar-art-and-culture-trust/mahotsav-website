@@ -112,7 +112,7 @@ const place = (a: Art): string => {
             >
               <span class="about__dot" aria-hidden="true"></span>
               <b>{e.year}</b>
-              <span class="about__short">{e.short}</span>
+              {e.short && <span class="about__short">{e.short}</span>}
             </button>
           </li>
         ))}

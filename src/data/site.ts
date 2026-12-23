@@ -68,12 +68,12 @@ export const ABOUT = {
   title: 'What is Gurjar Mahotsav?', // GM
   subtitle: ['A Community of Pride.', 'A Heritage to Celebrate.'], // GM
   organiser: { label: 'Organised by', name: 'Gurjar Art & Culture Trust' }, // GM
-  /* "The mela grows each year" (design canvas: About N and About N · Phone): the editions are the ground the
-     mela stands on, and each year adds to it. The years play by themselves; a tap picks one. Facts:
-     2022 and 2023 dates and the 5 lakh visitors from the Trust's events page (timeline.json); 13 states from
-     NBT, Dec 2023 (news.json › nbt-2023-13-states); 20 lakh expected and 23–25 Dec from NBT, Dec 2024
-     (news.json › nbt-2024-20-lakh); 2025 dates from timeline.json and Surajkund from Amar Ujala
-     (news.json › amar-ujala-2025); 2026 from SITE. */
+  /* "The mela grows each year" (design canvas: About N and About · Hara): the editions are the ground the
+     mela stands on, and each year adds to it. The years play by themselves; a tap picks one. Only what is
+     certain is shown: which edition each year was, and its dates (2022 and 2023 from the Trust's events page,
+     timeline.json; 2024 from NBT, Dec 2024, news.json › nbt-2024-20-lakh; 2025 from timeline.json). Visitor
+     numbers, states and places for past years were taken out on 2026-12-23: the organisers are not sure of
+     them. 2026 from SITE. `short` is the line under a year on wide screens, left empty where there is none. */
   since: { label: 'Celebrating since', tagHi: 'हर साल बड़ा मेला', years: ['2022', '2023', '2024', '2025', '2026'] }, // UI
   mela: {
     label: 'Pick a year', // UI
@@ -82,10 +82,10 @@ export const ABOUT = {
     play: 'Play the animation', // UI
     gate: { big: '25–27', small: 'Dec' }, // GM
     editions: [
-      { year: '2022', short: '5 lakh visitors', title: 'The first Mahotsav', text: '23–24 December · about 5 lakh visitors' }, // TRUST
-      { year: '2023', short: '13 states', title: 'Culture of 13 states', text: '23–24 December · the second edition' }, // TRUST
-      { year: '2024', short: '20 lakh expected', title: '20 lakh expected', text: '23–25 December · Faridabad' }, // TRUST
-      { year: '2025', short: 'Surajkund', title: 'Three days at Surajkund', text: '23–25 December' }, // TRUST, GM
+      { year: '2022', short: '', title: 'The first Mahotsav', text: '23–24 December' }, // TRUST
+      { year: '2023', short: '', title: 'The second Mahotsav', text: '23–24 December' }, // TRUST
+      { year: '2024', short: '', title: 'The third Mahotsav', text: '23–25 December' }, // TRUST
+      { year: '2025', short: '', title: 'The fourth Mahotsav', text: '23–25 December' }, // TRUST
       { year: '2026', short: '25–27 Dec', title: 'This year · 25–27 December', text: 'Surajkund Mela Ground, Faridabad' }, // GM
     ],
   },
