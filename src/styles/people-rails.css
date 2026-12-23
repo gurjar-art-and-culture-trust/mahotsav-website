@@ -356,6 +356,10 @@
 .tone-1 .pass__role {
   color: #8a5a10;
 }
+/* The pink tone's own colour is too light for this small label on the cream pass. */
+.tone-3 .pass__role {
+  color: #a8254a;
+}
 .pass__foot {
   display: flex;
   align-items: center;

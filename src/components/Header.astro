@@ -25,7 +25,8 @@ const here = Astro.url.pathname.replace(/\/$/, '');
 <header class="site-header" data-header>
   <div class="stitch-band" aria-hidden="true"></div>
   <div class="wrap site-header__inner">
-    <a class="brand" href={at('#home')} aria-label="Gurjar Mahotsav · home">
+    <a class="brand" href={at('#home')}>
+      <span class="visually-hidden">Gurjar Mahotsav, home</span>
       <span class="brand__mark" set:html={mahotsavLogoSvg} />
       <span class="brand__tag" aria-hidden="true">
         {HERO.tagline}

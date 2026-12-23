@@ -42,30 +42,30 @@ const reels = [
         </span>
       </h1>
       <p class="reels-hero__lede">{HERO.lede}</p>
-      <dl class="reels-hero__facts">
-        <div class="reels-hero__fact">
-          <span class="reels-hero__icon">
+      <ul class="reels-hero__facts">
+        <li class="reels-hero__fact">
+          <span class="reels-hero__icon" aria-hidden="true">
             <Icon name="i-calendar" />
           </span>
-          <dt>Dates</dt>
-          <dd>
+          <span class="reels-hero__k">Dates</span>
+          <span class="reels-hero__v">
             <span class="reels-hero__long">{EVENT.dates}</span>
             <span class="reels-hero__short">{datesShort}</span>
-          </dd>
-        </div>
-        <div class="reels-hero__fact">
-          <span class="reels-hero__icon">
+          </span>
+        </li>
+        <li class="reels-hero__fact">
+          <span class="reels-hero__icon" aria-hidden="true">
             <Icon name="i-pin" />
           </span>
-          <dt>Venue</dt>
-          <dd>
+          <span class="reels-hero__k">Venue</span>
+          <span class="reels-hero__v">
             <a href={EVENT.mapsUrl} target="_blank" rel="noopener">
               <span class="reels-hero__long">{EVENT.venueShort}</span>
               <span class="reels-hero__short">{venueTown}</span>
             </a>
-          </dd>
-        </div>
-      </dl>
+          </span>
+        </li>
+      </ul>
     </div>
 
     <div class="reels-hero__fan">

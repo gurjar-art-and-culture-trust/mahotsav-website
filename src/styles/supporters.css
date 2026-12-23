@@ -1,7 +1,8 @@
 /* Sponsors & well-wishers (home, after the organisers; design canvas: Supporters A, "Ivory honour roll",
-   made compact so the section stays short). Phones: slim rows, one under another. From 641px the sponsors
-   sit two across; from 901px the leaders three across; from 1081px the four sponsors in one row, the main
-   sponsor's card dark and first. */
+   made compact so the section stays short). Phones: slim rows, one under another. From 641px the main
+   sponsor across the top and the other four (the technology partner last) two by two; from 901px the
+   leaders three across; from 1081px the main sponsor's dark card stands tall on the left, the other four
+   two by two beside it. */
 .supporters {
   padding-block: clamp(3.5rem, 7vw, 5.5rem);
   background: #f7eedf;
@@ -73,6 +74,38 @@
 }
 .sp-card--orange {
   --sp-tone: #b8532a;
+}
+.sp-card--violet {
+  --sp-tone: var(--leaf-violet); /* the logo's violet leaf, from the site palette */
+}
+/* A card with a link (the technology partner): the whole card is the link's target. */
+.sp-card:has(.sp-card__link) {
+  position: relative;
+  transition:
+    transform 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+.sp-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+.sp-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.sp-card:has(.sp-card__link:hover),
+.sp-card:has(.sp-card__link:focus-visible) {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 30px -20px color-mix(in srgb, var(--sp-tone) 60%, transparent);
+}
+.sp-card:has(.sp-card__link:focus-visible) {
+  outline: 3px solid var(--sp-tone);
+  outline-offset: 3px;
+}
+.sp-card__link:focus-visible {
+  outline: none;
 }
 .sp-logo {
   display: grid;
@@ -234,6 +267,10 @@
   .sp-sponsors {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* Five cards: the main sponsor across the top, the other four two by two. */
+  .sp-card--main {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (min-width: 761px) {
@@ -255,8 +292,30 @@
   .supporters__inner {
     gap: 1.75rem;
   }
+  /* The main sponsor tall on the left, the other four two by two beside it. */
   .sp-sponsors {
-    grid-template-columns: 1.25fr repeat(3, minmax(0, 1fr));
+    grid-template-columns: 1.15fr repeat(2, minmax(0, 1fr));
     gap: 1rem;
+  }
+  .sp-card--main {
+    grid-column: auto;
+    grid-row: span 2;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1.1rem;
+    padding: 1.5rem 1.6rem;
+  }
+  .sp-card--main .sp-logo {
+    width: 5rem;
+    height: 5rem;
+  }
+  .sp-card--main .sp-logo__mark {
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 1.25rem;
+  }
+  .sp-card--main .sp-card__name {
+    font-size: 1.5rem;
   }
 }

@@ -13,9 +13,9 @@ document.querySelectorAll<HTMLDialogElement>('[data-face-view]').forEach((view) 
   const link = view.querySelector<HTMLAnchorElement>('[data-face-link]');
   if (!faces.length || !pic || !cat || !name || !role || !link) return;
 
+  /* The viewer's photo joins the page on the first open, so a closed viewer holds no empty <img>. */
   const img = new Image(400, 500);
   img.decoding = 'async';
-  pic.append(img);
   let at = 0;
 
   const show = (i: number): void => {
@@ -23,6 +23,7 @@ document.querySelectorAll<HTMLDialogElement>('[data-face-view]').forEach((view) 
     const face = faces[at]!;
     const d = face.dataset;
     img.src = d.faceImg ?? '';
+    if (!img.isConnected) pic.append(img);
     img.alt = d.faceName ?? '';
     name.textContent = d.faceName ?? '';
     cat.textContent = d.faceCat ?? '';
