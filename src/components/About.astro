@@ -4,52 +4,74 @@ import Icon from './Icon.astro';
 import trustLogo from '../assets/logo.png';
 import { ABOUT, TRUST } from '../data/site';
 import '../styles/about.css';
-const years = ABOUT.since.years;
-const reels = ABOUT.reels;
+
+/* "The mela grows each year" (design canvas: About N, About N · Phone). The editions run along the ground
+   line and the mela stands on it: a few stalls in 2022, flags and walkers in 2023, dhol and dancers in 2024,
+   the jhoola in 2025 and the big gate in 2026. The years play by themselves; a tap picks one, and the years
+   after it fade back.
+
+   Every piece of art has two places: one on the phone scene (390 units wide) and one on the wide scene
+   (1440 units wide), as [left, bottom, height, width] in those units, measured from the ground line. A piece
+   with no phone place shows only on the wide scene. `k` is the edition it belongs to. */
+type Box = readonly [number, number, number, number?];
+type Art = { k: number; kind: string; phone?: Box; wide: Box; phase?: number; cls?: string };
+
+const { editions, gate } = ABOUT.mela;
+const last = editions.length - 1;
+const ART: Art[] = [
+  { k: 0, kind: 'tents', cls: 'is-left', phone: [6, 0, 38, 62], wide: [125, 0, 78, 126] },
+  { k: 0, kind: 'woman', wide: [261, 0, 96], phase: -0.2 },
+  { k: 1, kind: 'flag', phone: [56, -2, 76], wide: [522, -4, 136], phase: -0.5 },
+  { k: 1, kind: 'tents', cls: 'is-left', wide: [360, 0, 92, 149] },
+  { k: 1, kind: 'man', phone: [80, 0, 55], wide: [474, 0, 92], phase: -0.6 },
+  { k: 3, kind: 'wheel', phone: [150, 2, 120, 120], wide: [845, 6, 250, 250] },
+  { k: 3, kind: 'crowd-back', phone: [140, 0, 20, 130], wide: [835, 0, 40, 270] },
+  { k: 2, kind: 'flag', wide: [570, -4, 150], phase: -0.1 },
+  { k: 2, kind: 'flag', wide: [796, -4, 150], phase: -0.7 },
+  { k: 2, kind: 'tents', cls: 'is-right', wide: [628, 0, 98, 159] },
+  { k: 2, kind: 'drummer', phone: [104, 0, 66], wide: [650, 0, 112], phase: -0.3 },
+  { k: 2, kind: 'dancer-a', phone: [140, 0, 70], wide: [728, 0, 118], phase: -0.9 },
+  { k: 4, kind: 'glow', phone: [186, 0, 236, 240], wide: [989, 0, 380, 460] },
+  { k: 4, kind: 'arch', phone: [206, -1, 212, 199], wide: [1050, -1, 360, 338] },
+  { k: 4, kind: 'gate', phone: [270, 84, 40, 71], wide: [1149, 150, 64, 140] },
+  { k: 3, kind: 'dancer-b', phone: [178, 0, 76], wide: [852, 0, 124], phase: -0.4 },
+  { k: 3, kind: 'drummer', wide: [960, 0, 114], phase: -0.1 },
+  { k: 3, kind: 'dancer-a', wide: [1034, 0, 124], phase: -1.2 },
+  { k: 4, kind: 'crowd-front', phone: [190, -2, 32, 200], wide: [1029, -2, 64, 380] },
+];
+
+/* Where each year's dot sits on the ground line, on each scene, in the same units */
+const DOT_PHONE = [36, 92, 154, 216, 306];
+const DOT_WIDE = [221, 470, 720, 970, 1219];
+
+const place = (a: Art): string => {
+  const [x, b, h, w] = a.wide;
+  const vars = [`--X: ${x}`, `--B: ${b}`, `--H: ${h}`];
+  if (w !== undefined) vars.push(`--W: ${w}`);
+  if (a.phone) {
+    const [px, pb, ph, pw] = a.phone;
+    vars.push(`--x: ${px}`, `--b: ${pb}`, `--h: ${ph}`);
+    if (pw !== undefined) vars.push(`--w: ${pw}`);
+  }
+  if (a.phase !== undefined) vars.push(`--phase: ${a.phase}s`);
+  return vars.join('; ');
+};
 ---
 
-<section class="section about" id="about" aria-labelledby="about-title" data-about-film>
-  {/* Behind the copy: a wall of reels from Mahotsav 2025 in three columns, drifting up and down past each
-      other, muted and looped. Each column is drawn three times so the drift loops without a seam, even on tall phones. */}
-  <div class="about__film about__reels" aria-hidden="true">
-    {reels.columns.map((col, c) => (
-      <div class="about__col" style={`--i: ${c}`}>
-        <div class="about__track">
-          {[0, 1, 2].map((copy) =>
-            col.map((r) => (
-              <figure class="about__reel">
-                <video
-                  data-src={r.src}
-                  poster={r.poster}
-                  muted
-                  loop
-                  playsinline
-                  preload="none"
-                  width="270"
-                  height="480"
-                  data-copy={copy}
-                ></video>
-                <figcaption>{r.tag}</figcaption>
-              </figure>
-            )),
-          )}
-        </div>
+<section class="section about" id="about" aria-labelledby="about-title" data-mela data-i={last}>
+  <div class="about__frame">
+    <div class="about__head reveal">
+      <div class="about__copy">
+        <p class="kicker">
+          {ABOUT.kicker} · <span lang="hi">{ABOUT.kickerHi}</span>
+        </p>
+        <h2 id="about-title" class="display">
+          {ABOUT.title}
+        </h2>
+        <p class="about__sub">
+          {ABOUT.subtitle[0]} <em>{ABOUT.subtitle[1]}</em>
+        </p>
       </div>
-    ))}
-  </div>
-  <div class="wrap about__grid">
-    <div class="about__copy reveal">
-      <p class="kicker">
-        {ABOUT.kicker} · <span lang="hi">{ABOUT.kickerHi}</span>
-      </p>
-      <h2 id="about-title" class="display">
-        {ABOUT.title}
-      </h2>
-      <p class="display-sub">
-        {ABOUT.subtitle[0]} <em>{ABOUT.subtitle[1]}</em>
-      </p>
-      <p class="lead">{ABOUT.lead}</p>
-
       <ul class="about__facts" aria-label="Gurjar Mahotsav in numbers">
         {ABOUT.stats.map((s) => (
           <li>
@@ -60,96 +82,169 @@ const reels = ABOUT.reels;
           </li>
         ))}
       </ul>
+    </div>
 
-      {/* The editions as a timeline: a line through one dot a year, 2026 lit as the one coming up. */}
-      <div class="about__years">
+    {/* The mela, standing on the ground line. Decoration only: the years below say the same in words. */}
+    <div class="about__scene" aria-hidden="true">
+      {ART.map((a) => (
+        <span class:list={['about__art', `about__art--${a.kind}`, a.cls, { 'is-wide': !a.phone }]} data-k={a.k} style={place(a)}>
+          {a.kind === 'gate' && (
+            <>
+              <b>{gate.big}</b>
+              <small>{gate.small}</small>
+            </>
+          )}
+        </span>
+      ))}
+    </div>
+
+    <div class="about__land">
+      <ol class="about__years" aria-label={ABOUT.mela.label}>
+        {editions.map((e, k) => (
+          <li style={`--x: ${DOT_PHONE[k]}; --X: ${DOT_WIDE[k]}`}>
+            <button
+              type="button"
+              class:list={{ 'is-on': k === last, 'is-past': k < last }}
+              aria-pressed={k === last ? 'true' : 'false'}
+              data-mela-year={k}
+              data-title={e.title}
+              data-text={e.text}
+            >
+              <span class="about__dot" aria-hidden="true"></span>
+              <b>{e.year}</b>
+              <span class="about__short">{e.short}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      {/* Phones: what happened in the year that is showing. Read out only when the visitor picks a year. */}
+      <div class="about__fact" data-mela-fact aria-live="off">
         <p>
-          {ABOUT.since.label} <b>{years[0]}</b>
+          <b data-mela-title>{editions[last]!.title}</b>
+          <span data-mela-text>{editions[last]!.text}</span>
         </p>
-        <ol aria-label="Editions">
-          {years.map((y, i) => (
-            <li class:list={{ 'is-next': i === years.length - 1 }}>{y}</li>
-          ))}
-        </ol>
+        <small aria-hidden="true">{ABOUT.mela.hint}</small>
       </div>
 
-      <a class="about__org" href={TRUST.website}>
-        <Image src={trustLogo} alt="" width={40} height={40} densities={[1, 2]} />
-        <span>
-          <small>{ABOUT.organiser.label}</small>
-          <b>{ABOUT.organiser.name}</b>
-        </span>
-        <Icon name="arrow" />
-      </a>
+      <div class="about__foot">
+        <p class="about__since">
+          {ABOUT.since.label}
+          {ABOUT.since.years[0]} · <span lang="hi">{ABOUT.since.tagHi}</span>
+          <small aria-hidden="true">{ABOUT.mela.hint}</small>
+        </p>
+        <div class="about__actions">
+          <button
+            class="about__toggle"
+            type="button"
+            aria-pressed="false"
+            data-mela-toggle
+            data-pause={ABOUT.mela.pause}
+            data-play={ABOUT.mela.play}
+          >
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"></path>
+            </svg>
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M8 5v14l11-7z" fill="currentColor"></path>
+            </svg>
+            <span class="visually-hidden">{ABOUT.mela.pause}</span>
+          </button>
+          <a class="about__org" href={TRUST.website}>
+            <Image src={trustLogo} alt="" width={40} height={40} densities={[1, 2]} />
+            <span>
+              <small>{ABOUT.organiser.label}</small>
+              <b>{ABOUT.organiser.name}</b>
+            </span>
+            <Icon name="arrow" />
+          </a>
+        </div>
+      </div>
     </div>
   </div>
-  <p class="about__credit">
-    <span>{reels.caption}</span>
-    <button class="about__toggle" type="button" aria-pressed="false" data-film-toggle data-pause={reels.pause} data-play={reels.play}>
-      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"></path>
-      </svg>
-      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M8 5v14l11-7z" fill="currentColor"></path>
-      </svg>
-      <span class="visually-hidden">{reels.pause}</span>
-    </button>
-  </p>
 </section>
 
 <script>
-  /* The reel wall plays (muted, looping) only while the section is on screen, and never by itself when the
-     visitor asks for less motion. A reel loads its video the first time it scrolls into the section, and only
-     reels on screen play, so phones decode a few at a time. The button pauses the drift and every reel; a
-     pause by the visitor sticks. */
-  const film = document.querySelector<HTMLElement>('[data-about-film]');
-  const toggle = film?.querySelector<HTMLButtonElement>('[data-film-toggle]');
-  if (film && toggle) {
-    const videos = [...film.querySelectorAll<HTMLVideoElement>('.about__reel video')];
+  /* The years play by themselves while the section is on screen: 2026 first (the whole mela), then 2022 to
+     2026 again, a little over two seconds a year. A tap picks a year and holds it for eight seconds before
+     the years play on. The button stops the years and the dancers; so does a request for less motion, until
+     the visitor presses play. */
+  const about = document.querySelector<HTMLElement>('[data-mela]');
+  const toggle = about?.querySelector<HTMLButtonElement>('[data-mela-toggle]');
+  if (about && toggle) {
+    const years = [...about.querySelectorAll<HTMLButtonElement>('[data-mela-year]')];
+    const art = [...about.querySelectorAll<HTMLElement>('.about__art')];
+    const fact = about.querySelector<HTMLElement>('[data-mela-fact]');
+    const title = about.querySelector<HTMLElement>('[data-mela-title]');
+    const text = about.querySelector<HTMLElement>('[data-mela-text]');
     const label = toggle.querySelector('.visually-hidden')!;
     const words = { pause: toggle.dataset.pause ?? '', play: toggle.dataset.play ?? '' };
+    const last = years.length - 1;
+    let shown = last;
     let held = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let inView = false;
-    const seen = new Set<HTMLVideoElement>();
-    const play = (v: HTMLVideoElement): void => {
-      if (!v.src && v.dataset.src) v.src = v.dataset.src;
-      void v.play().catch(() => undefined);
+    let picked = false;
+    let timer = 0;
+
+    const show = (k: number, byTap: boolean): void => {
+      shown = k;
+      about.dataset.i = String(k);
+      years.forEach((y, n) => {
+        y.setAttribute('aria-pressed', String(n === k));
+        y.classList.toggle('is-on', n === k);
+        y.classList.toggle('is-past', n < k);
+      });
+      art.forEach((a) => a.classList.toggle('is-later', Number(a.dataset.k) > k));
+      if (fact && title && text) {
+        /* Say it only when the visitor picked it, not every time the years move on by themselves */
+        fact.setAttribute('aria-live', byTap ? 'polite' : 'off');
+        requestAnimationFrame(() => {
+          title.textContent = years[k]!.dataset.title ?? '';
+          text.textContent = years[k]!.dataset.text ?? '';
+        });
+      }
+    };
+    const plan = (): void => {
+      window.clearTimeout(timer);
+      if (held || !inView || document.hidden) return;
+      const wait = picked ? 8000 : shown === last ? 5200 : 2400;
+      timer = window.setTimeout(() => {
+        picked = false;
+        show((shown + 1) % years.length, false);
+        plan();
+      }, wait);
     };
     const sync = (): void => {
-      const on = inView && !held;
-      for (const v of videos) {
-        if (on && seen.has(v)) play(v);
-        else v.pause();
-      }
+      about.classList.toggle('is-paused', held || !inView);
       toggle.setAttribute('aria-pressed', String(held));
       label.textContent = held ? words.play : words.pause;
-      film.classList.toggle('is-paused', held);
+      plan();
     };
+
+    years.forEach((y, n) =>
+      y.addEventListener('click', () => {
+        picked = true;
+        show(n, true);
+        plan();
+      }),
+    );
     toggle.addEventListener('click', () => {
       held = !held;
       sync();
     });
+    document.addEventListener('visibilitychange', plan);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(
         (entries) => {
           inView = entries.some((e) => e.isIntersecting);
           sync();
         },
-        { threshold: 0.2 },
-      ).observe(film);
-      const each = new IntersectionObserver((entries) => {
-        for (const e of entries) {
-          const v = e.target as HTMLVideoElement;
-          if (e.isIntersecting) seen.add(v);
-          else seen.delete(v);
-        }
-        sync();
-      });
-      videos.forEach((v) => each.observe(v));
+        { threshold: 0.35 },
+      ).observe(about);
     } else {
       inView = true;
-      videos.forEach((v) => seen.add(v));
     }
+    about.classList.add('is-live');
     sync();
   }
 </script>

@@ -67,37 +67,26 @@ export const ABOUT = {
   kickerHi: 'संस्कृति · विरासत · गौरव', // GM
   title: 'What is Gurjar Mahotsav?', // GM
   subtitle: ['A Community of Pride.', 'A Heritage to Celebrate.'], // GM
-  /* One short paragraph, cut down from the GM text, as the organisers asked: less text, more festival. */
-  lead: 'A celebration that brings the Gurjar community together and shares its art and crafts, dress and dishes, dance and dialect with the world.', // GM
   organiser: { label: 'Organised by', name: 'Gurjar Art & Culture Trust' }, // GM
-  /* Editions: 2022 and 2023 on the Trust's events page, GM'24 on the Mahotsav Instagram, 2025 in the event media. */
-  since: { label: 'Celebrating since', years: ['2022', '2023', '2024', '2025', '2026'] },
-  /* 12 s of the folk-dance reel from Mahotsav 2025 (event media, the Trust's Instagram), muted and looped. */
-  video: {
-    src: '/video/mahotsav-2025-folk-dance.mp4',
-    poster: '/video/mahotsav-2025-folk-dance.jpg',
-    caption: 'Folk dance on the main stage, Mahotsav 2025',
-    label: 'Video: a dancer in an orange ghagra and navy odhni performs a folk dance on the Gurjar Mahotsav 2025 stage',
-  },
-  /* The reel wall behind the section: 8 s cuts of the Trust's Mahotsav 2025 Instagram reels (event media,
-     sources.json), three columns drifting past. The folk-dance film above sits in the middle column. */
-  reels: {
-    caption: 'Reels from Mahotsav 2025',
-    pause: 'Pause the reels',
-    play: 'Play the reels',
-    columns: [
-      [
-        { src: '/video/reels/women-dance.mp4', poster: '/video/reels/women-dance.jpg', tag: 'Women’s folk dance' },
-        { src: '/video/reels/men-dance.mp4', poster: '/video/reels/men-dance.jpg', tag: 'Men’s group dance' },
-      ],
-      [
-        { src: '/video/mahotsav-2025-folk-dance.mp4', poster: '/video/mahotsav-2025-folk-dance.jpg', tag: 'Folk dance, main stage' },
-        { src: '/video/reels/bindu-dara-singh.mp4', poster: '/video/reels/bindu-dara-singh.jpg', tag: 'Bindu Dara Singh' },
-      ],
-      [
-        { src: '/video/reels/turban-dance.mp4', poster: '/video/reels/turban-dance.jpg', tag: 'Pagdi dance' },
-        { src: '/video/reels/sherry-singh-bhati.mp4', poster: '/video/reels/sherry-singh-bhati.jpg', tag: 'Sherry Singh Bhati' },
-      ],
+  /* "The mela grows each year" (design canvas: About N and About N · Phone): the editions are the ground the
+     mela stands on, and each year adds to it. The years play by themselves; a tap picks one. Facts:
+     2022 and 2023 dates and the 5 lakh visitors from the Trust's events page (timeline.json); 13 states from
+     NBT, Dec 2023 (news.json › nbt-2023-13-states); 20 lakh expected and 23–25 Dec from NBT, Dec 2024
+     (news.json › nbt-2024-20-lakh); 2025 dates from timeline.json and Surajkund from Amar Ujala
+     (news.json › amar-ujala-2025); 2026 from SITE. */
+  since: { label: 'Celebrating since', tagHi: 'हर साल बड़ा मेला', years: ['2022', '2023', '2024', '2025', '2026'] }, // UI
+  mela: {
+    label: 'Pick a year', // UI
+    hint: 'Tap a year', // UI
+    pause: 'Pause the animation', // UI
+    play: 'Play the animation', // UI
+    gate: { big: '25–27', small: 'Dec' }, // GM
+    editions: [
+      { year: '2022', short: '5 lakh visitors', title: 'The first Mahotsav', text: '23–24 December · about 5 lakh visitors' }, // TRUST
+      { year: '2023', short: '13 states', title: 'Culture of 13 states', text: '23–24 December · the second edition' }, // TRUST
+      { year: '2024', short: '20 lakh expected', title: '20 lakh expected', text: '23–25 December · Faridabad' }, // TRUST
+      { year: '2025', short: 'Surajkund', title: 'Three days at Surajkund', text: '23–25 December' }, // TRUST, GM
+      { year: '2026', short: '25–27 Dec', title: 'This year · 25–27 December', text: 'Surajkund Mela Ground, Faridabad' }, // GM
     ],
   },
   stats: [

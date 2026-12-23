@@ -1,163 +1,83 @@
-/* About, on the film: the folk-dance reel from Mahotsav 2025 plays behind the section under a dark wash,
-   and the copy sits on it in cream: the question, one short paragraph, three numbers, the editions as a
-   timeline from 2022, and who organises it. Phones and tablets: the film fills the section, which fits one
-   screen. From 980px: the film fills the right half and fades into the copy on the left.
-   Selectors start with .about so they win over the older About rules in theme.css and sections.css,
-   whatever order the stylesheets load in. */
+/* About: "the mela grows each year" (design canvas: About N and About N · Phone). A warm sky, the question,
+   one line and three numbers; then the mela standing on a gold ground whose edge is the timeline, 2022 to
+   2026. Each year adds to the mela; the years play by themselves and a tap picks one.
+
+   Phones get their own scene, 390 units wide; from 768px the wide scene, 1440 units wide. One unit, --u, is
+   the frame's width over that number, so the art grows and shrinks with the screen and stays on its marks.
+   Each piece carries its places as --x/--b/--h/--w (phone) and --X/--B/--H/--W (wide), set in About.astro.
+   Selectors start with .about so they win over the older About rules in base.css. */
 
 main .about.section {
-  --text: #fbf3e6;
-  --muted: #eadcc6;
-  --accent: #ffd98f;
+  --text: #2a1512;
+  --muted: #5a3a30;
+  --accent: #b43758;
+  --ink: #2a1512;
+  --body: #5a3a30;
+  --rule: #eadbc4;
+  --maroon: var(--leaf-maroon);
+  --gold: var(--leaf-gold);
 
-  display: grid;
-  align-items: end;
-  min-height: min(100svh, 52rem);
-  padding-block: 5.5rem 4.75rem;
-  background: #1f0d0a;
+  padding-block: clamp(2.75rem, 8vw, 6rem) 0;
+  background: linear-gradient(#fbf3e6, #fde7c0);
   color: var(--text);
 }
 .about.section::before {
   content: none;
 }
 
-/* The reel wall, behind everything: three columns of 9:16 reels, tilted a little, drifting up and down past
-   each other, under a wash that is darkest where the copy sits */
-.about .about__film {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  margin: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.about .about__reels {
-  --gap: 0.75rem;
+/* Everything sits in one frame, at most 1440px wide, that the art is measured against */
+.about .about__frame {
+  --u: calc(100cqw / 390);
 
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gap);
-  padding-inline: var(--gap);
-}
-.about .about__col {
-  /* Tilt the whole wall a touch; columns 1 and 3 drift up, the middle one down */
-  transform: rotate(-6deg) scale(1.18);
-  transform-origin: center;
-}
-.about .about__track {
-  display: grid;
-  gap: var(--gap);
-  animation: about-drift calc(46s + var(--i) * 8s) linear infinite;
-}
-.about .about__col:nth-child(2) .about__track {
-  animation-direction: reverse;
-}
-.about.is-paused .about__track {
-  animation-play-state: paused;
+  container-type: inline-size;
+  width: min(100%, 1440px);
+  margin-inline: auto;
 }
 
-@keyframes about-drift {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    /* One of the three copies of the column, so the next copy lands where the first began */
-    transform: translateY(calc(-100% / 3 - var(--gap) / 3));
-  }
-}
-.about .about__reel {
-  position: relative;
-  margin: 0;
-  aspect-ratio: 9 / 16;
-  border-radius: 18px;
-  overflow: hidden;
-  background: #3a1a14;
-  box-shadow:
-    0 0 0 1px rgb(255 217 143 / 0.22),
-    0 18px 40px -20px rgb(0 0 0 / 0.7);
-}
-.about .about__reel video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.about .about__reel figcaption {
-  position: absolute;
-  left: 0.6rem;
-  bottom: 0.6rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-  background: rgb(31 13 10 / 0.6);
-  color: #fbf3e6;
-  font-size: 0.7rem;
-  font-weight: 700;
-  line-height: 1.2;
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-}
-.about .about__reel figcaption::before {
-  content: '';
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: #ff5a4f;
-  box-shadow: 0 0 0 3px rgb(255 90 79 / 0.3);
-}
-.about .about__film::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(rgb(31 13 10 / 0.55), rgb(31 13 10 / 0.4) 22%, rgb(31 13 10 / 0.84) 52%, rgb(31 13 10 / 0.95));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .about .about__track {
-    animation: none;
-  }
-}
-
-.about .about__grid {
-  z-index: 1;
+/* Heading, one line and the numbers */
+.about .about__head {
+  padding-inline: calc(20 * var(--u));
 }
 .about .kicker {
-  margin-bottom: 0.6rem;
-  font-size: 1.05rem;
-  background-image: url('./img/squiggle-wheat.svg');
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
 }
 .about h2 {
-  font-size: clamp(2rem, 8.6vw, 2.8rem);
-  text-shadow: 0 2px 18px rgb(31 13 10 / 0.6);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.9rem, 8.4vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
-.about .display-sub {
-  display: none;
+.about .about__sub {
+  margin: 0.45rem 0 0;
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.06rem;
+  line-height: 1.3;
+  color: var(--body);
 }
-.about .lead {
-  max-width: 34rem;
-  margin: 0.6rem 0 0;
-  font-size: 1.02rem;
-  line-height: 1.55;
-  color: var(--muted);
+.about .about__sub em {
+  color: var(--maroon);
 }
 
 /* Three numbers in one row, divided by hairlines */
 .about .about__facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  margin: 1.3rem 0 0;
+  margin: 1.1rem 0 0;
   padding: 0;
   list-style: none;
 }
 .about .about__facts li {
   display: grid;
   align-content: start;
-  gap: 0.25rem;
-  padding: 0 0.75rem;
-  border-left: 1px solid rgb(255 217 143 / 0.3);
+  gap: 0.15rem;
+  padding: 0 0.6rem;
+  border-left: 1px solid var(--rule);
 }
 .about .about__facts li:first-child {
   padding-left: 0;
@@ -165,96 +85,402 @@ main .about.section {
 }
 .about .about__facts b {
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 6vw, 2.2rem);
-  font-weight: 400;
-  line-height: 1;
-  color: var(--accent);
+  font-weight: 800;
+  font-size: 1.35rem;
+  line-height: 1.15;
   white-space: nowrap;
+  color: var(--maroon);
+}
+.about .about__facts li:nth-child(2) b {
+  color: var(--leaf-orange);
+}
+.about .about__facts li:nth-child(3) b {
+  color: var(--leaf-green);
 }
 .about .about__facts li > span {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
+  font-weight: 500;
   line-height: 1.3;
-  color: var(--muted);
+  color: var(--body);
 }
 
-/* Celebrating since 2022: a line through one dot per edition, 2026 lit */
-.about .about__years {
-  display: grid;
-  gap: 0.7rem;
-  margin: 1.5rem 0 0;
-}
-.about .about__years p {
-  margin: 0;
-  font-family: var(--font-hand);
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text);
-}
-.about .about__years p b {
-  color: var(--accent);
-}
-.about .about__years ol {
+/* The mela */
+.about .about__scene {
   position: relative;
+  height: calc(222 * var(--u));
+  margin-top: 0.75rem;
+}
+.about .about__art {
+  position: absolute;
+  /* Sprites have no width of their own: it follows from the height and the frame's shape (--a) */
+  left: calc(var(--x) * var(--u));
+  bottom: calc(var(--b) * var(--u));
+  width: calc(var(--w, calc(var(--h) * var(--a, 1))) * var(--u));
+  height: calc(var(--h) * var(--u));
+  background-repeat: no-repeat;
+  transition: opacity 0.5s ease;
+}
+.about .about__art.is-wide {
+  display: none;
+}
+.about .about__art.is-later {
+  opacity: 0.14;
+}
+.about .about__art--tents {
+  background-image: url('/mahotsav-hero/tents.webp');
+  background-size: auto 100%;
+}
+.about .about__art--tents.is-left {
+  background-position: 0% 100%;
+}
+.about .about__art--tents.is-right {
+  background-position: 100% 100%;
+}
+.about .about__art--wheel {
+  background: url('/mahotsav-hero/wheel.webp') center / contain no-repeat;
+  animation: about-spin 70s linear infinite;
+}
+.about .about__art--crowd-back {
+  background-image: url('/mahotsav-hero/crowd-back.webp');
+  background-size: auto 100%;
+  background-position: 30% 100%;
+}
+.about .about__art--crowd-front {
+  background-image: url('/mahotsav-hero/crowd-front.webp');
+  background-size: auto 100%;
+  background-position: 55% 100%;
+}
+.about .about__art--glow {
+  border-radius: 50% 50% 0 0;
+  background: radial-gradient(ellipse at 50% 70%, rgb(255 233 170 / 0.95), rgb(255 233 170 / 0) 66%);
+  animation: about-glow 3.2s ease-in-out infinite;
+}
+.about .about__art--arch {
+  background: url('/mahotsav-hero/arch.webp') 50% 100% / contain no-repeat;
+}
+
+/* The dates, inside the gate's arch */
+.about .about__art--gate {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0;
-  max-width: 26rem;
+  align-content: start;
+  justify-items: center;
+  gap: calc(4 * var(--u));
+  color: #7a0f1c;
+  line-height: 1;
+}
+.about .about__art--gate b {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: calc(18 * var(--u));
+}
+.about .about__art--gate small {
+  font-size: calc(10.5 * var(--u));
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Sprite sheets: one frame at a time, as in the hero scene */
+.about .about__art--flag,
+.about .about__art--woman,
+.about .about__art--man,
+.about .about__art--drummer,
+.about .about__art--dancer-a,
+.about .about__art--dancer-b {
+  --cols: 4;
+  --rows: 3;
+
+  background-size: calc(var(--cols) * 100%) calc(var(--rows) * 100%);
+  animation:
+    about-frame-x calc(var(--loop) / var(--rows)) steps(var(--cols), jump-none) var(--phase, 0s) infinite,
+    about-frame-y var(--loop) steps(var(--rows), jump-none) var(--phase, 0s) infinite;
+}
+.about .about__art--flag {
+  --loop: 1.4s;
+  --a: calc(440 / 680);
+
+  background-image: url('/mahotsav-hero/flag.webp');
+}
+.about .about__art--woman {
+  --loop: 1.15s;
+  --a: calc(200 / 340);
+
+  background-image: url('/mahotsav-hero/walker-woman.webp');
+}
+.about .about__art--man {
+  --loop: 1.05s;
+  --a: calc(200 / 280);
+
+  background-image: url('/mahotsav-hero/walker-man.webp');
+}
+.about .about__art--drummer {
+  --loop: 0.75s;
+  --a: calc(240 / 280);
+
+  background-image: url('/mahotsav-hero/drummer.webp');
+}
+.about .about__art--dancer-a,
+.about .about__art--dancer-b {
+  --cols: 6;
+  --rows: 4;
+  --loop: 1.9s;
+  --a: calc(260 / 280);
+
+  background-image: url('/mahotsav-hero/dancer-a.webp');
+}
+.about .about__art--dancer-b {
+  --loop: 2.2s;
+
+  background-image: url('/mahotsav-hero/dancer-b.webp');
+}
+.about.is-paused .about__art {
+  animation-play-state: paused;
+}
+
+/* The ground: gold from the timeline down, across the whole screen */
+.about .about__land {
+  position: relative;
+  isolation: isolate;
+  padding-bottom: 2rem;
+}
+.about .about__land::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: -1;
+  width: 100vw;
+  translate: -50% 0;
+  background: linear-gradient(#f3d7a2, #ecc47f);
+}
+
+/* Where each year's dot sits (--fx) and how far the line is lit (--fw), in scene units */
+.about[data-i='0'] {
+  --fx: 36;
+  --fw: 16;
+}
+.about[data-i='1'] {
+  --fx: 92;
+  --fw: 72;
+}
+.about[data-i='2'] {
+  --fx: 154;
+  --fw: 134;
+}
+.about[data-i='3'] {
+  --fx: 216;
+  --fw: 196;
+}
+.about[data-i='4'] {
+  --fx: 306;
+  --fw: 370;
+}
+
+/* The timeline: a faint line, lit up to the year that is showing, with one button per year */
+.about .about__years {
+  position: relative;
+  height: 3.4rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.about .about__years ol::before {
+.about .about__years::before,
+.about .about__years::after {
   content: '';
   position: absolute;
-  top: 0.4rem;
-  left: 10%;
-  right: 10%;
-  height: 2px;
-  background: linear-gradient(90deg, rgb(255 217 143 / 0.35), var(--accent));
+  top: -2px;
+  left: calc(20 * var(--u));
+  height: 4px;
+  border-radius: 2px;
+}
+.about .about__years::before {
+  right: 0;
+  background: rgb(122 15 28 / 0.2);
+}
+.about .about__years::after {
+  width: calc(var(--fw) * var(--u));
+  background: linear-gradient(90deg, var(--maroon), var(--gold));
+  transition: width 0.6s ease;
 }
 .about .about__years li {
-  position: relative;
+  position: absolute;
+  top: -22px;
+  left: calc(var(--x) * var(--u));
+  z-index: 1;
+  translate: -50% 0;
+}
+.about .about__years button {
   display: grid;
   justify-items: center;
-  gap: 0.45rem;
+  min-width: 3.4rem;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: 12px;
   background: none;
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--muted);
+  color: var(--body);
+  font: inherit;
+  cursor: pointer;
 }
-.about .about__years li::before {
+.about .about__dot {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.about .about__dot::before {
   content: '';
-  width: 0.85rem;
-  height: 0.85rem;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--maroon);
   border-radius: 50%;
-  background: #1f0d0a;
-  box-shadow: inset 0 0 0 2px var(--accent);
+  background: #fffaf2;
+  box-sizing: border-box;
+  transition:
+    width 0.3s ease,
+    height 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
-.about .about__years li.is-next {
-  background: none;
-  color: var(--accent);
+.about .about__years .is-past .about__dot::before {
+  background: var(--maroon);
 }
-.about .about__years li.is-next::before {
-  background: var(--accent);
-  box-shadow: 0 0 0 4px rgb(255 217 143 / 0.25);
+.about .about__years .is-on .about__dot::before {
+  width: 22px;
+  height: 22px;
+  border-color: #fff;
+  background: var(--gold);
+  box-shadow: 0 0 0 7px rgb(240 182 47 / 0.32);
+}
+.about .about__years b {
+  margin-top: -4px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+.about .about__years .is-on b {
+  color: var(--maroon);
+}
+.about .about__short {
+  display: none;
 }
 
-/* Organised by: the Trust's logo and name as one link to the Trust website */
+/* Phones: what happened in the year that is showing, in a card that points at its dot */
+.about .about__fact {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.5rem calc(20 * var(--u)) 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 16px 30px -22px rgb(90 40 20 / 0.45);
+}
+.about .about__fact::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: calc((var(--fx) - 20) * var(--u) - 9px);
+  width: 16px;
+  height: 16px;
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+  background: #fff;
+  rotate: 45deg;
+  transition: left 0.35s ease;
+}
+.about .about__fact p {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+}
+.about .about__fact b {
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.about .about__fact p span {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--body);
+}
+.about .about__fact small {
+  flex: none;
+  padding-top: 0.2rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #7a5a48;
+}
+
+/* Celebrating since 2022, the pause button and who organises it */
+.about .about__foot {
+  margin: 1rem calc(20 * var(--u)) 0;
+}
+.about .about__since {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--maroon);
+}
+.about .about__since small {
+  display: none;
+}
+.about .about__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.about .about__toggle {
+  display: grid;
+  flex: none;
+  order: 2;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.25s ease;
+}
+.about .about__toggle:hover,
+.about .about__toggle:focus-visible {
+  border-color: var(--maroon);
+}
+.about .about__toggle svg {
+  width: 16px;
+  height: 16px;
+}
+.about .about__toggle .i-play,
+.about.is-paused .about__toggle .i-pause {
+  display: none;
+}
+.about.is-paused .about__toggle .i-play {
+  display: block;
+}
+.about:not(.is-live) .about__toggle {
+  visibility: hidden;
+}
 .about .about__org {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
-  margin-top: 1.5rem;
-  padding: 0.4rem 1rem 0.4rem 0.4rem;
-  border: 1px solid rgb(255 217 143 / 0.35);
+  min-width: 0;
+  padding: 0.35rem 1rem 0.35rem 0.35rem;
+  border: 1px solid var(--rule);
   border-radius: 999px;
-  background: rgb(31 13 10 / 0.45);
-  color: var(--text);
+  background: #fff;
+  color: var(--ink);
   text-decoration: none;
   transition:
     transform 0.3s var(--ease),
@@ -262,8 +488,8 @@ main .about.section {
 }
 .about .about__org img {
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: #fff;
 }
@@ -279,124 +505,241 @@ main .about.section {
   color: var(--accent);
 }
 .about .about__org b {
-  font-size: 0.98rem;
+  font-size: 0.95rem;
   font-weight: 700;
 }
 .about .about__org svg {
+  flex: none;
   width: 16px;
   height: 16px;
-  color: var(--accent);
   transition: transform 0.3s var(--ease);
 }
 .about .about__org:hover,
 .about .about__org:focus-visible {
   transform: translateY(-2px);
-  border-color: var(--accent);
+  border-color: var(--maroon);
 }
 .about .about__org:hover svg,
 .about .about__org:focus-visible svg {
   transform: translate(2px, -2px);
 }
 
-/* The film's credit and its pause button, bottom right */
-.about .about__credit {
-  position: absolute;
-  bottom: 1rem;
-  right: 1.25rem;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: rgb(251 243 230 / 0.85);
-  text-shadow: 0 1px 6px rgb(31 13 10 / 0.7);
-}
-.about .about__credit > span {
-  display: none;
-}
-.about .about__toggle {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 1px solid rgb(251 243 230 / 0.5);
-  border-radius: 50%;
-  background: rgb(31 13 10 / 0.45);
-  color: #fbf3e6;
-  cursor: pointer;
-  transition: background-color 0.25s ease;
-}
-.about .about__toggle:hover,
-.about .about__toggle:focus-visible {
-  background: rgb(31 13 10 / 0.75);
-}
-.about .about__toggle:focus-visible {
-  outline: 3px solid #e9b872;
-  outline-offset: 2px;
-}
-.about .about__toggle svg {
-  width: 18px;
-  height: 18px;
-}
-.about .about__toggle .i-play,
-.about.is-paused .about__toggle .i-pause {
-  display: none;
-}
-.about.is-paused .about__toggle .i-play {
-  display: block;
+@keyframes about-frame-x {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: 100%;
+  }
 }
 
-@media (min-width: 641px) {
+@keyframes about-frame-y {
+  from {
+    background-position-y: 0%;
+  }
+  to {
+    background-position-y: 100%;
+  }
+}
+
+@keyframes about-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes about-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Less motion: nothing moves until the visitor presses play (the script holds it); without the script,
+   nothing moves at all */
+@media (prefers-reduced-motion: reduce) {
+  .about:not(.is-live) .about__art {
+    animation: none;
+  }
+  .about .about__art,
+  .about .about__years::after,
+  .about .about__dot::before,
+  .about .about__fact::before {
+    transition: none;
+  }
+}
+
+/* From 768px: the wide scene, with a short line under each year in place of the card */
+@media (min-width: 768px) {
   main .about.section {
-    padding-block: 6rem 4.5rem;
+    padding-top: clamp(3rem, 5.5vw, 5rem);
   }
-  .about .kicker {
-    font-size: 1.25rem;
+  .about .about__frame {
+    --u: calc(100cqw / 1440);
   }
-  .about .about__credit {
-    bottom: 1.25rem;
-    right: 1.5rem;
+  .about .about__head {
+    padding-inline: calc(96 * var(--u));
   }
-  .about .about__credit > span {
-    display: inline;
+  .about h2 {
+    font-size: clamp(2.4rem, 4.2vw, 3.2rem);
   }
-}
-
-/* Wide screens: the film fills the right half and fades into the copy on the left */
-@media (min-width: 980px) {
-  main .about.section {
-    align-items: center;
-    min-height: min(100svh, 46rem);
+  .about .about__sub {
+    font-size: clamp(1.2rem, 1.8vw, 1.55rem);
   }
-  .about .about__film {
-    left: 46%;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%);
-    mask-image: linear-gradient(90deg, transparent, #000 26%);
+  .about .about__facts {
+    max-width: 40rem;
   }
-  .about .about__reels {
-    --gap: 1rem;
-
-    padding-inline: 1rem 2rem;
+  .about .about__facts li {
+    padding-inline: 1.5rem;
   }
-  .about .about__col {
-    transform: rotate(-6deg) scale(1.08);
+  .about .about__facts b {
+    font-size: clamp(1.6rem, 2.5vw, 2.15rem);
   }
-  .about .about__film::after {
-    background: linear-gradient(rgb(31 13 10 / 0.45), transparent 18%, transparent 78%, rgb(31 13 10 / 0.75));
+  .about .about__facts li > span {
+    font-size: 0.85rem;
   }
-  .about .about__copy {
-    max-width: 36rem;
+  .about .about__scene {
+    height: calc(390 * var(--u));
+    margin-top: 0.5rem;
   }
-  .about .display-sub {
+  .about .about__art {
+    left: calc(var(--X) * var(--u));
+    bottom: calc(var(--B) * var(--u));
+    width: calc(var(--W, calc(var(--H) * var(--a, 1))) * var(--u));
+    height: calc(var(--H) * var(--u));
+  }
+  .about .about__art.is-wide {
     display: block;
-    margin: 0.6rem 0 0;
-    font-size: clamp(1.25rem, 1.9vw, 1.6rem);
   }
-  .about .lead {
-    font-size: 1.15rem;
+  .about .about__art--gate b {
+    font-size: calc(30 * var(--u));
+  }
+  .about .about__art--gate small {
+    font-size: calc(13 * var(--u));
+  }
+  .about[data-i='0'] {
+    --fx: 221;
+    --fw: 125;
+  }
+  .about[data-i='1'] {
+    --fx: 470;
+    --fw: 374;
+  }
+  .about[data-i='2'] {
+    --fx: 720;
+    --fw: 624;
+  }
+  .about[data-i='3'] {
+    --fx: 970;
+    --fw: 874;
+  }
+  .about[data-i='4'] {
+    --fx: 1219;
+    --fw: 1248;
+  }
+  .about .about__years {
+    height: 5.4rem;
+  }
+  .about .about__years::before,
+  .about .about__years::after {
+    left: calc(96 * var(--u));
+  }
+  .about .about__years::before {
+    right: calc(96 * var(--u));
+  }
+  .about .about__years li {
+    top: -24px;
+    left: calc(var(--X) * var(--u));
+  }
+  .about .about__dot {
+    width: 48px;
+    height: 48px;
+  }
+  .about .about__dot::before {
+    width: 18px;
+    height: 18px;
+  }
+  .about .about__years .is-on .about__dot::before {
+    width: 24px;
+    height: 24px;
+    box-shadow: 0 0 0 8px rgb(240 182 47 / 0.32);
+  }
+  .about .about__years b {
+    margin-top: -6px;
+    font-size: clamp(1.1rem, 1.7vw, 1.5rem);
+  }
+  .about .about__short {
+    display: block;
+    margin-top: 0.1rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .about .about__years button:not(.is-on, .is-past) b,
+  .about .about__years button:not(.is-on, .is-past) .about__short {
+    color: #6e5242;
+  }
+  .about .about__years .is-past b {
+    color: var(--maroon);
+  }
+  .about .about__years .is-on .about__short {
+    color: var(--ink);
+  }
+  .about .about__fact {
+    display: none;
+  }
+  .about .about__land {
+    padding-bottom: 1.9rem;
+  }
+  .about .about__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin: 0.5rem 0 0;
+    padding-inline: calc(96 * var(--u));
+  }
+  .about .about__since {
+    font-size: 1.3rem;
+    white-space: nowrap;
+  }
+  .about .about__org b {
+    white-space: nowrap;
+  }
+  .about .about__since small {
+    display: inline;
+    margin-left: 0.8rem;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--body);
+  }
+  .about .about__actions {
+    gap: 1rem;
+    margin-top: 0;
+  }
+  .about .about__toggle {
+    order: 0;
+  }
+}
+
+/* From 1024px: the heading on the left, the numbers on the right, as on the canvas */
+@media (min-width: 1024px) {
+  .about .about__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2.5rem;
+  }
+  .about .about__facts {
+    flex: none;
+    margin: 0 0 0.4rem;
+  }
+  .about .about__facts li:last-child {
+    padding-right: 0;
   }
 }
