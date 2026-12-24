@@ -83,3 +83,27 @@ test.describe('enquiry form', () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 });
+
+for (const path of ['/', '/register/']) {
+  test(`the two-step registration form works on ${path}`, async ({ page }) => {
+    const sent: Record<string, string>[] = [];
+    await page.route('**/api/enquiry', (route) => {
+      sent.push(route.request().postDataJSON());
+      return route.fulfill({ json: { ok: true } });
+    });
+    await page.goto(path);
+    const box = page.locator('[data-register]');
+    await box.getByRole('button', { name: 'Next' }).click();
+    await expect(box.getByLabel('Phone')).toHaveAttribute('aria-invalid', 'true');
+    await box.getByLabel('Phone').fill('98765 43210');
+    await box.getByLabel('Name').fill('Asha');
+    await box.getByRole('button', { name: 'Next' }).click();
+    await box.locator('label.join-chip', { hasText: 'Artist' }).click();
+    await box.getByRole('button', { name: 'Finish registration' }).click();
+    await expect(box.getByText('You are registered')).toBeVisible();
+    expect(sent.map((s) => [s['form'], s['phone'], s['name'], s['role']])).toEqual([
+      ['register-1', '98765 43210', 'Asha', undefined],
+      ['register-2', '98765 43210', 'Asha', 'Artist'],
+    ]);
+  });
+}

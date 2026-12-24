@@ -23,7 +23,13 @@ function spreadsheet(secret: string | null = 's3cret') {
   const wrap = (name: string) => ({
     appendRow: (row: unknown[]) => tabs[name]!.push(row),
     setFrozenRows: () => {},
-    getRange: () => ({ setFontWeight: () => {}, setNumberFormat: () => {} }),
+    /* Like Sheets, reading a cell back drops the leading apostrophe. */
+    getDataRange: () => ({ getValues: () => tabs[name]!.map((row) => row.map((v) => (typeof v === 'string' ? v.replace(/^'/, '') : v))) }),
+    getRange: (row: number | string, column = 1) => ({
+      setFontWeight: () => {},
+      setNumberFormat: () => {},
+      setValues: ([values]: unknown[][]) => tabs[name]![Number(row) - 1]!.splice(column - 1, values!.length, ...values!),
+    }),
   });
   const book = {
     getSheetByName: (name: string) => (tabs[name] ? wrap(name) : null),
@@ -52,9 +58,8 @@ describe('form labels', () => {
   it('every form on the site sends its own label', () => {
     const pages = {
       join: 'src/pages/join.astro',
-      'find-us': 'src/components/Location.astro',
-      'register-1': 'src/pages/register.astro',
-      'register-2': 'src/pages/register.astro',
+      'register-1': 'src/components/RegisterForm.astro',
+      'register-2': 'src/components/RegisterForm.astro',
       feedback: 'src/pages/feedback.astro',
     };
     for (const [id, path] of Object.entries(pages)) expect(read(path)).toContain(`name="form" value="${id}"`);
@@ -74,7 +79,7 @@ describe('saveEnquiry with the spreadsheet script', () => {
     expect(Object.fromEntries(Object.entries(tabs).map(([name, rows]) => [name, rows.length]))).toEqual({
       'Join the Mahotsav': 2,
       'Register Interest': 2,
-      Registrations: 3,
+      Registrations: 2,
       Feedback: 2,
       'Other Enquiries': 2,
     });
@@ -89,6 +94,26 @@ describe('saveEnquiry with the spreadsheet script', () => {
     expect(row![head!.indexOf('Step')]).toBe("'Step 1");
     expect(row![head!.indexOf('Joining as')]).toBe('');
     expect(tabs['Feedback']![1]![tabs['Feedback']![0]!.indexOf('Rating')]).toBe("'5");
+  });
+
+  it('step 2 fills in the same person’s step 1 row, and only that one', async () => {
+    const { tabs, fetcher } = spreadsheet();
+    const send = (step: 'register-1' | 'register-2', name: string, message = '') =>
+      saveEnquiry({ ...enquiry, name, message }, step, config, fetcher);
+    await send('register-1', 'Asha');
+    await send('register-1', 'Ravi');
+    const received = (tabs['Registrations']![1]![0] = new Date(0));
+    await send('register-2', 'Asha', 'Namaste');
+    const rows = () => tabs['Registrations']!.slice(1).map((r) => [r[1], r[2], r.at(-1)]);
+    expect(rows()).toEqual([
+      ["'Step 2", "'Asha", "'Namaste"],
+      ["'Step 1", "'Ravi", ''],
+    ]);
+    expect(tabs['Registrations']![1]![0]).toBe(received);
+    /* Nobody waiting under that name: a new row, and the finished one stays as it was. */
+    await send('register-2', 'Asha', 'Again');
+    expect(rows()).toHaveLength(3);
+    expect(rows()[0]).toEqual(["'Step 2", "'Asha", "'Namaste"]);
   });
 
   it('stores phones and formulas as plain text', async () => {

@@ -1,5 +1,5 @@
 /* Find Us (#location), kept short: head on one row, a pink contact strip (tone-0), then the map (tone-2
-   green) and the registration form (tone-1 gold) side by side. The tones live in sections.css. The wall
+   green) and the registration form side by side. The tones live in sections.css. The wall
    keeps the section's own plain tint. Selectors start with
    "main .location" (or "main .loc-") so they win over the section colours in sections.css. */
 
@@ -202,88 +202,15 @@ main .loc-map iframe {
   border: 0;
 }
 
-/* Registration form: a short lead under the title, light fields with plain labels, a star on the two
-   required ones (name and phone), and the note and button on the last row. One column on phones, two
-   from 480px. The focus ring is dark, as the leaf gold would hide a gold one. */
-main .loc-form__head {
-  display: grid;
-  gap: 0.35rem;
+/* The registration form (RegisterForm.astro) keeps its own look from qr-pages.css; the shell only loses its tint. */
+main .loc-register {
+  min-width: 0;
+  padding-top: 0.75rem;
+  background: none;
 }
-main .loc-form__lead {
-  margin: 0;
-  font-size: 0.95rem;
-  line-height: 1.45;
-  color: var(--c-sub);
-}
-main .loc-form {
-  display: grid;
-  gap: 0.85rem 0.75rem;
-}
-main .loc-form .field {
-  gap: 0.3rem;
-}
-main .loc-form .field label {
-  color: var(--c-fg);
-  font-size: 0.85rem;
-}
-main .loc-form .field__req {
-  color: #7a0f1f;
-}
-main .loc-form .field input,
-main .loc-form .field select {
-  border-color: rgb(42 21 18 / 0.14);
-  background-color: #fffdf8; /* the colour only: the select keeps its arrow (base.css) */
-  color: #2a1512;
-}
-main .loc-form .field input:focus-visible,
-main .loc-form .field select:focus-visible {
-  outline-color: #2a1512;
-  border-color: #2a1512;
-}
-main .loc-form .field [aria-invalid='true'] {
-  border-color: #7a0f1f;
-}
-main .loc-form .field__error {
-  font-size: 0.8rem;
-  color: #7a0f1f;
-}
-main .loc-form__send {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem 1rem;
-  margin-top: 0.15rem;
-}
-main .loc-form__req {
-  margin: 0;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--c-sub);
-}
-main .loc-form__send .loc-card__btn {
-  flex: 1 1 100%;
-  min-height: 3.1rem;
-  font-size: 1rem;
-}
-main .loc-form .enquiry__status {
-  margin: 0;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--c-fg);
-}
-main .loc-form .enquiry__status:empty {
-  display: none;
-}
-
-@media (min-width: 480px) {
-  main .loc-form {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  main .loc-form__send .loc-card__btn {
-    flex: 0 0 auto;
-    padding-inline: 1.6rem;
-  }
+main .loc-register > .loc-card__title {
+  margin-bottom: 0.85rem;
+  color: var(--text);
 }
 
 @media (prefers-reduced-motion: reduce) {

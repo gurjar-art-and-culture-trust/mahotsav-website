@@ -18,11 +18,12 @@ interface Props {
   heading: string;
   lead: string;
   tone: 'pink' | 'green' | 'gold' | 'sky';
+  ogImage?: { src: string; alt: string };
 }
-const { title, description, kicker, kickerHi, heading, lead, tone } = Astro.props;
+const { title, description, kicker, kickerHi, heading, lead, tone, ogImage } = Astro.props;
 ---
 
-<Base title={title} description={description} loader={false}>
+<Base title={title} description={description} loader={false} ogImage={ogImage}>
   <Header slot="header" home={false} />
   <div class:list={['qp', `qp--${tone}`]}>
     <header class="qp__band">

@@ -5,7 +5,7 @@ import type { Enquiry } from './enquiry';
 /* The hidden "form" field of each form, and the tab its rows go to. */
 export const FORMS = {
   join: 'Join the Mahotsav',
-  'find-us': 'Register Interest',
+  'find-us': 'Register Interest', // the older Find Us form, for pages still open in someone's browser
   'register-1': 'Registrations',
   'register-2': 'Registrations',
   feedback: 'Feedback',
@@ -17,7 +17,8 @@ export type FormId = keyof typeof FORMS;
 export const formId = (value: unknown): FormId =>
   typeof value === 'string' && Object.hasOwn(FORMS, value) ? (value as FormId) : 'enquiry';
 
-/* /register sends a row at each step, so someone who stops after the first is still saved. */
+/* /register sends at each step, so someone who stops after the first is still saved. The spreadsheet script
+   puts step 2 in that person's step 1 row. */
 const STEPS: Partial<Record<FormId, string>> = { 'register-1': 'Step 1', 'register-2': 'Step 2' };
 
 export interface SheetConfig {

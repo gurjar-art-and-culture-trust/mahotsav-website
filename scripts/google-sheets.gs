@@ -43,7 +43,10 @@ function doPost(e) {
     var row = TABS[data.sheet].map(function (column) {
       return asText(data[column[1]]);
     });
-    tab(data.sheet).appendRow([new Date()].concat(row));
+    var sheet = tab(data.sheet);
+    var started = data.step ? unfinishedRow(sheet, data) : 0;
+    if (started) sheet.getRange(started, 2, 1, row.length).setValues([row]);
+    else sheet.appendRow([new Date()].concat(row));
     SpreadsheetApp.flush();
     return answer({ ok: true });
   } catch (error) {
@@ -51,6 +54,30 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/**
+ * The row where this person did step 1 and has not finished, or 0. Matching the name and city as well as the
+ * phone keeps a family that registers from one phone on separate rows; finished rows are never touched.
+ */
+function unfinishedRow(sheet, data) {
+  var rows = sheet.getDataRange().getValues();
+  var at = function (heading) {
+    return rows[0].indexOf(heading);
+  };
+  var same = function (row, heading, value) {
+    return String(row[at(heading)]) === String(value || '');
+  };
+  for (var i = rows.length - 1; i > 0; i--) {
+    if (
+      same(rows[i], 'Step', 'Step 1') &&
+      same(rows[i], 'Phone', data.phone) &&
+      same(rows[i], 'Name', data.name) &&
+      same(rows[i], 'City / State', data.city)
+    )
+      return i + 1;
+  }
+  return 0;
 }
 
 /** A leading apostrophe makes Sheets keep the value as plain text: "+91..." and "=..." are never run as formulas. */
