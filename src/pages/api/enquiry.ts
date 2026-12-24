@@ -4,7 +4,7 @@
 import type { APIRoute } from 'astro';
 import { getSecret } from 'astro:env/server';
 import { SECTIONS, EVENT } from '../../data/site';
-import { checkEnquiry, sendEnquiry, DEFAULT_FROM, DEFAULT_TO } from '../../lib/enquiry';
+import { checkEnquiry, fromThisSite, sendEnquiry, DEFAULT_FROM, DEFAULT_TO } from '../../lib/enquiry';
 import { deliver, formId, saveEnquiry } from '../../lib/sheets';
 
 export const prerender = false;
@@ -22,8 +22,7 @@ export const POST: APIRoute = async ({ request }) => {
   const failed = `${SECTIONS.enquiry.failed} (${EVENT.email})`;
 
   /* Only this site's own pages may post here. */
-  const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== new URL(request.url).host) return reply(403, { ok: false }, failed);
+  if (!fromThisSite(request.headers)) return reply(403, { ok: false }, failed);
 
   let input: Record<string, unknown>;
   try {

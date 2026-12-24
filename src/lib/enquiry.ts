@@ -43,6 +43,14 @@ const PHONE = /^\+?[\d\s()-]{7,}$/;
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const line = (v: unknown) => text(v).replace(/\s+/g, ' ');
 
+/* True when a browser sent the form from one of this site's own pages (or sent no Origin at all). It reads the
+   Host header, not request.url: on Vercel, Astro puts "localhost" in the URL, which refused every real visitor. */
+export function fromThisSite(headers: Headers) {
+  const origin = headers.get('origin');
+  if (!origin) return true;
+  return URL.canParse(origin) && new URL(origin).host === headers.get('host');
+}
+
 export function checkEnquiry(input: Record<string, unknown>): Checked {
   /* The hidden "website" field is a trap for bots: people never see it. */
   if (text(input['website'])) return { ok: false, spam: true, errors: {} };
