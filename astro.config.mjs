@@ -20,6 +20,8 @@ export default defineConfig({
     schema: {
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       ENQUIRY_TO: envField.string({ context: 'server', access: 'secret', optional: true }),
+      SHEETS_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      SHEETS_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
       ENQUIRY_FROM: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },

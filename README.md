@@ -64,13 +64,32 @@ and long-term caching. Set `SITE_URL` if the site is not served from `https://gu
 The enquiry form posts to `/api/enquiry`, which emails it through [Resend](https://resend.com) with the visitor's
 address as Reply-To. Set these environment variables in the Vercel project:
 
-| Variable         | Required | Default                                                  |
-| ---------------- | -------- | -------------------------------------------------------- |
-| `RESEND_API_KEY` | yes      | none: without it the form says it failed                 |
-| `ENQUIRY_TO`     | no       | `gurjarmahotsav@gmail.com`                               |
-| `ENQUIRY_FROM`   | no       | `Gurjar Mahotsav <support@gurjarartandculturetrust.com>` |
+| Variable         | Required   | Default                                                  |
+| ---------------- | ---------- | -------------------------------------------------------- |
+| `RESEND_API_KEY` | yes        | none: without it the form says it failed                 |
+| `ENQUIRY_TO`     | no         | `gurjarmahotsav@gmail.com`                               |
+| `SHEETS_URL`     | for Sheets | none: enquiries are only emailed                         |
+| `SHEETS_SECRET`  | for Sheets | none: enquiries are only emailed                         |
+| `ENQUIRY_FROM`   | no         | `Gurjar Mahotsav <support@gurjarartandculturetrust.com>` |
 
 The sender must be on a domain verified in Resend. `gurjarartandculturetrust.com` is the verified domain, so mail goes
 out from `support@gurjarartandculturetrust.com`; `ENQUIRY_FROM` can change it to another address on that domain.
+
+### Google Sheets
+
+Every form is also saved to one Google spreadsheet, each in its own tab: **Join the Mahotsav** (`/join`), **Register
+Interest** (the card in Find Us), **Registrations** (`/register`, one row per step) and **Feedback** (`/feedback`).
+**Other Enquiries** catches anything without a known form label. The visitor sees "Thank you" if the email or the
+sheet worked; a failure of either is in the Vercel function logs.
+
+1. Create a blank spreadsheet in the Google account that should own the data. It can stay private.
+2. Open **Extensions > Apps Script**, replace the sample code with `scripts/google-sheets.gs`, and save.
+3. Pick `setup` in the toolbar and press **Run**. Allow access when Google asks. The tabs appear, and the
+   Execution log shows a `SHEETS_SECRET=...` line.
+4. **Deploy > New deployment > Web app**. Execute as **Me**, who has access **Anyone**. Copy the URL ending in `/exec`.
+   ("Anyone" lets the website reach the script; it rejects every request without the secret.)
+5. Set `SHEETS_URL` (the `/exec` URL) and `SHEETS_SECRET` in Vercel, then redeploy.
+
+After editing the script, use **Deploy > Manage deployments > Edit > New version** so the URL stays the same.
 
 For local testing, put the variables in a `.env` file (never committed).
