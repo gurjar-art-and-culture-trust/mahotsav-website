@@ -25,3 +25,11 @@ for (const path of PAGES) {
     expect(blocked).toEqual([]);
   });
 }
+
+test('Tag Manager is allowed by the live CSP and stays off away from the live domain', async ({ page }) => {
+  expect(csp).toMatch(/script-src [^;]*https:\/\/www\.googletagmanager\.com/);
+  expect(csp).toMatch(/connect-src [^;]*https:\/\/\*\.google-analytics\.com/);
+  await page.goto('/');
+  await expect(page.locator('meta[name="google-site-verification"]')).toHaveCount(1);
+  await expect(page.locator('script[src*="googletagmanager"]')).toHaveCount(0);
+});

@@ -47,6 +47,7 @@ const ogUrl = new URL(og.src, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="google-site-verification" content="t-QIs4Ca8BXkelNW3EsfNhpfrhXKV_OVq6L0ZHghlYs" />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#26301a" />
     {[muktaLatin400, muktaLatin700, muktaLatin800, martelLatin400, kalamLatin700].map((href) => (
@@ -93,6 +94,7 @@ const ogUrl = new URL(og.src, Astro.site);
     <slot name="footer" />
     <script>
       import '../scripts/main';
+      import '../scripts/analytics';
     </script>
   </body>
 </html>
