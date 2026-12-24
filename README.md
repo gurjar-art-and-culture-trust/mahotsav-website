@@ -59,6 +59,11 @@ The site is built for **Vercel**. Every page is prerendered as static HTML; the 
 `src/pages/api/enquiry.ts`, which becomes a Vercel function. `vercel.json` sets the security headers (CSP, HSTS)
 and long-term caching. Set `SITE_URL` if the site is not served from `https://gurjarmahotsav.com`.
 
+### Analytics
+
+`src/scripts/analytics.ts` loads Google Tag Manager on gurjarmahotsav.com only. A new tag added in Tag Manager that loads
+from another domain is blocked until that domain is added to the CSP in `vercel.json`.
+
 ### Enquiry form (Resend)
 
 The enquiry form posts to `/api/enquiry`, which emails it through [Resend](https://resend.com) with the visitor's
