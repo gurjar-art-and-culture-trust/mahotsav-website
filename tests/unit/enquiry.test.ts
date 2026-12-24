@@ -1,5 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
-import { checkEnquiry, enquiryEmail, sendEnquiry, whatsappNumber, DEFAULT_FROM, DEFAULT_TO, type Enquiry } from '../../src/lib/enquiry';
+import {
+  checkEnquiry,
+  fromThisSite,
+  enquiryEmail,
+  sendEnquiry,
+  whatsappNumber,
+  DEFAULT_FROM,
+  DEFAULT_TO,
+  type Enquiry,
+} from '../../src/lib/enquiry';
 
 const good = {
   name: ' Asha  Gurjar ',
@@ -158,5 +167,20 @@ describe('sendEnquiry', () => {
   it('throws when Resend refuses', async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response('bad key', { status: 401 }));
     await expect(sendEnquiry(tidy, { apiKey: 'x', to: DEFAULT_TO, from: DEFAULT_FROM }, fetcher)).rejects.toThrow('401');
+  });
+});
+
+describe('fromThisSite', () => {
+  const from = (origin: string | null, host = 'www.gurjarmahotsav.com') =>
+    fromThisSite(new Headers({ host, ...(origin === null ? {} : { origin }) }));
+
+  it('accepts the address the visitor is on, live, preview or local', () => {
+    expect(from('https://www.gurjarmahotsav.com')).toBe(true);
+    expect(from('http://localhost:4322', 'localhost:4322')).toBe(true);
+    expect(from(null)).toBe(true);
+  });
+
+  it('refuses other sites, localhost on the live site, and opaque origins', () => {
+    for (const o of ['https://evil.example', 'https://localhost', 'null']) expect(from(o)).toBe(false);
   });
 });
