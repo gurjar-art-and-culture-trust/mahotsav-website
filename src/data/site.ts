@@ -31,6 +31,7 @@ export const META = {
   // GM <meta name="description">
   description:
     'Gurjar Mahotsav 2026 — 25, 26 & 27 December at Surajkund Mela Ground, Faridabad. A celebration of Gurjar art, culture, history and heritage.',
+  ogImage: { src: '/og/home.jpg', alt: 'Gurjar Mahotsav, 25, 26 & 27 December 2026, Surajkund Mela Ground, Faridabad' },
 } as const;
 
 export const HERO = {
@@ -182,9 +183,6 @@ export const SECTIONS = {
     button: 'Get Directions', // GM
     contactTitle: 'Contact details', // UI
     mapTitle: 'Find the ground', // UI
-    formTitle: 'Register your interest', // UI
-    formLead: 'Leave your name and number, and the team will call you back.', // UI
-    formButton: 'Register', // UI
   },
   /* Words shared by the enquiry forms (/join and the Find Us card): kicker and title are the Join section's own words. */
   enquiry: {
@@ -244,6 +242,7 @@ export const TRUST = {
 export const QR_PAGES = {
   register: {
     path: '/register',
+    ogImage: { src: '/og/register.jpg', alt: 'Register for Gurjar Mahotsav 2026, 25, 26 & 27 December, Surajkund Mela Ground, Faridabad' },
     kicker: 'Register', // UI
     kickerHi: 'पंजीकरण',
     title: 'Register for Gurjar Mahotsav 2026', // UI

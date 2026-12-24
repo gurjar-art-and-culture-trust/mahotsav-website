@@ -1,13 +1,11 @@
 ---
-/* Find Us, kept short: a pink strip with the contact details across the top, then the map (green) and a
-   short registration form (gold) side by side. The form sends to the same /api/enquiry as the enquiry
-   pop-up (main.ts wires both). Card colours are the leaf tones in sections.css. */
+/* Find Us, kept short: a pink strip with the contact details across the top, then the map (green) and the
+   two-step form from /register side by side. Card colours are the leaf tones in sections.css. */
 import Icon from './Icon.astro';
-import { SECTIONS, EVENT, TRUST } from '../data/site';
-import { LIMITS, ROLES } from '../lib/enquiry';
+import RegisterForm from './RegisterForm.astro';
+import { SECTIONS, EVENT, TRUST, QR_PAGES } from '../data/site';
 import '../styles/location.css';
 const s = SECTIONS.location;
-const e = SECTIONS.enquiry;
 ---
 
 <section class="section location" id="location" aria-labelledby="location-title">
@@ -87,72 +85,10 @@ const e = SECTIONS.enquiry;
         </div>
       </article>
 
-      <article class="loc-card loc-card--form tone-1 reveal" aria-labelledby="loc-form-title" style="--d: 0.2s">
-        <div class="loc-form__head">
-          <h3 id="loc-form-title" class="loc-card__title">
-            {s.formTitle}
-          </h3>
-          <p class="loc-form__lead">{s.formLead}</p>
-        </div>
-        <form
-          class="loc-form"
-          method="post"
-          action="/api/enquiry"
-          data-enquiry
-          data-sent={e.sent}
-          data-failed={`${e.failed} (${EVENT.email})`}
-          novalidate
-        >
-          <input type="hidden" name="form" value="find-us" />
-          <div class="field">
-            <label for="reg-name">
-              Full name{' '}
-              <span class="field__req" aria-hidden="true">
-                *
-              </span>
-            </label>
-            <input id="reg-name" name="name" type="text" autocomplete="name" required maxlength={LIMITS.name} />
-          </div>
-          <div class="field">
-            <label for="reg-phone">
-              Phone{' '}
-              <span class="field__req" aria-hidden="true">
-                *
-              </span>
-            </label>
-            <input id="reg-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required maxlength={LIMITS.phone} />
-          </div>
-          <div class="field">
-            <label for="reg-email">Email</label>
-            <input id="reg-email" name="email" type="email" autocomplete="email" maxlength={LIMITS.email} />
-          </div>
-          <div class="field">
-            <label for="reg-city">City / State</label>
-            <input id="reg-city" name="city" type="text" autocomplete="address-level2" maxlength={LIMITS.city} />
-          </div>
-          <div class="field field--wide">
-            <label for="reg-role">Join as</label>
-            <select id="reg-role" name="role">
-              <option value="">Choose one</option>
-              {ROLES.map((r) => (
-                <option value={r}>{r}</option>
-              ))}
-            </select>
-          </div>
-          <!-- Spam trap: hidden from people and screen readers, bots fill it in. -->
-          <div class="field--trap" aria-hidden="true">
-            <label for="reg-website">Website</label>
-            <input id="reg-website" name="website" type="text" tabindex="-1" autocomplete="off" />
-          </div>
-          <div class="loc-form__send field--wide">
-            <p class="loc-form__req">{e.required}</p>
-            <button class="loc-card__btn" type="submit">
-              {s.formButton} <Icon name="arrow" />
-            </button>
-          </div>
-          <p class="enquiry__status field--wide" role="status" aria-live="polite" data-enquiry-status></p>
-        </form>
-      </article>
+      <div class="qp loc-register reveal" style="--d: 0.2s">
+        <h3 class="loc-card__title">{QR_PAGES.register.title}</h3>
+        <RegisterForm heading="h4" />
+      </div>
     </div>
   </div>
 </section>

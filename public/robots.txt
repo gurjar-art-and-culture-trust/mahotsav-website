@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://gurjarmahotsav.com/sitemap-index.xml
+Sitemap: https://www.gurjarmahotsav.com/sitemap-index.xml

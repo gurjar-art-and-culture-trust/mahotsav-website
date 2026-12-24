@@ -1,4 +1,4 @@
-/* Every form that posts to /api/enquiry: the Find Us card, /join, /register (both steps) and /feedback.
+/* Every form that posts to /api/enquiry: /join, the registration form (both steps) and /feedback.
    Checks the fields in place with the same rules as the server, shows errors under each field, and sends
    without leaving the page. Forms marked data-enquiry are wired by main.ts with the defaults; /register
    wires its two steps itself, with `onSent` / `onFailed` to move on to step 2 either way. */

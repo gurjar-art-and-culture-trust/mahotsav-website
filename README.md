@@ -57,7 +57,8 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, unit tests, the build, HT
 
 The site is built for **Vercel**. Every page is prerendered as static HTML; the only server code is
 `src/pages/api/enquiry.ts`, which becomes a Vercel function. `vercel.json` sets the security headers (CSP, HSTS)
-and long-term caching. Set `SITE_URL` if the site is not served from `https://gurjarmahotsav.com`.
+and long-term caching. Set `SITE_URL` if the site is not served from `https://www.gurjarmahotsav.com`. The sitemap is made at
+build time: `/sitemap-index.xml` (`/sitemap.xml` redirects to it). Share images are drawn by `node scripts/og-images.mjs`.
 
 ### Analytics
 
@@ -82,9 +83,9 @@ out from `support@gurjarartandculturetrust.com`; `ENQUIRY_FROM` can change it to
 
 ### Google Sheets
 
-Every form is also saved to one Google spreadsheet, each in its own tab: **Join the Mahotsav** (`/join`), **Register
-Interest** (the card in Find Us), **Registrations** (`/register`, one row per step) and **Feedback** (`/feedback`).
-**Other Enquiries** catches anything without a known form label. The visitor sees "Thank you" if the email or the
+Every form is also saved to one Google spreadsheet, each in its own tab: **Join the Mahotsav** (`/join`), **Registrations**
+(`/register` and the same form in the homepage's Find Us section, one row per person: step 2 fills in their step 1 row) and **Feedback** (`/feedback`).
+**Register Interest** holds entries from an older Find Us form. **Other Enquiries** catches anything without a known form label. The visitor sees "Thank you" if the email or the
 sheet worked; a failure of either is in the Vercel function logs.
 
 1. Create a blank spreadsheet in the Google account that should own the data. It can stay private.

@@ -5,7 +5,7 @@ import vercel from '@astrojs/vercel';
 
 /* Every page is prerendered (static). Only src/pages/api/enquiry.ts runs on demand, as a Vercel function. */
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'https://gurjarmahotsav.com',
+  site: process.env.SITE_URL ?? 'https://www.gurjarmahotsav.com',
   adapter: vercel(),
   integrations: [sitemap()],
   build: { inlineStylesheets: 'always', format: 'directory' },

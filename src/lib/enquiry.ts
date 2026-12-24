@@ -1,8 +1,8 @@
 /* Enquiry form: validation, the email it becomes, and sending it through Resend's REST API.
    Shared by every form that posts to /api/enquiry (fields, limits, roles) and the endpoint itself; no browser
    or server globals here. A hidden `form` field says which form sent it:
-   - enquiry: /join and the Find Us card. Name and phone required.
-   - register-1: /register step 1 (phone, name, city). Phone required. Sent the moment "Next" is pressed, so
+   - enquiry: /join. Name and phone required.
+   - register-1: /register and homepage step 1 (phone, name, city). Phone required. Sent the moment "Next" is pressed, so
      the team has the number even if the visitor never finishes step 2.
    - register-2: /register step 2, the same person's fuller details (it repeats step 1's fields). Phone required.
    - feedback: /feedback. A 1–5 rating is required; name and phone are optional. */
