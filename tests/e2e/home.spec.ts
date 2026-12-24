@@ -18,12 +18,17 @@ test.describe('home page', () => {
   });
 
   test('the hero deck has a card for each of the eight stages, and a side card comes to the front when tapped', async ({ page }) => {
+    /* Reduced motion holds the deck still. Otherwise it moves on by itself: the test browser cannot play the
+       mp4 reels, and a reel that fails gives way to the next. */
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     const fan = page.locator('.reels-hero__fan');
     await expect(fan.locator('[data-reel]')).toHaveCount(8);
-    const next = fan.locator('[data-reel][data-slot="1"] [data-go]');
-    const to = await next.getAttribute('data-go');
-    await next.click();
+    const to = await fan.locator('[data-reel][data-slot="1"] [data-go]').getAttribute('data-go');
+    const next = fan.locator(`[data-go="${to}"]`);
+    /* On a phone the front card covers the middle of a side card: tap the part that shows. */
+    const box = (await next.boundingBox())!;
+    await next.click({ position: { x: box.width * 0.75, y: box.height / 2 } });
     await expect(fan.locator('[data-reel][data-slot="0"] [data-go]')).toHaveAttribute('data-go', to!);
     await expect(page).toHaveURL(/\/$/);
   });
