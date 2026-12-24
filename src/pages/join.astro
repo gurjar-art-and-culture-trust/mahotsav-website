@@ -59,6 +59,7 @@ const e = SECTIONS.enquiry;
         data-failed={`${e.failed} (${EVENT.email})`}
         novalidate
       >
+        <input type="hidden" name="form" value="join" />
         <fieldset class="join-roles" id="join-role" data-group="role">
           <legend class="join-form__h">
             <span class="join-form__step" aria-hidden="true">

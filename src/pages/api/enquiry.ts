@@ -1,9 +1,11 @@
-/* POST /api/enquiry: checks the form and emails it to the Mahotsav inbox through Resend.
+/* POST /api/enquiry: checks the form and emails it to the Mahotsav inbox through Resend and
+   saves it to the Google spreadsheet.
    Answers JSON to the page's script, or a short HTML page when the form was sent without JS. */
 import type { APIRoute } from 'astro';
 import { getSecret } from 'astro:env/server';
 import { SECTIONS, EVENT } from '../../data/site';
 import { checkEnquiry, sendEnquiry, DEFAULT_FROM, DEFAULT_TO } from '../../lib/enquiry';
+import { deliver, formId, saveEnquiry } from '../../lib/sheets';
 
 export const prerender = false;
 
@@ -37,20 +39,22 @@ export const POST: APIRoute = async ({ request }) => {
   if (!checked.ok && checked.spam) return reply(200, { ok: true }, SECTIONS.enquiry.sent);
   if (!checked.ok) return reply(422, { ok: false, errors: checked.errors }, Object.values(checked.errors).join(' '));
 
+  const deliveries: Record<string, Promise<void>> = {};
   const apiKey = getSecret('RESEND_API_KEY');
-  if (!apiKey) {
-    console.error('Enquiry not sent: RESEND_API_KEY is not set.');
-    return reply(503, { ok: false }, failed);
-  }
-  try {
-    await sendEnquiry(checked.enquiry, {
+  if (apiKey) {
+    deliveries['email'] = sendEnquiry(checked.enquiry, {
       apiKey,
       to: getSecret('ENQUIRY_TO') ?? DEFAULT_TO,
       from: getSecret('ENQUIRY_FROM') ?? DEFAULT_FROM,
     });
-  } catch (error) {
-    console.error('Enquiry not sent:', error);
-    return reply(502, { ok: false }, failed);
-  }
+  } else console.error('Enquiry not emailed: RESEND_API_KEY is not set.');
+
+  const url = getSecret('SHEETS_URL');
+  const secret = getSecret('SHEETS_SECRET');
+  if (url && secret) deliveries['Google Sheets'] = saveEnquiry(checked.enquiry, formId(input['form']), { url, secret });
+  else console.error('Enquiry not saved to Google Sheets: SHEETS_URL or SHEETS_SECRET is not set.');
+
+  if (!Object.keys(deliveries).length) return reply(503, { ok: false }, failed);
+  if (!(await deliver(deliveries, console.error))) return reply(502, { ok: false }, failed);
   return reply(200, { ok: true }, SECTIONS.enquiry.sent);
 };
