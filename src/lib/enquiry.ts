@@ -2,46 +2,89 @@
    Shared by every form that posts to /api/enquiry (fields, limits, roles) and the endpoint itself; no browser
    or server globals here. A hidden `form` field says which form sent it:
    - enquiry: /join. Name and phone required.
-   - register-1: /register and homepage step 1 (phone, name, city). Phone required. Sent the moment "Next" is pressed, so
-     the team has the number even if the visitor never finishes step 2.
-   - register-2: /register step 2, the same person's fuller details (it repeats step 1's fields). Phone required.
+   - register-1: /register and homepage step 1 (name, gotra, phone, city, field of work). Phone required. Sent the
+     moment "Register" is pressed, so the team has the number even if the visitor never finishes step 2.
+   - register-2: /register step 2, the same person's fuller details (it repeats step 1's fields), with every role
+     they ticked ("Visitor, Artist"). Phone required.
    - feedback: /feedback. A 1–5 rating is required; name and phone are optional. */
 
-export const LIMITS = { name: 100, email: 200, phone: 20, city: 80, organisation: 120, message: 3000 } as const;
+export const LIMITS = { name: 100, gotra: 60, email: 200, phone: 20, city: 80, work: 80, organisation: 120, message: 3000 } as const;
 
 /* The ways to take part, as the Mahotsav site lists them ("as a visitor, volunteer, artist, exhibitor,
    institution or partner"), plus a catch-all for anything else. */
 export const ROLES = ['Visitor', 'Volunteer', 'Artist', 'Exhibitor', 'Institution', 'Partner', 'General enquiry'] as const;
 export type Role = (typeof ROLES)[number];
-/* Only the name and phone are required; an enquiry that names no role is a general one. */
+/* Only the name and phone are required; an enquiry that names no role is a general one, a registration a visitor. */
 export const DEFAULT_ROLE: Role = 'General enquiry';
+const REGISTER_ROLE: Role = 'Visitor';
 
 export const FORMS = ['enquiry', 'register-1', 'register-2', 'feedback'] as const;
 export type FormKind = (typeof FORMS)[number];
 
-export const FIELDS = ['name', 'phone', 'email', 'city', 'role', 'organisation', 'message', 'rating'] as const;
+export const FIELDS = ['name', 'gotra', 'phone', 'email', 'city', 'work', 'role', 'organisation', 'message', 'rating'] as const;
 export type Field = (typeof FIELDS)[number];
 
 export interface Enquiry {
   form: FormKind;
   name: string;
+  /** The family's gotra (registration only, optional). */
+  gotra: string;
   phone: string;
   email: string;
   city: string;
-  role: Role;
+  /** Their field of work: farming, business, student... (registration only, optional). */
+  work: string;
+  /** One of ROLES, or on registration step 2 every role ticked, joined: "Visitor, Artist". */
+  role: string;
   organisation: string;
   message: string;
   /** '1'–'5' on feedback, '' on every other form. */
   rating: string;
+  /** A registration's number (GM26-0001). Step 2 sends back the one step 1 was given; the endpoint fills it in. */
+  ref?: string;
 }
 
 export type Checked = { ok: true; enquiry: Enquiry } | { ok: false; spam?: true; errors: Partial<Record<Field, string>> };
 
 const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/;
+/** A registration number: GM26- and four to six digits from the spreadsheet, or five letters and digits made by the
+    endpoint when the spreadsheet gave none. */
+export const REF = /^GM26-[0-9A-Z]{4,6}$/;
+/* No 0/O or 1/I, so a number read out over the phone is not mistaken. */
+const REF_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export function newRef() {
+  const bytes = crypto.getRandomValues(new Uint8Array(5));
+  return `GM26-${Array.from(bytes, (b) => REF_CHARS[b % REF_CHARS.length]).join('')}`;
+}
 const PHONE = /^\+?[\d\s()-]{7,}$/;
 
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const line = (v: unknown) => text(v).replace(/\s+/g, ' ');
+
+/* A form's fields as one object. A field sent more than once (the ticked role checkboxes) keeps every value,
+   joined with ", "; Object.fromEntries would keep only the last. */
+export function formFields(data: FormData) {
+  const out: Record<string, FormDataEntryValue> = {};
+  for (const key of new Set(data.keys())) {
+    const all = data.getAll(key);
+    out[key] = all.length > 1 ? all.map(String).join(', ') : all[0]!;
+  }
+  return out;
+}
+
+/* The role(s) chosen: each must be one of ROLES. '' when any is not. */
+function roles(value: string, fallback: Role) {
+  const picked = [
+    ...new Set(
+      value
+        .split(',')
+        .map((r) => r.trim())
+        .filter(Boolean),
+    ),
+  ];
+  if (!picked.length) return fallback;
+  return picked.every((r) => (ROLES as readonly string[]).includes(r)) ? picked.join(', ') : '';
+}
 
 /* True when a browser sent the form from one of this site's own pages (or sent no Origin at all). It reads the
    Host header, not request.url: on Vercel, Astro puts "localhost" in the URL, which refused every real visitor. */
@@ -57,17 +100,23 @@ export function checkEnquiry(input: Record<string, unknown>): Checked {
   const role = line(input['role']);
   const kind = line(input['form']);
   const form: FormKind = (FORMS as readonly string[]).includes(kind) ? (kind as FormKind) : 'enquiry';
+  const registering = form === 'register-1' || form === 'register-2';
   const enquiry: Enquiry = {
     form,
     name: line(input['name']),
+    gotra: registering ? line(input['gotra']) : '',
     phone: line(input['phone']),
     email: text(input['email']),
     city: line(input['city']),
-    role: !role ? DEFAULT_ROLE : (ROLES as readonly string[]).includes(role) ? (role as Role) : ('' as Role),
+    work: registering ? line(input['work']) : '',
+    /* Only step 2 of the registration may tick several roles; the other forms pick one. */
+    role: form === 'register-2' ? roles(role, REGISTER_ROLE) : role.includes(',') ? '' : roles(role, DEFAULT_ROLE),
     organisation: line(input['organisation']),
     message: text(input['message']).replace(/\r\n?/g, '\n'),
     rating: form === 'feedback' ? line(input['rating']) : '',
   };
+  const ref = line(input['ref']).toUpperCase();
+  if (form === 'register-2' && REF.test(ref)) enquiry.ref = ref;
   const errors: Partial<Record<Field, string>> = {};
   const digits = enquiry.phone.replace(/\D/g, '').length;
   /* Only the general enquiry insists on a name; registration needs the phone; feedback can be anonymous. */
@@ -79,7 +128,9 @@ export function checkEnquiry(input: Record<string, unknown>): Checked {
   if (form === 'feedback' && !/^[1-5]$/.test(enquiry.rating)) errors.rating = 'Please pick a rating.';
   if (enquiry.email && (!EMAIL.test(enquiry.email) || enquiry.email.length > LIMITS.email))
     errors.email = 'Please enter a valid email address, or leave it empty.';
+  if (enquiry.gotra.length > LIMITS.gotra) errors.gotra = `Please keep this under ${LIMITS.gotra} characters.`;
   if (enquiry.city.length > LIMITS.city) errors.city = `Please keep this under ${LIMITS.city} characters.`;
+  if (enquiry.work.length > LIMITS.work) errors.work = `Please keep this under ${LIMITS.work} characters.`;
   if (!enquiry.role) errors.role = 'Please choose one of the listed options.';
   if (enquiry.organisation.length > LIMITS.organisation) errors.organisation = `Please keep this under ${LIMITS.organisation} characters.`;
   if (enquiry.message.length > LIMITS.message) errors.message = `Please keep your message under ${LIMITS.message} characters.`;
@@ -104,10 +155,11 @@ export function enquiryEmail(e: Enquiry, sentAt = new Date()) {
   const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ');
   const who = e.name || e.phone || 'Anonymous';
   const where = e.city ? ` (${e.city})` : '';
+  const no = e.ref ? ` · ${e.ref}` : '';
   const subjects: Record<FormKind, string> = {
     enquiry: `New enquiry: ${e.role} · ${e.name}${where}`,
-    'register-1': `New registration: ${who}${where}`,
-    'register-2': `Registration details: ${e.role} · ${who}${where}`,
+    'register-1': `New registration: ${who}${where}${no}`,
+    'register-2': `Registration details: ${e.role} · ${who}${where}${no}`,
     feedback: `Feedback ${e.rating}/5 · ${e.name || 'Anonymous'}${where}`,
   };
   const subject = oneLine(subjects[e.form]).slice(0, 140);
@@ -133,10 +185,13 @@ export function enquiryEmail(e: Enquiry, sentAt = new Date()) {
   const tel = e.phone.replace(/[^\d+]/g, '');
   const rows: [string, string, string?][] = [
     ...(e.form === 'feedback' ? ([['Rating', `${e.rating} / 5`]] as [string, string][]) : []),
+    ...(e.ref ? ([['Reg no', e.ref]] as [string, string][]) : []),
     ['Name', e.name || '—'],
+    ...(e.form === 'register-1' || e.form === 'register-2' ? ([['Gotra', e.gotra || '—']] as [string, string][]) : []),
     e.phone ? ['Phone', e.phone, `tel:${tel}`] : ['Phone', '—'],
     e.email ? ['Email', e.email, `mailto:${e.email}`] : ['Email', '—'],
     ['City / State', e.city || '—'],
+    ...(e.form === 'register-1' || e.form === 'register-2' ? ([['Field', e.work || '—']] as [string, string][]) : []),
     ...(e.form === 'feedback' || e.form === 'register-1' ? [] : ([['Joining as', e.role]] as [string, string][])),
     ...(e.form === 'feedback' || e.form === 'register-1' ? [] : ([['Organisation', e.organisation || '—']] as [string, string][])),
   ];

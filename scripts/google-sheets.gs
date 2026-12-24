@@ -2,6 +2,8 @@
  * Saves the website's forms to this spreadsheet, one tab per form.
  * Lives in the spreadsheet: Extensions > Apps Script. Setup steps are in the README ("Google Sheets").
  * Tabs and their headings are created the first time each form is used.
+ * Each registration gets a number (GM26-0001, GM26-0002, ...), shown on the visitor's success screen and ID card.
+ * A GET request answers how many people have registered, for the live counter on the website.
  */
 var PERSON = [
   ['Name', 'name'],
@@ -18,7 +20,12 @@ var DETAILS = [
 var TABS = {
   'Join the Mahotsav': PERSON.concat(DETAILS),
   'Register Interest': PERSON.concat([['Joining as', 'role']]),
-  Registrations: [['Step', 'step']].concat(PERSON, DETAILS),
+  /* New columns go on the end ("Reg no", then "Gotra" and "Field"), so rows saved before them keep their places. */
+  Registrations: [['Step', 'step']].concat(PERSON, DETAILS, [
+    ['Reg no', 'ref'],
+    ['Gotra', 'gotra'],
+    ['Field', 'work'],
+  ]),
   Feedback: [['Rating', 'rating']].concat(PERSON, [['Message', 'message']]),
   'Other Enquiries': PERSON.concat(DETAILS),
 };
@@ -40,20 +47,45 @@ function doPost(e) {
     if (!secret || data.secret !== secret) return answer({ ok: false, error: 'wrong secret' });
     if (!Object.prototype.hasOwnProperty.call(TABS, data.sheet)) return answer({ ok: false, error: 'unknown sheet' });
     lock.waitLock(8000);
+    var sheet = tab(data.sheet);
+    var started = data.step ? unfinishedRow(sheet, data) : 0;
+    /* Step 2 keeps the number step 1 was given (the website sends it back as well). */
+    var numbered = data.sheet === 'Registrations';
+    if (numbered) data.ref = (started && refAt(sheet, started)) || (REF.test(data.ref || '') ? data.ref : nextRef(sheet));
     var row = TABS[data.sheet].map(function (column) {
       return asText(data[column[1]]);
     });
-    var sheet = tab(data.sheet);
-    var started = data.step ? unfinishedRow(sheet, data) : 0;
     if (started) sheet.getRange(started, 2, 1, row.length).setValues([row]);
     else sheet.appendRow([new Date()].concat(row));
     SpreadsheetApp.flush();
-    return answer({ ok: true });
+    return answer(numbered ? { ok: true, ref: data.ref } : { ok: true });
   } catch (error) {
     return answer({ ok: false, error: String(error) });
   } finally {
     lock.releaseLock();
   }
+}
+
+/** GET: how many people have registered (one row each), for the counter on the website. Nothing else is shown. */
+function doGet() {
+  return answer({ ok: true, registrations: Math.max(0, tab('Registrations').getLastRow() - 1) });
+}
+
+var REF = /^GM26-[0-9A-Z]{4,6}$/;
+
+/** The next registration number. The count is kept in the script, so deleting a row never hands its number out again. */
+function nextRef(sheet) {
+  var props = PropertiesService.getScriptProperties();
+  var n = (Number(props.getProperty('REG_NO')) || Math.max(0, sheet.getLastRow() - 1)) + 1;
+  props.setProperty('REG_NO', String(n));
+  return 'GM26-' + (n < 1000 ? ('000' + n).slice(-4) : String(n));
+}
+
+/** The registration number already in a row, or ''. */
+function refAt(sheet, row) {
+  var rows = sheet.getDataRange().getValues();
+  var at = rows[0].indexOf('Reg no');
+  return at < 0 ? '' : String(rows[row - 1][at] || '');
 }
 
 /**
@@ -88,13 +120,17 @@ function asText(value) {
 function tab(name) {
   var book = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID'));
   var sheet = book.getSheetByName(name);
-  if (sheet) return sheet;
-  sheet = book.insertSheet(name);
   var headings = ['Received'].concat(
     TABS[name].map(function (column) {
       return column[0];
     }),
   );
+  if (sheet) {
+    /* A tab made before a column was added (Registrations' "Reg no", "Gotra", "Field") gets the new headings. */
+    if (sheet.getLastColumn() < headings.length) sheet.getRange(1, 1, 1, headings.length).setValues([headings]);
+    return sheet;
+  }
+  sheet = book.insertSheet(name);
   sheet.appendRow(headings);
   sheet.setFrozenRows(1);
   sheet.getRange(1, 1, 1, headings.length).setFontWeight('bold');

@@ -85,25 +85,33 @@ test.describe('enquiry form', () => {
 });
 
 for (const path of ['/', '/register/']) {
-  test(`the two-step registration form works on ${path}`, async ({ page }) => {
+  test(`registration reads as one short form, then the ID card, on ${path}`, async ({ page }) => {
     const sent: Record<string, string>[] = [];
+    await page.route('**/api/registrations', (route) => route.fulfill({ json: { count: null } }));
     await page.route('**/api/enquiry', (route) => {
       sent.push(route.request().postDataJSON());
-      return route.fulfill({ json: { ok: true } });
+      return route.fulfill({ json: { ok: true, ref: 'GM26-0001' } });
     });
     await page.goto(path);
     const box = page.locator('[data-register]');
-    await box.getByRole('button', { name: 'Next' }).click();
+    await expect(box.locator('#reg-2')).toBeHidden();
+    await box.getByRole('button', { name: 'Register', exact: true }).click();
     await expect(box.getByLabel('Phone')).toHaveAttribute('aria-invalid', 'true');
-    await box.getByLabel('Phone').fill('98765 43210');
     await box.getByLabel('Name').fill('Asha');
-    await box.getByRole('button', { name: 'Next' }).click();
+    await box.getByLabel('Gotra').fill('Bhati');
+    await box.getByLabel('Phone').fill('98765 43210');
+    await box.getByLabel('City').fill('Faridabad');
+    await box.getByLabel('Field').fill('Farming');
+    await box.getByRole('button', { name: 'Register', exact: true }).click();
+    await expect(box.locator('[data-reg-ok]')).toContainText('GM26-0001');
+    await expect(box.getByRole('checkbox', { name: 'Visitor' })).toBeChecked();
     await box.locator('label.join-chip', { hasText: 'Artist' }).click();
-    await box.getByRole('button', { name: 'Finish registration' }).click();
-    await expect(box.getByText('You are registered')).toBeVisible();
-    expect(sent.map((s) => [s['form'], s['phone'], s['name'], s['role']])).toEqual([
-      ['register-1', '98765 43210', 'Asha', undefined],
-      ['register-2', '98765 43210', 'Asha', 'Artist'],
+    await box.getByRole('button', { name: 'Make my ID card' }).click();
+    await expect(box.locator('[data-reg-done-h]')).toContainText('You are registered');
+    await expect(box.locator('[data-reg-card]')).toBeVisible();
+    expect(sent.map((s) => [s['form'], s['phone'], s['name'], s['gotra'], s['work'], s['role'], s['ref']])).toEqual([
+      ['register-1', '98765 43210', 'Asha', 'Bhati', 'Farming', undefined, undefined],
+      ['register-2', '98765 43210', 'Asha', 'Bhati', 'Farming', 'Visitor, Artist', 'GM26-0001'],
     ]);
   });
 }

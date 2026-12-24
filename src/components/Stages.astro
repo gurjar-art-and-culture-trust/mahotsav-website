@@ -1,8 +1,8 @@
 ---
-/* Home, after the programme: the seven festival stages on a ring (design canvas: Stages H, kept to the
+/* Home, after the programme: the eight festival stages on a ring (design canvas: Stages H, kept to the
    site's rule of no festival motifs: plain rings, a slowly turning ring of dots and a spoke to each stage,
    in place of the canvas's flower ornament). The heading, lead and timings note on one side; on
-   the other "७ मंच · ३ दिन" at the hub and the seven stages around it, each in its leaf colour. Phones and
+   the other "७ मंच · ३ दिन" at the hub and the eight stages around it, each in its leaf colour. Phones and
    tablets show the ring small, with the stages as a grid under it; from 1081px they sit on the ring. The
    dots stop turning under Reduce Motion. Behind it all, faint, the mela ground from the hero's own
    illustration: a stage arch, a row of stalls and the crowd. Data: STAGES in site.ts. */
@@ -11,13 +11,14 @@ import '../styles/stages.css';
 
 /* Line icons, one per stage (24×24, stroked). */
 const ICONS: Record<string, string> = {
-  swagat: 'M5 21V10a7 7 0 0 1 14 0v11M3 21h18M9 21v-6a3 3 0 0 1 6 0v6',
+  kavi: 'M20 3C12 4 6.5 10 5 19l-1 2M5 19c4-1 7-3 9-6.5M7.6 14.5c3-.4 5.4-2 7-4.5M10.5 9.5c2.4-.2 4.6-1.3 6.3-3',
   sanskriti: 'M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M8 9.6v10M16 9.6v10',
   mahila: 'M12 3.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM5.5 21l2.5-8.5h8l2.5 8.5zM9 16.5h6',
   samvaad: 'M4 5h11v8H9l-4 3v-3H4zM15 9h5v8h-1v3l-4-3h-4v-2',
   ragni: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
   bhajan: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4M8 21h8',
   sansad: 'M3 9l9-5 9 5M5 9v9M9.7 9v9M14.3 9v9M19 9v9M3 21h18',
+  paryavaran: 'M12 21v-8M12 13c-4.4 0-7-3-7-8 4.8 0 7 3 7 8zM12 13c4.4 0 7-3 7-8-4.8 0-7 3-7 8zM7 21h10',
 };
 
 /* Where each stage sits on the ring, as a share of the ring's box: the first at the top, then clockwise. */
@@ -76,9 +77,9 @@ const dots = Array.from({ length: 36 }, (_, i) => {
           <span class="stages__heart-line">{s.centre.line}</span>
         </div>
       </div>
-      <ul class="stages__list" aria-label="The seven stages">
+      <ul class="stages__list" aria-label="The eight stages">
         {s.list.map((st, i) => (
-          <li class={`stage stage--${st.tone}`} style={spot(i)}>
+          <li class={`stage stage--${st.tone}`} id={`stage-${st.key}`} style={spot(i)}>
             <span class="stage__disc" aria-hidden="true">
               <svg viewBox="0 0 24 24" focusable="false">
                 <path d={ICONS[st.key]} />

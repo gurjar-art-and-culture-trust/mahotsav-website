@@ -241,51 +241,7 @@
   flex-basis: 100%;
 }
 
-/* /register: two steps */
-.reg-steps {
-  display: flex;
-  gap: 0.5rem;
-  margin: 0 0 1.25rem;
-  padding: 0;
-  list-style: none;
-}
-.reg-steps li {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 0.5rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 4px solid rgb(43 21 18 / 0.1);
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--muted);
-  transition:
-    border-color 0.3s,
-    color 0.3s;
-}
-.reg-steps span {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 1.7rem;
-  height: 1.7rem;
-  border-radius: 50%;
-  background: rgb(43 21 18 / 0.1);
-  color: var(--text);
-  font-size: 0.85rem;
-}
-.reg-steps .is-on {
-  border-color: var(--primary);
-  color: var(--text);
-}
-.reg-steps .is-on span {
-  background: var(--primary);
-  color: var(--on-primary);
-}
-.reg-steps .is-done span {
-  background: var(--bar-green);
-  color: #fff;
-}
+/* /register (more in register.css) */
 .reg-saved {
   margin: 0;
   padding: 0.7rem 0.9rem;
@@ -294,11 +250,7 @@
   font-weight: 700;
   color: var(--leaf-gold-deep);
 }
-.reg-saved[data-tone='ok'] {
-  background: var(--leaf-green-tint);
-  color: var(--leaf-green-mid);
-}
-.reg-saved:empty {
+.reg-saved[hidden] {
   display: none;
 }
 .reg-done {
@@ -752,8 +704,7 @@
   .reg-done__tick {
     animation: none;
   }
-  .fb-face,
-  .reg-steps li {
+  .fb-face {
     transition: none;
   }
 }

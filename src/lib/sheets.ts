@@ -1,6 +1,6 @@
 /* Saves each enquiry as a row in the Trust's Google spreadsheet, one tab per form.
    The spreadsheet runs scripts/google-sheets.gs as a web app; this posts to it with a shared secret. */
-import type { Enquiry } from './enquiry';
+import { REF, type Enquiry } from './enquiry';
 
 /* The hidden "form" field of each form, and the tab its rows go to. */
 export const FORMS = {
@@ -26,7 +26,9 @@ export interface SheetConfig {
   secret: string;
 }
 
-export async function saveEnquiry(e: Enquiry, form: FormId, config: SheetConfig, fetcher: typeof fetch = fetch) {
+/* Saves the row. A registration comes back with its number (GM26-0001) once the sheet runs the current script;
+   an older script answers without one, and the endpoint then makes its own. */
+export async function saveEnquiry(e: Enquiry, form: FormId, config: SheetConfig, fetcher: typeof fetch = fetch): Promise<{ ref?: string }> {
   /* These two never ask for a role, so the default one would be misleading. */
   const asksRole = form !== 'register-1' && form !== 'feedback';
   const res = await fetcher(config.url, {
@@ -37,7 +39,7 @@ export async function saveEnquiry(e: Enquiry, form: FormId, config: SheetConfig,
   });
   /* Apps Script answers 200 even when it fails (often with an HTML page), so only {"ok":true} counts. */
   const body = await res.text();
-  let saved: { ok?: unknown; error?: unknown } = {};
+  let saved: { ok?: unknown; error?: unknown; ref?: unknown } = {};
   try {
     saved = JSON.parse(body) as typeof saved;
   } catch {
@@ -47,6 +49,21 @@ export async function saveEnquiry(e: Enquiry, form: FormId, config: SheetConfig,
     throw new Error(
       `Google Sheets answered ${res.status}: ${String(saved?.error ?? 'not JSON; check the web app URL and its access setting')}`,
     );
+  }
+  return typeof saved.ref === 'string' && REF.test(saved.ref) ? { ref: saved.ref } : {};
+}
+
+/* How many people have registered: one row each in the Registrations tab. The script answers a plain GET, with
+   no secret, since it gives nothing but the number. null when the sheet is unset, unreachable, or runs a script
+   from before the counter (it then answers an HTML error page). */
+export async function countRegistrations(url: string, fetcher: typeof fetch = fetch): Promise<number | null> {
+  try {
+    const res = await fetcher(url, { signal: AbortSignal.timeout(8_000) });
+    const body = (await res.json()) as { ok?: unknown; registrations?: unknown };
+    const n = body.registrations;
+    return res.ok && body.ok === true && typeof n === 'number' && Number.isInteger(n) && n >= 0 ? n : null;
+  } catch {
+    return null;
   }
 }
 

@@ -1,0 +1,61 @@
+/* The "Register free" bar at the foot of the screen on phones and tablets (components/RegisterBar.astro). */
+.reg-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem max(1rem, env(safe-area-inset-right)) calc(0.65rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  border-top: 3px solid var(--leaf-gold);
+  background: var(--leaf-green);
+  color: #fff;
+  box-shadow: 0 -10px 30px -18px rgb(0 0 0 / 0.6);
+  visibility: hidden;
+  translate: 0 110%;
+  transition:
+    translate 0.4s var(--ease, ease-out),
+    visibility 0s linear 0.4s;
+}
+.reg-bar.is-on {
+  visibility: visible;
+  translate: none;
+  transition:
+    translate 0.4s var(--ease, ease-out),
+    visibility 0s;
+}
+.reg-bar__text {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.reg-bar__btn {
+  flex: none;
+  min-height: 46px;
+  border-color: var(--leaf-gold);
+  border-radius: 999px;
+  background: var(--leaf-gold);
+  color: var(--leaf-green);
+  font-weight: 800;
+}
+.reg-bar__btn:hover,
+.reg-bar__btn:focus-visible {
+  border-color: #fff;
+  background: #fff;
+  color: var(--leaf-green);
+}
+
+@media (min-width: 1081px) {
+  .reg-bar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reg-bar,
+  .reg-bar.is-on {
+    transition: none;
+  }
+}

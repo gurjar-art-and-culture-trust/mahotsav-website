@@ -1,12 +1,12 @@
 /* Hero, built to the design canvas: "Hero C · Phone" (390×844) first, then "Hero C · Ivory, fanned reels"
    (1440×900) from 1081px. Sizes and colours are the canvas's own.
    Phones: one column under the header that fits the first screen: the Trust's line, the logo with 2026, one
-   line with the dates and the venue, the fan of reels on a gold arch (its height is whatever the screen has
+   line with the dates and the venue, the deck of reels on a gold arch (its height is whatever the screen has
    left), the two buttons side by side, the countdown on four leaf-coloured cards.
    From 641px (tablets): the same column, centred and larger, with the long line and labelled facts.
-   From 1081px: copy, buttons and countdown on the left; the fan on the right, its arch running down to the
+   From 1081px: copy, buttons and countdown on the left; the deck on the right, its arch running down to the
    hero's foot; the pause button in the bottom right corner.
-   The fan is drawn from one length, --h, the front reel's height: every other part is a share of it.
+   The deck is drawn from one length, --h, the front reel's height: every other part is a share of it.
    Selectors start with .hero.reels-hero where the older hero rules in theme.css also reach (the logo, the
    countdown) so these win. */
 .reels-hero {
@@ -162,26 +162,33 @@
   color: var(--red);
 }
 
-/* The fan: a gold arch with a deeper arch inside, the front reel upright, two more leaning behind it.
-   The shares below are the phone canvas's (front reel 164×292). */
+/* The deck: a gold arch with a deeper arch inside, and a card for each of the eight stages. Five are on show:
+   the front one upright, two more each side, smaller, further out and leaning further (--x is the shift, --s
+   the size, --t the lean of the nearer pair; --x2, --s2 and --t2 of the outer pair, all shares of --h). The
+   other three wait behind the front one, small and unseen. The script (Hero.astro) moves each card's
+   data-slot on, and the cards slide to their new places. Every card is the front one's size, made smaller
+   with scale from its foot, so it can grow as it comes forward. */
 .reels-hero__fan {
-  --side-h: 0.743;
-  --side-top: 0.178;
-  --side-x: 0.37;
-  --tilt: 9deg;
+  --x: 0.22;
+  --s: 0.8;
+  --t: 6deg;
+  --x2: 0.38;
+  --s2: 0.62;
+  --t2: 12deg;
   --arch-w: 1.03;
   --arch-top: -0.014;
   --arch-h: 1.028;
   --in-w: 0.81;
   --in-top: 0.116;
   --edge: 4px;
-  --edge-front: 5px;
   --round: 20px;
-  --round-front: 22px;
 
   grid-area: fan;
   position: relative;
+  isolation: isolate;
   height: var(--h);
+  touch-action: pan-y;
+  user-select: none;
   width: min(100%, calc(var(--h) * 1.2));
   margin-inline: auto;
 }
@@ -207,7 +214,18 @@
   background: var(--gold-deep);
 }
 .reels-hero__reel {
+  --shift: 0;
+  --size: 1;
+  --lean: 0deg;
+  /* The stage's colour, for its chip (the tones below match stages.css). */
+  --c-bg: var(--leaf-gold);
+  --c-fg: #2a1512;
+
   position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 50%;
+  height: var(--h);
   margin: 0;
   aspect-ratio: 9 / 16;
   overflow: hidden;
@@ -215,37 +233,158 @@
   border-radius: var(--round);
   background: #3a1a14;
   box-shadow: 0 20px 36px -18px rgb(58 26 8 / 0.6);
+  transform-origin: 50% 100%;
+  translate: calc(-50% + var(--h) * var(--shift)) 0;
+  scale: var(--size);
+  rotate: var(--lean);
 }
-.reels-hero__reel video {
+.reels-hero__reel video,
+.reels-hero__reel img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.reels-hero__reel--front {
-  z-index: 2;
-  top: 0;
-  left: 50%;
-  height: var(--h);
-  translate: -50% 0;
-  border-width: var(--edge-front);
-  border-radius: var(--round-front);
+
+/* Each card is a link (to its stage, or forward to the front on a side card), with the stage's names on a
+   chip in its colour at the foot, above the bars. Phones show only the front card's chip (the side cards
+   peek out too little); from 641px the nearer side cards show theirs too, at their outer edge. */
+.reels-hero__reel[data-tone='orange'] {
+  --c-bg: var(--leaf-orange-deep);
+  --c-fg: #fff;
+}
+.reels-hero__reel[data-tone='pink'] {
+  --c-bg: var(--leaf-pink-deep);
+  --c-fg: #fff;
+}
+.reels-hero__reel[data-tone='green'] {
+  --c-bg: var(--leaf-green);
+  --c-fg: #fff;
+}
+.reels-hero__reel[data-tone='maroon'] {
+  --c-bg: var(--leaf-maroon);
+  --c-fg: #fff;
+}
+.reels-hero__reel[data-tone='sky'] {
+  --c-bg: var(--leaf-sky);
+  --c-fg: var(--leaf-sky-ink);
+}
+.reels-hero__reel[data-tone='violet'] {
+  --c-bg: var(--leaf-violet);
+  --c-fg: #fff;
+}
+.reels-hero__reel[data-tone='leaf'] {
+  --c-bg: var(--leaf-green-mid);
+  --c-fg: #fff;
+}
+.reels-hero__go {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0.5rem 1.35rem;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.reels-hero__go:focus-visible {
+  outline: 3px solid var(--c-bg);
+  outline-offset: -7px;
+  border-radius: calc(var(--round) - 4px);
+}
+.reels-hero__stage {
+  display: grid;
+  justify-items: center;
+  max-width: 100%;
+  padding: 0.3rem 0.75rem 0.35rem;
+  border-radius: 12px;
+  background: var(--c-bg);
+  color: var(--c-fg);
+  box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.5);
+  line-height: 1.15;
+  text-align: center;
+  transition: opacity 0.3s ease;
+}
+.reels-hero__stage b {
+  font-family: var(--font-hand);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.reels-hero__stage span {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.reels-hero__reel:not([data-slot='0']) .reels-hero__stage {
+  opacity: 0;
+}
+.reels-hero__reel[data-slot='0'] {
+  z-index: 5;
   box-shadow: 0 26px 44px -20px rgb(58 26 8 / 0.65);
 }
-.reels-hero__reel--left,
-.reels-hero__reel--right {
+.reels-hero__reel[data-slot='1'],
+.reels-hero__reel[data-slot='-1'] {
+  --size: var(--s);
+
+  z-index: 4;
+}
+.reels-hero__reel[data-slot='1'] {
+  --shift: var(--x);
+  --lean: var(--t);
+}
+.reels-hero__reel[data-slot='-1'] {
+  --shift: calc(var(--x) * -1);
+  --lean: calc(var(--t) * -1);
+}
+.reels-hero__reel[data-slot='2'],
+.reels-hero__reel[data-slot='-2'] {
+  --size: var(--s2);
+}
+.reels-hero__reel[data-slot='2'] {
+  --shift: var(--x2);
+  --lean: var(--t2);
+}
+.reels-hero__reel[data-slot='-2'] {
+  --shift: calc(var(--x2) * -1);
+  --lean: calc(var(--t2) * -1);
+}
+.reels-hero__reel[data-slot='far'] {
+  --size: 0.5;
+
   z-index: 1;
-  top: calc(var(--h) * var(--side-top));
-  height: calc(var(--h) * var(--side-h));
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Eight short bars along the front reel's foot, one for each reel, as on a phone's stories: the ones already
+   shown are full, the front one fills as its clip plays (--p, 0 to 1, set by the script). */
+.reels-hero__bars {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(var(--edge) + 0.55rem);
+  left: 50%;
+  display: flex;
+  gap: 3px;
+  width: calc(var(--h) * 0.5625 - var(--edge) * 2 - 1.25rem);
   translate: -50% 0;
+  pointer-events: none;
 }
-.reels-hero__reel--left {
-  left: calc(50% - var(--h) * var(--side-x));
-  rotate: calc(var(--tilt) * -1);
+.reels-hero__bars span {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.45);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
 }
-.reels-hero__reel--right {
-  left: calc(50% + var(--h) * var(--side-x));
-  rotate: var(--tilt);
+.reels-hero__bars i {
+  display: block;
+  width: calc(var(--p, 0) * 100%);
+  height: 100%;
+  background: #fff;
 }
 
 /* Pause and play. Phones and tablets: on the front reel's top right corner, 10px in. It shares the fan's
@@ -320,6 +459,11 @@
   border-color: rgb(43 20 7 / 0.35);
   background: #fff;
   color: var(--text);
+}
+
+/* The live count of registrations, under the buttons (components/RegCount.astro). */
+.reels-hero__count {
+  justify-self: center;
 }
 
 /* Countdown: four cards in the leaf colours. */
@@ -406,21 +550,34 @@
   color: #7a5a44;
 }
 
+/* The reels slide to their new places as the deck moves on; the one leaving fades out behind. */
 @media (prefers-reduced-motion: no-preference) {
-  .reels-hero__reel--left,
-  .reels-hero__reel--right {
-    transition: rotate 0.5s var(--ease);
+  .reels-hero__reel {
+    transition:
+      translate 0.8s var(--ease),
+      scale 0.8s var(--ease),
+      rotate 0.8s var(--ease),
+      opacity 0.5s ease,
+      visibility 0.5s;
   }
-  .reels-hero__fan:hover .reels-hero__reel--left {
-    rotate: calc(var(--tilt) * -1.4);
-  }
-  .reels-hero__fan:hover .reels-hero__reel--right {
-    rotate: calc(var(--tilt) * 1.4);
+  .reels-hero__bars i {
+    transition: width 0.3s linear;
   }
 }
 
 /* Tablets: the same column, centred and larger, with the long line and the labelled facts. */
 @media (min-width: 641px) {
+  .reels-hero__reel[data-slot='1'] .reels-hero__go {
+    justify-content: flex-end;
+  }
+  .reels-hero__reel[data-slot='-1'] .reels-hero__go {
+    justify-content: flex-start;
+  }
+  .reels-hero__reel[data-slot='1'] .reels-hero__stage,
+  .reels-hero__reel[data-slot='-1'] .reels-hero__stage {
+    opacity: 1;
+  }
+
   .reels-hero__inner {
     --h: 22rem;
 
@@ -499,7 +656,14 @@
     display: none;
   }
   .reels-hero__fan {
-    width: calc(var(--h) * 1.2);
+    --x: 0.27;
+    --s: 0.82;
+    --t: 6deg;
+    --x2: 0.48;
+    --s2: 0.66;
+    --t2: 11deg;
+
+    width: calc(var(--h) * 1.36);
   }
   .reels-hero__actions {
     display: flex;
@@ -543,6 +707,20 @@
    of the hero's height (569px on the canvas), its top a tenth of the way down; the arch starts just above
    it and runs on past the hero's foot, where the hero clips it. */
 @media (min-width: 1081px) {
+  .reels-hero__go {
+    padding-bottom: 1.75rem;
+  }
+  .reels-hero__stage {
+    padding: 0.4rem 1rem 0.45rem;
+    border-radius: 14px;
+  }
+  .reels-hero__stage b {
+    font-size: 1.05rem;
+  }
+  .reels-hero__stage span {
+    font-size: 0.72rem;
+  }
+
   .reels-hero__inner {
     /* The hero: the screen less the top bar and the header */
     --hero: max(36rem, calc(100svh - 7.25rem));
@@ -574,27 +752,21 @@
     justify-content: flex-start;
   }
   .reels-hero__fan {
-    --side-h: 0.78;
-    --side-top: 0.2285;
-    --side-x: 0.316;
-    --tilt: 8deg;
     --arch-w: 0.984;
     --arch-top: -0.035;
     --arch-h: 2;
     --in-w: 0.808;
     --in-top: 0.088;
     --edge: 6px;
-    --edge-front: 6px;
     --round: 28px;
-    --round-front: 28px;
 
     place-self: start end;
-    width: calc(var(--h) * 1.1);
+    width: calc(var(--h) * 1.36);
     margin-top: calc(var(--hero) * 0.04);
     margin-right: calc(var(--h) * -0.02);
   }
   .reels-hero__reel,
-  .reels-hero__reel--front {
+  .reels-hero__reel[data-slot='0'] {
     box-shadow: 0 30px 60px -24px rgb(58 26 8 / 0.55);
   }
   /* Pause and play in the bottom right corner. */
@@ -616,6 +788,9 @@
     align-self: start;
     justify-items: start;
     gap: 1.375rem;
+  }
+  .reels-hero__count {
+    justify-self: start;
   }
   .reels-hero__actions {
     justify-content: flex-start;

@@ -1,10 +1,10 @@
-/* Festival stages (home, after the programme): the seven stages around a ring (design canvas: Stages H,
+/* Festival stages (home, after the programme): the eight stages around a ring (design canvas: Stages H,
    without its flower ornament: the site keeps festival motifs out). Phones and tablets: heading, then the
    ring small, then the stages as a grid. From 1081px: text on the left, the ring on the right with the
    stages sitting on it. Each stage takes one leaf colour (--s-bg, --s-fg). The ring of dots turns slowly
    and stops under Reduce Motion.
-   Phones (most visitors) get a compact version: no ring (the heading already says seven stages, three
-   days), just the seven stages as small cards, two to a row. From 641px the ring comes back. */
+   Phones (most visitors) get a compact version: no ring (the heading already says eight stages, three
+   days), just the eight stages as small cards, two to a row. From 641px the ring comes back. */
 .stages {
   padding-bottom: clamp(5rem, 14vw, 11rem);
   background: #fffaf2;
@@ -200,9 +200,11 @@
   background: #fff;
   box-shadow: 0 0 0 1px rgb(217 169 68 / 0.35);
 }
-/* Seven stages, two to a row on phones: the last one takes the whole row. */
-.stage:last-child {
-  grid-column: 1 / -1;
+/* The hero's cards link to their stage here (#stage-kavi and so on): the stage they name is ringed in its colour. */
+.stage:target {
+  box-shadow:
+    0 0 0 1px rgb(217 169 68 / 0.35),
+    0 0 0 3px var(--s-bg);
 }
 .stage--orange {
   --s-bg: var(--leaf-orange-deep);
@@ -226,6 +228,10 @@
 }
 .stage--violet {
   --s-bg: var(--leaf-violet);
+  --s-fg: #fff;
+}
+.stage--leaf {
+  --s-bg: var(--leaf-green-mid);
   --s-fg: #fff;
 }
 .stage__disc {
@@ -283,10 +289,6 @@
   .stages__list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.9rem 0.75rem;
-  }
-  .stage,
-  .stage:last-child {
-    grid-column: auto;
   }
   .stage {
     gap: 0.7rem;

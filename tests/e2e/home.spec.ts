@@ -3,6 +3,31 @@ import { expect, test } from '@playwright/test';
 const SECTIONS = ['home', 'schedule', 'stages', 'speakers', 'organisers', 'supporters', 'gallery', 'register', 'location', 'donate'];
 
 test.describe('home page', () => {
+  /* The static test server has no API: the live counter's request would 404 and log an error. */
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/api/registrations', (route) => route.fulfill({ json: { count: null } }));
+  });
+
+  test('shows the live registration count once the sheet answers', async ({ page }) => {
+    await page.unroute('**/api/registrations');
+    await page.route('**/api/registrations', (route) => route.fulfill({ json: { count: 12847 } }));
+    await page.goto('/');
+    const counter = page.locator('#home [data-reg-count]');
+    await expect(counter).toBeVisible();
+    await expect(counter.locator('[data-odo-text]')).toHaveText('12,847');
+  });
+
+  test('the hero deck has a card for each of the eight stages, and a side card comes to the front when tapped', async ({ page }) => {
+    await page.goto('/');
+    const fan = page.locator('.reels-hero__fan');
+    await expect(fan.locator('[data-reel]')).toHaveCount(8);
+    const next = fan.locator('[data-reel][data-slot="1"] [data-go]');
+    const to = await next.getAttribute('data-go');
+    await next.click();
+    await expect(fan.locator('[data-reel][data-slot="0"] [data-go]')).toHaveAttribute('data-go', to!);
+    await expect(page).toHaveURL(/\/$/);
+  });
+
   test('loads without console errors and shows every section in order', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

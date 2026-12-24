@@ -1,0 +1,31 @@
+---
+/* The live registration counter: "● Live  1,234 people registered", the digits rolling like an odometer when the
+   number goes up. Hidden until /api/registrations answers with a number (scripts/reg-counter.ts), so a page
+   whose spreadsheet is not set up, or not answering, shows nothing. Used in the hero and on the registration
+   form; any number of copies on a page share one request. */
+import { QR_PAGES } from '../data/site';
+import '../styles/reg-count.css';
+
+interface Props {
+  /** 'light' on an ivory or white wall, 'dark' on a green one. */
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+const { tone = 'light', class: className } = Astro.props;
+const c = QR_PAGES.register.count;
+---
+
+<p class:list={['reg-count', `reg-count--${tone}`, className]} data-reg-count hidden>
+  <span class="reg-count__live">
+    <span class="reg-count__dot" aria-hidden="true"></span>
+    {c.live}
+  </span>
+  <span class="reg-count__num" data-odo aria-hidden="true"></span>
+  <span class="visually-hidden" data-odo-text></span>
+  <span class="reg-count__label">{c.label}</span>
+</p>
+
+<script>
+  import { startRegCount } from '../scripts/reg-counter';
+  startRegCount();
+</script>

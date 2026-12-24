@@ -7,7 +7,15 @@ const ASSETS = join(import.meta.dirname, '../../src/assets');
 const STYLES = join(import.meta.dirname, '../../src/styles');
 
 /** Copy may only come from the festival's own sites, its official channels and press it links to. */
-const SOURCE_HOSTS = ['gurjarmahotsav.com', 'gurjarartandculturetrust.com', 'www.youtube.com', 'linktr.ee', 'www.instagram.com'];
+/* drive.google.com: the festival's own Drive (the 2024 photos), not anyone's personal one. */
+const SOURCE_HOSTS = [
+  'gurjarmahotsav.com',
+  'gurjarartandculturetrust.com',
+  'www.youtube.com',
+  'linktr.ee',
+  'www.instagram.com',
+  'drive.google.com',
+];
 
 type Entry = Record<string, unknown> & { id: string };
 const collections = readdirSync(DATA)

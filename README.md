@@ -98,4 +98,10 @@ sheet worked; a failure of either is in the Vercel function logs.
 
 After editing the script, use **Deploy > Manage deployments > Edit > New version** so the URL stays the same.
 
+The Registrations tab gives each person a number (**Reg no**, GM26-0001 upwards, counted in the script so a deleted
+row's number is never reused) and keeps their **Gotra** and **Field** (line of work) in the last columns. A plain GET
+to the `/exec` URL answers only the number of registrations, for the live counter on the homepage and the form
+(`/api/registrations`, cached for a few seconds). Until the current script is deployed as a new version, the site
+makes its own GM26-XXXXX numbers, the counter stays hidden, and Gotra and Field reach only the email.
+
 For local testing, put the variables in a `.env` file (never committed).

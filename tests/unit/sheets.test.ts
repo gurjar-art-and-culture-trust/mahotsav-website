@@ -1,15 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import type { Enquiry } from '../../src/lib/enquiry';
-import { deliver, formId, FORMS, saveEnquiry, type FormId } from '../../src/lib/sheets';
+import { countRegistrations, deliver, formId, FORMS, saveEnquiry, type FormId } from '../../src/lib/sheets';
 
 const enquiry: Enquiry = {
   form: 'enquiry',
   rating: '',
   name: 'Asha Gurjar',
+  gotra: '',
   phone: '+91 98765 43210',
   email: '',
   city: 'Faridabad',
+  work: '',
   role: 'Artist',
   organisation: '',
   message: '=IMPORTXML("http://x.example")',
@@ -20,9 +22,12 @@ const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta
 /* Runs the real Apps Script file against a small stand-in for Google's services. */
 function spreadsheet(secret: string | null = 's3cret') {
   const tabs: Record<string, unknown[][]> = {};
+  const props: Record<string, string | null> = { SECRET: secret, SPREADSHEET_ID: 'id' };
   const wrap = (name: string) => ({
     appendRow: (row: unknown[]) => tabs[name]!.push(row),
     setFrozenRows: () => {},
+    getLastRow: () => tabs[name]!.length,
+    getLastColumn: () => tabs[name]![0]?.length ?? 0,
     /* Like Sheets, reading a cell back drops the leading apostrophe. */
     getDataRange: () => ({ getValues: () => tabs[name]!.map((row) => row.map((v) => (typeof v === 'string' ? v.replace(/^'/, '') : v))) }),
     getRange: (row: number | string, column = 1) => ({
@@ -38,20 +43,29 @@ function spreadsheet(secret: string | null = 's3cret') {
       return wrap(name);
     },
   };
-  const doPost = new Function(
+  const { doPost, doGet } = new Function(
     'SpreadsheetApp',
     'PropertiesService',
     'LockService',
     'ContentService',
-    `${read('scripts/google-sheets.gs')}; return doPost;`,
+    `${read('scripts/google-sheets.gs')}; return { doPost, doGet };`,
   )(
     { openById: () => book, flush: () => {} },
-    { getScriptProperties: () => ({ getProperty: (key: string) => (key === 'SECRET' ? secret : 'id') }) },
+    {
+      getScriptProperties: () => ({
+        getProperty: (key: string) => props[key] ?? null,
+        setProperty: (key: string, value: string) => (props[key] = value),
+      }),
+    },
     { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
     { createTextOutput: (text: string) => ({ setMimeType: () => text }), MimeType: {} },
-  ) as (e: unknown) => string;
-  const fetcher = vi.fn(async (_url: unknown, init?: RequestInit) => new Response(doPost({ postData: { contents: init?.body } })));
-  return { tabs, fetcher: fetcher as unknown as typeof fetch };
+  ) as { doPost: (e: unknown) => string; doGet: () => string };
+  /* A POST is a form; a plain GET asks for the registration count. */
+  const fetcher = vi.fn(
+    async (_url: unknown, init?: RequestInit) =>
+      new Response(init?.method === 'POST' ? doPost({ postData: { contents: init.body } }) : doGet()),
+  );
+  return { tabs, props, fetcher: fetcher as unknown as typeof fetch };
 }
 
 describe('form labels', () => {
@@ -88,10 +102,13 @@ describe('saveEnquiry with the spreadsheet script', () => {
 
   it('marks the registration step and saves the feedback rating', async () => {
     const { tabs, fetcher } = spreadsheet();
-    await saveEnquiry({ ...enquiry, form: 'register-1' }, 'register-1', config, fetcher);
-    await saveEnquiry({ ...enquiry, form: 'feedback', rating: '5' }, 'feedback', config, fetcher);
+    const registering = { ...enquiry, form: 'register-1', gotra: 'Bhati', work: 'Farming' } as const;
+    expect(await saveEnquiry(registering, 'register-1', config, fetcher)).toEqual({ ref: 'GM26-0001' });
+    expect(await saveEnquiry({ ...enquiry, form: 'feedback', rating: '5' }, 'feedback', config, fetcher)).toEqual({});
     const [head, row] = tabs['Registrations']!;
     expect(row![head!.indexOf('Step')]).toBe("'Step 1");
+    expect(head!.slice(-3)).toEqual(['Reg no', 'Gotra', 'Field']);
+    expect(row!.slice(-3)).toEqual(["'GM26-0001", "'Bhati", "'Farming"]);
     expect(row![head!.indexOf('Joining as')]).toBe('');
     expect(tabs['Feedback']![1]![tabs['Feedback']![0]!.indexOf('Rating')]).toBe("'5");
   });
@@ -103,17 +120,54 @@ describe('saveEnquiry with the spreadsheet script', () => {
     await send('register-1', 'Asha');
     await send('register-1', 'Ravi');
     const received = (tabs['Registrations']![1]![0] = new Date(0));
-    await send('register-2', 'Asha', 'Namaste');
-    const rows = () => tabs['Registrations']!.slice(1).map((r) => [r[1], r[2], r.at(-1)]);
+    /* Step 2 keeps the number step 1 was given. */
+    expect(await send('register-2', 'Asha', 'Namaste')).toEqual({ ref: 'GM26-0001' });
+    const head = tabs['Registrations']![0]!;
+    const rows = () => tabs['Registrations']!.slice(1).map((r) => [r[1], r[2], r[head.indexOf('Message')], r[head.indexOf('Reg no')]]);
     expect(rows()).toEqual([
-      ["'Step 2", "'Asha", "'Namaste"],
-      ["'Step 1", "'Ravi", ''],
+      ["'Step 2", "'Asha", "'Namaste", "'GM26-0001"],
+      ["'Step 1", "'Ravi", '', "'GM26-0002"],
     ]);
     expect(tabs['Registrations']![1]![0]).toBe(received);
-    /* Nobody waiting under that name: a new row, and the finished one stays as it was. */
+    /* Nobody waiting under that name: a new row with a new number, and the finished one stays as it was. */
     await send('register-2', 'Asha', 'Again');
     expect(rows()).toHaveLength(3);
-    expect(rows()[0]).toEqual(["'Step 2", "'Asha", "'Namaste"]);
+    expect(rows()[0]).toEqual(["'Step 2", "'Asha", "'Namaste", "'GM26-0001"]);
+    expect(rows()[2]).toEqual(["'Step 2", "'Asha", "'Again", "'GM26-0003"]);
+  });
+
+  it('never hands out a number twice, even after a row is deleted', async () => {
+    const { tabs, props, fetcher } = spreadsheet();
+    const register = (name: string, form: 'register-1' | 'register-2' = 'register-1', ref?: string) =>
+      saveEnquiry({ ...enquiry, name, ...(ref ? { ref } : {}) }, form, config, fetcher);
+    expect(await register('Asha')).toEqual({ ref: 'GM26-0001' });
+    tabs['Registrations']!.splice(1, 1);
+    expect(await register('Ravi')).toEqual({ ref: 'GM26-0002' });
+    expect(props['REG_NO']).toBe('2');
+    /* Step 2 whose step 1 row is gone keeps the number the visitor already has; a made-up one is replaced. */
+    expect(await register('Zed', 'register-2', 'GM26-ABCDE')).toEqual({ ref: 'GM26-ABCDE' });
+    expect(await register('Zoe', 'register-2', '=1+1')).toEqual({ ref: 'GM26-0003' });
+  });
+
+  it('adds the Reg no, Gotra and Field columns to a Registrations tab made before them, and numbers on from its rows', async () => {
+    const { tabs, fetcher } = spreadsheet();
+    const old = ['Received', 'Step', 'Name', 'Phone', 'Email', 'City / State', 'Joining as', 'Organisation / Group', 'Message'];
+    const earlier = [new Date(0), "'Step 2", "'Old", "'1", '', '', '', '', ''];
+    tabs['Registrations'] = [[...old], [...earlier]];
+    expect(await saveEnquiry({ ...enquiry, name: 'New' }, 'register-1', config, fetcher)).toEqual({ ref: 'GM26-0002' });
+    expect(tabs['Registrations']![0]).toEqual([...old, 'Reg no', 'Gotra', 'Field']);
+    expect(tabs['Registrations']![1]).toEqual(earlier);
+  });
+
+  it('answers a GET with the number of registrations, and nothing else', async () => {
+    const { fetcher } = spreadsheet();
+    expect(await countRegistrations(config.url, fetcher)).toBe(0);
+    await saveEnquiry({ ...enquiry, name: 'Asha' }, 'register-1', config, fetcher);
+    await saveEnquiry({ ...enquiry, name: 'Ravi' }, 'register-1', config, fetcher);
+    await saveEnquiry(enquiry, 'join', config, fetcher);
+    expect(await countRegistrations(config.url, fetcher)).toBe(2);
+    const body = await (await fetcher(config.url)).json();
+    expect(body).toEqual({ ok: true, registrations: 2 });
   });
 
   it('stores phones and formulas as plain text', async () => {
@@ -135,6 +189,27 @@ describe('saveEnquiry with the spreadsheet script', () => {
   it('treats an HTML page with status 200 as a failure', async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response('<html>Sign in</html>'));
     await expect(saveEnquiry(enquiry, 'join', config, fetcher)).rejects.toThrow('not JSON');
+  });
+});
+
+describe('countRegistrations', () => {
+  it('is null when the sheet cannot say', async () => {
+    const answers = [
+      () => new Response('<html>Sign in</html>'),
+      () => new Response(JSON.stringify({ ok: true, registrations: -1 })),
+      () => new Response(JSON.stringify({ ok: false, error: 'x' })),
+      () => new Response(JSON.stringify({ ok: true, registrations: 3 }), { status: 500 }),
+      () => {
+        throw new Error('offline');
+      },
+    ];
+    for (const answer of answers)
+      expect(
+        await countRegistrations(
+          config.url,
+          vi.fn(async () => answer()),
+        ),
+      ).toBeNull();
   });
 });
 

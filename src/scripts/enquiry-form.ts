@@ -1,14 +1,20 @@
 /* Every form that posts to /api/enquiry: /join, the registration form (both steps) and /feedback.
    Checks the fields in place with the same rules as the server, shows errors under each field, and sends
-   without leaving the page. Forms marked data-enquiry are wired by main.ts with the defaults; /register
-   wires its two steps itself, with `onSent` / `onFailed` to move on to step 2 either way. */
-import { checkEnquiry, FIELDS, type Field } from '../lib/enquiry';
+   without leaving the page. Forms marked data-enquiry are wired by main.ts with the defaults; the registration
+   form wires its two parts itself (scripts/register.ts), with `onSent` / `onFailed` to open the ID card details
+   either way. A registration's answer carries its number, `ref`, which `onSent` receives. */
+import { checkEnquiry, formFields, FIELDS, type Field } from '../lib/enquiry';
 
 export type Say = (message: string, tone: 'ok' | 'error' | '') => void;
 
+export interface Sent {
+  /** A registration's number (GM26-0001). */
+  ref?: string;
+}
+
 export interface WireOptions {
   /** After a successful send. Default: clear the form and say thanks (data-sent). */
-  onSent?: (data: Record<string, FormDataEntryValue>, say: Say) => void;
+  onSent?: (data: Record<string, FormDataEntryValue>, say: Say, answer: Sent) => void;
   /** After a failed send (network or server). Default: say so (data-failed). */
   onFailed?: (data: Record<string, FormDataEntryValue>, say: Say) => void;
 }
@@ -24,7 +30,7 @@ export function wireEnquiryForm(form: HTMLFormElement, options: WireOptions = {}
     for (const name of FIELDS) {
       const el = form.elements.namedItem(name);
       if (!el) continue;
-      /* A radio group (role tiles, the rating faces) reports on its fieldset; a single field on itself. */
+      /* A radio or checkbox group (role tiles, the rating faces) reports on its fieldset; a single field on itself. */
       const group = el instanceof RadioNodeList ? form.querySelector<HTMLElement>(`[data-group="${name}"]`) : (el as HTMLElement);
       if (!group) continue;
       const id = `${group.id}-error`;
@@ -59,7 +65,7 @@ export function wireEnquiryForm(form: HTMLFormElement, options: WireOptions = {}
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    const data = Object.fromEntries(new FormData(form));
+    const data = formFields(new FormData(form));
     const checked = checkEnquiry(data);
     if (!checked.ok && !checked.spam) {
       showErrors(checked.errors);
@@ -75,8 +81,8 @@ export function wireEnquiryForm(form: HTMLFormElement, options: WireOptions = {}
       body: JSON.stringify(data),
     })
       .then(async (res) => {
-        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; errors?: Partial<Record<Field, string>> };
-        if (res.ok && body.ok) sent(data, say);
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: unknown; errors?: Partial<Record<Field, string>> };
+        if (res.ok && body.ok) sent(data, say, typeof body.ref === 'string' ? { ref: body.ref } : {});
         else if (body.errors) {
           /* The server found a field the page missed: show it and stay on this step. */
           showErrors(body.errors);

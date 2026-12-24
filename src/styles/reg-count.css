@@ -1,0 +1,112 @@
+/* The live registration counter (components/RegCount.astro): a pill with a pulsing "Live" dot and rolling digits. */
+.reg-count {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin: 0;
+  padding: 0.45rem 0.95rem 0.45rem 0.6rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1.5px rgb(43 21 18 / 0.08),
+    0 6px 18px -10px rgb(43 21 18 / 0.35);
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+.reg-count[hidden] {
+  display: none;
+}
+.reg-count__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--leaf-pink-tint);
+  color: var(--leaf-pink-deep);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.reg-count__dot {
+  position: relative;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--leaf-pink);
+}
+.reg-count__dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--leaf-pink);
+  animation: reg-count-ping 1.6s ease-out infinite;
+}
+.reg-count__num {
+  display: inline-flex;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--leaf-green);
+}
+.reg-count__label {
+  font-weight: 700;
+  color: var(--muted, inherit);
+}
+
+/* The odometer: each digit a window one line tall over a strip of 0 to 9. */
+.odo__col {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+.odo__strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.odo__strip > span,
+.odo__sep {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+/* On a green wall. */
+.reg-count--dark {
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.18);
+  color: #fff;
+}
+.reg-count--dark .reg-count__num {
+  color: var(--leaf-gold);
+}
+.reg-count--dark .reg-count__label {
+  color: rgb(255 255 255 / 0.85);
+}
+
+@keyframes reg-count-ping {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reg-count__dot::after {
+    animation: none;
+  }
+  .odo__strip {
+    transition: none;
+  }
+}

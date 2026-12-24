@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   checkEnquiry,
+  formFields,
   fromThisSite,
   enquiryEmail,
   sendEnquiry,
   whatsappNumber,
+  newRef,
   DEFAULT_FROM,
+  REF,
   DEFAULT_TO,
   type Enquiry,
 } from '../../src/lib/enquiry';
@@ -19,7 +22,7 @@ const good = {
   organisation: '',
   message: 'We would like a stall for handicrafts.',
 };
-const tidy: Enquiry = { ...good, form: 'enquiry', name: 'Asha Gurjar', role: 'Exhibitor', rating: '' };
+const tidy: Enquiry = { ...good, form: 'enquiry', name: 'Asha Gurjar', gotra: '', work: '', role: 'Exhibitor', rating: '' };
 
 describe('checkEnquiry', () => {
   it('accepts a complete enquiry and tidies it', () => {
@@ -36,9 +39,11 @@ describe('checkEnquiry', () => {
       enquiry: {
         form: 'enquiry',
         name: 'Asha',
+        gotra: '',
         phone: '98765 43210',
         email: '',
         city: '',
+        work: '',
         role: 'General enquiry',
         organisation: '',
         message: '',
@@ -77,6 +82,63 @@ describe('checkEnquiry: registration and feedback', () => {
   it('registration step 2 carries the role and the step 1 details', () => {
     const r = checkEnquiry({ form: 'register-2', phone: '98765 43210', name: 'Asha', role: 'Volunteer', email: 'asha@example.com' });
     expect(r).toMatchObject({ ok: true, enquiry: { form: 'register-2', role: 'Volunteer', rating: '' } });
+  });
+
+  it('keeps the gotra and field of work on registration only', () => {
+    const person = { phone: '98765 43210', name: 'Asha', gotra: ' Bhati ', work: 'Farming  and dairy' };
+    expect(checkEnquiry({ ...person, form: 'register-1' })).toMatchObject({
+      ok: true,
+      enquiry: { gotra: 'Bhati', work: 'Farming and dairy' },
+    });
+    expect(checkEnquiry({ ...person, form: 'register-2' })).toMatchObject({
+      ok: true,
+      enquiry: { gotra: 'Bhati', work: 'Farming and dairy' },
+    });
+    expect(checkEnquiry({ ...person, form: 'enquiry' })).toMatchObject({ ok: true, enquiry: { gotra: '', work: '' } });
+    expect(checkEnquiry({ ...person, form: 'register-1', gotra: 'x'.repeat(61) })).toMatchObject({
+      ok: false,
+      errors: { gotra: expect.any(String) },
+    });
+  });
+
+  it('lets step 2 tick several roles, a visitor when none, and every other form only one', () => {
+    const step2 = { form: 'register-2', phone: '98765 43210' };
+    const role = (input: Record<string, unknown>) => {
+      const r = checkEnquiry(input);
+      return r.ok ? r.enquiry.role : 'refused';
+    };
+    expect(role({ ...step2, role: 'Visitor, Artist' })).toBe('Visitor, Artist');
+    expect(role({ ...step2, role: 'Visitor,Visitor , Artist' })).toBe('Visitor, Artist');
+    expect(role({ ...step2 })).toBe('Visitor');
+    expect(role({ ...step2, role: 'Visitor, Spy' })).toBe('refused');
+    expect(role({ ...good, role: 'Visitor, Artist' })).toBe('refused');
+  });
+
+  it('reads every ticked checkbox of a form, not just the last', () => {
+    const data = new FormData();
+    data.append('form', 'register-2');
+    data.append('role', 'Visitor');
+    data.append('role', 'Artist');
+    expect(formFields(data)).toEqual({ form: 'register-2', role: 'Visitor, Artist' });
+  });
+
+  it('keeps a registration number only on step 2, and only a well-formed one', () => {
+    const step2 = { form: 'register-2', phone: '98765 43210', role: 'Volunteer' };
+    const ref = (input: Record<string, unknown>) => {
+      const r = checkEnquiry(input);
+      return r.ok ? r.enquiry.ref : 'refused';
+    };
+    expect(ref({ ...step2, ref: ' gm26-0042 ' })).toBe('GM26-0042');
+    for (const bad of ['GM26-', 'GM26-00 42', '=HYPERLINK("x")', 'GM25-0001']) expect(ref({ ...step2, ref: bad })).toBeUndefined();
+    expect(ref({ form: 'register-1', phone: '98765 43210', ref: 'GM26-0042' })).toBeUndefined();
+  });
+
+  it('makes registration numbers that are easy to read out', () => {
+    for (let i = 0; i < 200; i++) {
+      const ref = newRef();
+      expect(ref).toMatch(REF);
+      expect(ref.slice(5)).not.toMatch(/[01IO]/);
+    }
   });
 
   it('feedback needs a 1–5 rating and nothing else', () => {
@@ -134,6 +196,21 @@ describe('enquiryEmail for the QR pages', () => {
     const base = { ...tidy, form: 'register-1' as const, email: '', organisation: '', message: '' };
     expect(enquiryEmail(base, at).subject).toBe('New registration: Asha Gurjar (Faridabad, Haryana)');
     expect(enquiryEmail({ ...base, name: '', city: '' }, at).subject).toBe('New registration: 98765 43210');
+  });
+
+  it('puts the registration number in the subject and the details', () => {
+    const mail = enquiryEmail({ ...tidy, form: 'register-1', ref: 'GM26-0042' }, at);
+    expect(mail.subject).toBe('New registration: Asha Gurjar (Faridabad, Haryana) · GM26-0042');
+    expect(mail.text).toMatch(/Reg no:\s+GM26-0042/);
+    expect(mail.html).toContain('GM26-0042');
+  });
+
+  it('lists the gotra and field of work on a registration, and every role on step 2', () => {
+    const mail = enquiryEmail({ ...tidy, form: 'register-2', gotra: 'Bhati', work: 'Farming', role: 'Visitor, Artist' }, at);
+    expect(mail.text).toMatch(/Gotra:\s+Bhati/);
+    expect(mail.text).toMatch(/Field:\s+Farming/);
+    expect(mail.text).toMatch(/Joining as:\s+Visitor, Artist/);
+    expect(enquiryEmail(tidy, at).text).not.toContain('Gotra');
   });
 
   it('gives feedback its rating and copes with no contact details', () => {

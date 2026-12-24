@@ -1,30 +1,54 @@
 ---
+import { getImage } from 'astro:assets';
 import Icon from './Icon.astro';
-import { HERO, EVENT, COUNTDOWN, MAIN_CTA, NAV_VISITORS } from '../data/site';
+import RegCount from './RegCount.astro';
+import { HERO, EVENT, COUNTDOWN, MAIN_CTA, NAV_VISITORS, STAGES } from '../data/site';
+import { asset } from '../lib/assets';
 import { mahotsavLogoSvg } from '../lib/mahotsav-logo';
 import '../styles/hero-reels.css';
 /* Hero, built to the design canvas: "Hero C · Ivory, fanned reels" (desktop) and "Hero C · Phone". On an
    ivory wall: the Trust's line, the Gurjar Mahotsav logo with 2026 (the Hindi tagline is in the heading for
-   screen readers only), the dates and the venue, a fan of three Mahotsav 2025 reels in front of a gold arch,
-   the two buttons and the countdown.
+   screen readers only), the dates and the venue, a deck of eight Mahotsav reels in front of a gold arch,
+   the two buttons, the live count of registrations and the countdown.
    Phones: one column that fits the first screen under the header; the dates and the venue share one short
    line and the long line about the festival gives way. The button on the front reel pauses the reels.
    From 1081px the copy sits on the left, the fan on the right with its arch running to the hero's foot, and
-   the pause button sits in the bottom right corner. The reels carry no captions or labels.
-   The logo writes itself in (main.ts, data-logo-anim) and the countdown's digits roll (main.ts). The reels
-   load and play only while the hero is on screen, never by themselves under Reduce Motion, and the button on
-   the front reel pauses and plays them all. */
+   the pause button sits in the bottom right corner.
+   The logo writes itself in (main.ts, data-logo-anim) and the countdown's digits roll (main.ts). The deck
+   (HERO.reels) has a card for each of the eight stages, named on the card in the stage's colour. Five show:
+   the front one upright, two leaning out on each side, the other three waiting behind. The front card and its
+   two neighbours play; when the front clip ends (or a photo has shown for six seconds) the deck moves one place
+   to the left, so all eight come round in turn. Visitors can swipe the deck, use the arrow keys on it, tap a
+   side card to bring it forward, or tap the front one to go to that stage in the Stages section. The reels load
+   and play only while the hero is on screen, never by themselves under Reduce Motion (the deck then moves only
+   when asked), and the button on the front reel pauses and plays them. */
 const units = ['days', 'hours', 'minutes', 'seconds'] as const;
 /* The short forms on the phone's one line of dates and venue (the canvas's "Hero C · Phone"). */
 const datesShort = '25–27 Dec 2026';
 const venueTown = 'Surajkund, Faridabad';
 const enquiry = NAV_VISITORS.items.find((v) => v.href === '/join')!;
-const [front, left, right] = HERO.reels;
-const reels = [
-  { ...left!, spot: 'left' },
-  { ...right!, spot: 'right' },
-  { ...front!, spot: 'front' },
-];
+/* Each card's place in the deck, counted from the front one (0): 1 and 2 to its right, -1 and -2 to its left,
+   'far' for the ones waiting behind. The script moves them on; these are the places before it runs. */
+const count = HERO.reels.length;
+const slot = (i: number) => {
+  const d = (i - HERO.start + count) % count;
+  const near = d > count / 2 ? d - count : d;
+  return Math.abs(near) <= 2 ? String(near) : 'far';
+};
+/* The cards: the stage's names and colour from STAGES, and either a list of clips or a photo (cut to the
+   card's shape by object-fit, so it is sized from its height). */
+const cards = await Promise.all(
+  HERO.reels.map(async (r, i) => {
+    const stage = STAGES.list.find((st) => st.key === r.stage)!;
+    const place = slot(i);
+    if ('photo' in r) {
+      const src = asset(r.photo);
+      const img = await getImage({ src, width: Math.min(src.width, Math.round((960 * src.width) / src.height)), format: 'webp' });
+      return { i, stage, place, photo: img.src, focus: r.focus, clips: [] as { src: string; poster: string }[] };
+    }
+    return { i, stage, place, photo: '', focus: '', clips: [...r.clips] };
+  }),
+);
 ---
 
 <section class="hero reels-hero" id="home" aria-labelledby="hero-title" data-reels-hero>
@@ -68,13 +92,51 @@ const reels = [
       </ul>
     </div>
 
-    <div class="reels-hero__fan">
+    <div class="reels-hero__fan" data-start={HERO.start}>
       <span class="reels-hero__arch" aria-hidden="true"></span>
-      {reels.map((r) => (
-        <div class={`reels-hero__reel reels-hero__reel--${r.spot}`}>
-          <video data-src={r.src} poster={r.poster} muted loop playsinline preload="none" width="270" height="480" aria-hidden="true" />
+      {cards.map((c) => (
+        <div class="reels-hero__reel" data-reel data-slot={c.place} data-tone={c.stage.tone}>
+          {c.photo ? (
+            <img
+              src={c.photo}
+              alt=""
+              width="270"
+              height="480"
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+              style={`object-position: ${c.focus}`}
+            />
+          ) : (
+            <video
+              data-clips={JSON.stringify(c.clips)}
+              poster={c.place === 'far' ? undefined : c.clips[0]!.poster}
+              muted
+              playsinline
+              preload="none"
+              width="270"
+              height="480"
+              aria-hidden="true"
+            />
+          )}
+          <!-- The whole card is a link to its stage. On a side card the script brings the card forward instead. -->
+          <a class="reels-hero__go" href={`#stage-${c.stage.key}`} data-go={c.i} draggable="false">
+            <span class="reels-hero__stage">
+              <b lang="hi">{c.stage.hi}</b>
+              <span>{c.stage.name}</span>
+            </span>
+            <span class="visually-hidden">: {HERO.toStage}</span>
+          </a>
         </div>
       ))}
+      <!-- One bar for each stage along the front card's foot: the front one fills as its clip plays. -->
+      <div class="reels-hero__bars" aria-hidden="true">
+        {cards.map((c) => (
+          <span data-bar={c.i}>
+            <i />
+          </span>
+        ))}
+      </div>
     </div>
 
     <!-- Pause and play for the reels: on the front reel on phones, in the bottom right corner on desktops. -->
@@ -103,6 +165,7 @@ const reels = [
           {enquiry.label}
         </a>
       </div>
+      <RegCount class="reels-hero__count" />
       <div class="countdown" data-countdown data-start={EVENT.start} data-end={EVENT.end}>
         <p class="countdown__label">{COUNTDOWN.label}</p>
         <p class="countdown__fallback">
@@ -124,28 +187,134 @@ const reels = [
 </section>
 
 <script>
-  /* The fan's reels: each gets its file once the hero is near the screen; they play only while the hero is in
-     view and the visitor has not paused them, and never by themselves under Reduce Motion. */
+  /* The deck. A video gets its file only when it is about to play: the front card and its two neighbours,
+     while the hero is in view and the visitor has not paused the reels, never by themselves under Reduce
+     Motion. The deck moves one place to the left when the front clip ends (or will not load, or stalls, or a
+     photo has had its six seconds), and wherever the visitor sends it: a swipe, the arrow keys, a tap on a
+     side card. A card with more than one clip moves to its next clip as it leaves the front. */
+  type Clip = { src: string; poster: string };
   const hero = document.querySelector<HTMLElement>('[data-reels-hero]');
   const toggle = hero?.querySelector<HTMLButtonElement>('[data-reels-toggle]');
-  if (hero && toggle) {
-    const videos = [...hero.querySelectorAll<HTMLVideoElement>('video')];
+  const fan = hero?.querySelector<HTMLElement>('.reels-hero__fan');
+  if (hero && toggle && fan) {
+    const cards = [...fan.querySelectorAll<HTMLElement>('[data-reel]')].map((el) => {
+      const video = el.querySelector('video');
+      return {
+        el,
+        video,
+        link: el.querySelector<HTMLAnchorElement>('[data-go]')!,
+        clips: video ? (JSON.parse(video.dataset.clips ?? '[]') as Clip[]) : [],
+        turn: 0,
+      };
+    });
+    const bars = [...fan.querySelectorAll<HTMLElement>('[data-bar]')];
+    const count = cards.length;
     const label = toggle.querySelector<HTMLElement>('[data-reels-label]')!;
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    /* A clip that never ends (stalled on a slow line) still gives way; the longest clip is 12 s. */
+    const LONGEST = 15_000;
+    const PHOTO = 6_000;
+    let front = Number(fan.dataset.start ?? 0) % count;
     let held = calm.matches;
     let inView = false;
+    let timer = 0;
+
+    /* The place of card i: 0 at the front, 1 and 2 to the right, -1 and -2 to the left, beyond that behind. */
+    const place = (i: number) => {
+      const d = (i - front + count) % count;
+      return d > count / 2 ? d - count : d;
+    };
+    const progress = () => {
+      const v = cards[front]!.video;
+      return v && v.duration > 0 ? Math.min(1, v.currentTime / v.duration) : 0;
+    };
+    const fill = () => bars.forEach((b, i) => b.style.setProperty('--p', i === front ? String(progress()) : '0'));
+
     const sync = () => {
       const on = inView && !held;
-      for (const v of videos) {
-        if (on) {
-          if (!v.src && v.dataset.src) v.src = v.dataset.src;
+      cards.forEach((c, i) => {
+        const d = place(i);
+        c.el.dataset.slot = Math.abs(d) <= 2 ? String(d) : 'far';
+        c.el.toggleAttribute('data-front', d === 0);
+        const v = c.video;
+        if (!v) return;
+        const clip = c.clips[c.turn]!;
+        /* Posters for the cards on show and the next to come in. */
+        if (Math.abs(d) <= 3 && v.getAttribute('poster') !== clip.poster) v.poster = clip.poster;
+        /* The front card plays its clip once through; its neighbours loop until their turn. */
+        v.loop = d !== 0;
+        if (on && Math.abs(d) <= 1) {
+          if (v.getAttribute('src') !== clip.src) v.src = clip.src;
           void v.play().catch(() => undefined);
         } else v.pause();
-      }
+      });
+      fill();
+      window.clearTimeout(timer);
+      if (on) timer = window.setTimeout(() => go(front + 1), cards[front]!.video ? LONGEST : PHOTO);
       hero.classList.toggle('is-paused', held);
       toggle.setAttribute('aria-pressed', String(held));
       label.textContent = held ? (toggle.dataset.play ?? '') : (toggle.dataset.pause ?? '');
     };
+    function go(to: number) {
+      const next = ((to % count) + count) % count;
+      if (next === front) return;
+      /* The card leaving the front moves on to its next clip, ready for its next turn. */
+      const was = cards[front]!;
+      if (was.clips.length > 1) was.turn = (was.turn + 1) % was.clips.length;
+      front = next;
+      const v = cards[front]!.video;
+      /* It may have been looping as a neighbour: it starts again from the top now it is in front. */
+      if (v && v.readyState > 0) v.currentTime = 0;
+      sync();
+    }
+
+    cards.forEach((c, i) => {
+      c.video?.addEventListener('ended', () => i === front && go(front + 1));
+      c.video?.addEventListener('error', () => i === front && go(front + 1));
+      c.video?.addEventListener('timeupdate', () => i === front && fill());
+      /* A side card comes forward; the front one follows its link to the stage. */
+      c.link.addEventListener('click', (e) => {
+        if (i === front) return;
+        e.preventDefault();
+        go(i);
+      });
+    });
+
+    /* Swipe: a sideways drag of 40px or more moves the deck one place (fan has touch-action: pan-y, so an up
+       or down drag still scrolls the page). The click that ends a swipe is not a tap on a card. */
+    let from: { x: number; y: number; id: number } | null = null;
+    let swiped = false;
+    fan.addEventListener('pointerdown', (e) => {
+      from = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      swiped = false;
+    });
+    fan.addEventListener('pointerup', (e) => {
+      if (!from || from.id !== e.pointerId) return;
+      const dx = e.clientX - from.x;
+      const dy = e.clientY - from.y;
+      from = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      swiped = true;
+      go(front + (dx < 0 ? 1 : -1));
+    });
+    fan.addEventListener('pointercancel', () => (from = null));
+    fan.addEventListener(
+      'click',
+      (e) => {
+        if (!swiped) return;
+        swiped = false;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+      true,
+    );
+    fan.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      go(front + (e.key === 'ArrowRight' ? 1 : -1));
+      cards[front]!.link.focus({ preventScroll: true });
+    });
+
     toggle.addEventListener('click', () => {
       held = !held;
       sync();

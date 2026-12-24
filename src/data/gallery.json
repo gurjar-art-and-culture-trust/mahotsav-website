@@ -9,22 +9,49 @@
     "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=5"
   },
   {
-    "id": "gm25-entrance",
-    "image": "photos/gm25-entrance.jpg",
-    "alt": "Visitors pour in through the entrance under strings of hanging garlands",
-    "caption": "Gate No. 1, under the garlands",
-    "year": "2025",
+    "id": "gm24-award",
+    "image": "photos/gm24-award.jpg",
+    "alt": "A woman in a pink turban and red lehenga receives an award on the main stage",
+    "caption": "Honoured on the main stage",
+    "year": "2024",
     "shape": "tall",
-    "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=1"
+    "source": "https://drive.google.com/file/d/107L-KWS977bdM42tNIgdJsRcAMnRomr2/view"
+  },
+  {
+    "id": "gm24-gujari-dress",
+    "image": "photos/gm24-gujari-dress.jpg",
+    "alt": "Mannequins in Gujari ghagra and odhni stand at a stall selling traditional dress",
+    "caption": "The Gujari dress stall",
+    "year": "2024",
+    "shape": "square",
+    "source": "https://drive.google.com/file/d/16Vc5w_nwsDxvs2oaP3r4j_Huf-ynQuRj/view"
   },
   {
     "id": "gm25-women-awards",
     "image": "photos/gm25-women-awards.jpg",
     "alt": "Three women hold their awards on the Gurjar Mahotsav stage",
-    "caption": "Honoured on the main stage",
+    "caption": "Three women, three awards",
     "year": "2025",
     "shape": "square",
     "source": "https://www.instagram.com/p/DSfpOxhgRXm/?img_index=1"
+  },
+  {
+    "id": "gm24-stage-dance",
+    "image": "photos/gm24-stage-dance.jpg",
+    "alt": "Women in bright odhnis dance on the main stage, a packed crowd behind them",
+    "caption": "Dance on the main stage",
+    "year": "2024",
+    "shape": "wide",
+    "source": "https://drive.google.com/file/d/1NCA_s4qHjxzZ0lTTGxywQtuGeNQvvjfR/view"
+  },
+  {
+    "id": "gm24-dhaba",
+    "image": "photos/gm24-dhaba.jpg",
+    "alt": "A painted Rajasthani dhaba stall hung with flower garlands",
+    "caption": "Food at the Rajasthani dhaba",
+    "year": "2024",
+    "shape": "square",
+    "source": "https://drive.google.com/file/d/17drrASMAIzCBzik-uKNeyDQxaOkvlFOK/view"
   },
   {
     "id": "gm25-elders",
@@ -36,6 +63,33 @@
     "source": "https://www.instagram.com/p/DSfs-pUgRNh/?img_index=1"
   },
   {
+    "id": "gm25-entrance",
+    "image": "photos/gm25-entrance.jpg",
+    "alt": "Visitors pour in through the entrance under strings of hanging garlands",
+    "caption": "Gate No. 1, under the garlands",
+    "year": "2025",
+    "shape": "tall",
+    "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=1"
+  },
+  {
+    "id": "gm24-lane-dancers",
+    "image": "photos/gm24-lane-dancers.jpg",
+    "alt": "Dhol players in red turbans and dancers lead a procession down the stall lane",
+    "caption": "Dhol and dance down the stall lane",
+    "year": "2024",
+    "shape": "square",
+    "source": "https://drive.google.com/file/d/1qq1rBSCwQfLA8mdzUsPjIU_zY5f6QuuS/view"
+  },
+  {
+    "id": "gm24-art-stall",
+    "image": "photos/gm24-art-stall.jpg",
+    "alt": "Paintings of Ganesh in bright colours hang at an art stall",
+    "caption": "Paintings at the art stalls",
+    "year": "2024",
+    "shape": "square",
+    "source": "https://drive.google.com/file/d/1F1JMVi8ABBQlthMyrZeWTHg65X6ABYSF/view"
+  },
+  {
     "id": "gm25-turbans",
     "image": "photos/gm25-turbans.jpg",
     "alt": "A dense crowd at the Mahotsav, a red turban at its centre",
@@ -43,6 +97,42 @@
     "year": "2025",
     "shape": "wide",
     "source": "https://www.instagram.com/p/DSfaMt_CVk6/?img_index=4"
+  },
+  {
+    "id": "gm24-ancestors-wall",
+    "image": "photos/gm24-ancestors-wall.jpg",
+    "alt": "Posters of Gurjar ancestors and freedom fighters, Colonel Kirori Singh Bainsla among them, line a wall",
+    "caption": "Wall of Gurjar ancestors and freedom fighters",
+    "year": "2024",
+    "shape": "square",
+    "source": "https://drive.google.com/file/d/1I-PIrsn4iTFHgQ6pWhlravFaKGcH8O8o/view"
+  },
+  {
+    "id": "gm24-save-birds",
+    "image": "photos/gm24-save-birds.jpg",
+    "alt": "A Save Birds poster made by school students at their stall",
+    "caption": "Save Birds, from the students",
+    "year": "2024",
+    "shape": "square",
+    "source": "https://drive.google.com/file/d/1GiY5beAOh8u5PDCB6nzJoZ_o7ukRmKmG/view"
+  },
+  {
+    "id": "gm24-samman",
+    "image": "photos/gm24-samman.jpg",
+    "alt": "Guests in turbans and shawls hold up a memento at a samman",
+    "caption": "A samman on the grounds",
+    "year": "2024",
+    "shape": "square",
+    "source": "https://drive.google.com/file/d/1F5cagVxumstxhcPlFkqxQ2UYGIZynrge/view"
+  },
+  {
+    "id": "gm24-stage-honours",
+    "image": "photos/gm24-stage-honours.jpg",
+    "alt": "Honoured guests in yellow stoles line up on the main stage",
+    "caption": "Honoured guests on the main stage",
+    "year": "2024",
+    "shape": "wide",
+    "source": "https://drive.google.com/file/d/1-RxYGScjpYJbtCZwfnTcRMAmUBC0-tYz/view"
   },
   {
     "id": "gm25-crowd-dense",

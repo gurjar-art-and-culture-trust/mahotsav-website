@@ -1,0 +1,54 @@
+---
+/* Phones and tablets, home page: a bar along the foot of the screen with "Register free", shown once the hero
+   (and its own Register button) has scrolled away, and out of the way while the registration form or the
+   footer is on screen, or once this browser has registered (scripts/register.ts keeps the card). From
+   1081px the header's Register button is always in sight, so the bar is not drawn. */
+import Icon from './Icon.astro';
+import { MAIN_CTA, QR_PAGES } from '../data/site';
+import '../styles/reg-bar.css';
+
+const c = QR_PAGES.register.count;
+---
+
+<div class="reg-bar" data-reg-bar aria-hidden="true">
+  <p class="reg-bar__text">{c.bar}</p>
+  <a class="btn btn--primary reg-bar__btn" href={MAIN_CTA.href} tabindex="-1">
+    {c.cta} <Icon name="arrow" />
+  </a>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-reg-bar]');
+  const link = bar?.querySelector('a');
+  if (bar && link) {
+    let registered = false;
+    try {
+      registered = Boolean(localStorage.getItem('gm26-registration'));
+    } catch {
+      /* storage blocked */
+    }
+    const away = new Map<Element, boolean>();
+    const watch = ['[data-reels-hero]', '[data-register]', 'footer.footer'];
+    const set = () => {
+      const on = !registered && [...away.values()].every((gone) => gone);
+      bar.classList.toggle('is-on', on);
+      bar.setAttribute('aria-hidden', String(!on));
+      link.tabIndex = on ? 0 : -1;
+    };
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) away.set(e.target, !e.isIntersecting);
+      set();
+    });
+    for (const sel of watch) {
+      const el = document.querySelector(sel);
+      if (el) {
+        away.set(el, false);
+        io.observe(el);
+      }
+    }
+    document.addEventListener('gm:registered', () => {
+      registered = true;
+      set();
+    });
+  }
+</script>

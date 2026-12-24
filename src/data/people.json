@@ -495,7 +495,7 @@
     "image": "people/gyano-gurjari.jpg",
     "instagram": "https://www.instagram.com/gyano_gujjari/",
     "source": "https://www.instagram.com/gyano_gujjari/",
-    "lead": 3
+    "lead": 5
   },
   {
     "id": "kritika-tanwar",
@@ -1869,16 +1869,7 @@
     "image": "people/hari-om-baisla.jpg",
     "instagram": "https://www.instagram.com/baislahariom/",
     "source": "https://www.instagram.com/gurjarartandculturetrust/p/DeDynPfjfIB/",
-    "lead": 2
-  },
-  {
-    "id": "kamal-nagar",
-    "name": "Kamal Nagar",
-    "category": "Team",
-    "role": "Team Gurjar Mahotsav",
-    "group": "organiser",
-    "image": "people/kamal-nagar.jpg",
-    "source": "https://www.instagram.com/gurjarmahotsav/p/DhJ2kfbz2cb/"
+    "lead": 4
   },
   {
     "id": "krishanchavi-bainsla",
@@ -1937,7 +1928,18 @@
     "group": "organiser",
     "image": "people/pawan-bhati.jpg",
     "instagram": "https://www.instagram.com/ipawanbhati1/",
-    "source": "https://www.instagram.com/p/DSfqMF9ATUd/?img_index=1"
+    "source": "https://www.instagram.com/p/DSfqMF9ATUd/?img_index=1",
+    "lead": 3
+  },
+  {
+    "id": "surender-bhati",
+    "name": "Surender Bhati",
+    "category": "Team",
+    "role": "Organiser, Gurjar Mahotsav 2026",
+    "group": "organiser",
+    "image": "people/surender-bhati.jpg",
+    "source": "https://www.instagram.com/gurjarmahotsav/",
+    "lead": 2
   },
   {
     "id": "pratibha-bidhudi",
@@ -1967,7 +1969,7 @@
     "image": "people/randeep-chauhan.jpg",
     "instagram": "https://www.instagram.com/randeep.chauhan1/",
     "source": "https://www.instagram.com/gurjarartandculturetrust/p/Dghr_Q2Px6W/",
-    "lead": 4
+    "lead": 6
   },
   {
     "id": "rinku-bhati",

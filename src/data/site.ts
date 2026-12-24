@@ -46,13 +46,40 @@ export const HERO = {
   /** The secondary button's label on phones, where both buttons share one line. */
   secondaryShort: 'Our Story',
   tagline: 'Our Culture · Our Identity · Our Pride', // GM
-  /* The fan of reels beside the name (design canvas: Hero C). The first stands in front, the other two lean
-     behind it. 8 s cuts of the Trust's Mahotsav 2025 reels, muted and looped. */
+  /* The deck beside the name (design canvas: Hero C, grown on 2026-12-25 from three reels to one card for each
+     of the eight stages, in STAGES order, each named on the card in its stage's colour). A card plays its clips
+     (8 s cuts from the Mahotsav 2025 reels) or shows a festival photo; a card with more than one clip plays
+     the next one each time it comes round. Five show at once, the front one upright and two leaning out on
+     each side; the deck moves on when the front clip ends, and visitors can swipe it, tap a side card to bring
+     it forward, or tap the front one to go to its stage. `start` is the card in front on load.
+     TODO: real clips for Kavi Manch, Ragni, Bhajan and Paryavaran Prahari. Ragni has the men's folk dance and
+     the other three a photo until then (Drive was throttling the Kavi Manch and Ragni originals on 2026-12-25). */
+  start: 1,
   reels: [
-    { src: '/video/mahotsav-2025-folk-dance.mp4', poster: '/video/mahotsav-2025-folk-dance.jpg' },
-    { src: '/video/reels/women-dance.mp4', poster: '/video/reels/women-dance.jpg' },
-    { src: '/video/reels/turban-dance.mp4', poster: '/video/reels/turban-dance.jpg' },
+    { stage: 'kavi', photo: 'photos/gm25-stage-night.jpg', focus: '50% 45%' },
+    {
+      stage: 'sanskriti',
+      clips: [
+        { src: '/video/mahotsav-2025-folk-dance.mp4', poster: '/video/mahotsav-2025-folk-dance.jpg' },
+        { src: '/video/reels/turban-dance.mp4', poster: '/video/reels/turban-dance.jpg' },
+      ],
+    },
+    { stage: 'mahila', clips: [{ src: '/video/reels/women-dance.mp4', poster: '/video/reels/women-dance.jpg' }] },
+    { stage: 'samvaad', clips: [{ src: '/video/reels/samvaad.mp4', poster: '/video/reels/samvaad.jpg' }] },
+    { stage: 'ragni', clips: [{ src: '/video/reels/men-dance.mp4', poster: '/video/reels/men-dance.jpg' }] },
+    { stage: 'bhajan', photo: 'photos/mahotsav7.jpg', focus: '50% 50%' },
+    {
+      stage: 'sansad',
+      clips: [
+        { src: '/video/reels/sherry-singh-bhati.mp4', poster: '/video/reels/sherry-singh-bhati.jpg' },
+        { src: '/video/reels/samman.mp4', poster: '/video/reels/samman.jpg' },
+        { src: '/video/reels/bindu-dara-singh.mp4', poster: '/video/reels/bindu-dara-singh.jpg' },
+      ],
+    },
+    { stage: 'paryavaran', photo: 'photos/gm24-save-birds.jpg', focus: '50% 40%' },
   ],
+  /** The link on the front card, read after the stage's name. */
+  toStage: 'See this stage', // UI
   pause: 'Pause the reels', // UI
   play: 'Play the reels', // UI
 } as const;
@@ -246,21 +273,62 @@ export const QR_PAGES = {
     kicker: 'Register', // UI
     kickerHi: 'पंजीकरण',
     title: 'Register for Gurjar Mahotsav 2026', // UI
-    lead: 'Two quick steps. Leave your number first, then tell us a little more if you have a minute.', // UI
-    step1: 'Your number', // UI
-    step1Lead: 'We save your number as soon as you press Next.', // UI
-    next: 'Next', // UI
-    step2: 'A little more about you', // UI
-    step2Lead: 'All optional. It helps the team plan the three days.', // UI
-    roleTitle: 'I am coming as', // UI
+    lead: 'Entry is free. Leave your number and you are registered: it takes ten seconds.', // UI
+    step1: 'Register free', // UI
+    step1Lead: 'Only your phone number is needed. The rest goes on your Mahotsav ID card.', // UI
+    /* The first part's fields after Name and Phone. "Field" is their line of work, with suggestions to pick from. */
+    gotra: 'Gotra', // UI
+    work: 'Field', // UI
+    workHint: 'Farming, business, student…', // UI
+    works: [
+      'Farming',
+      'Business',
+      'Job / Service',
+      'Government service',
+      'Student',
+      'Teacher',
+      'Doctor',
+      'Lawyer',
+      'Engineer',
+      'Social work',
+      'Politics',
+      'Sports',
+      'Arts & music',
+      'Homemaker',
+      'Retired',
+    ],
+    next: 'Register', // UI
+    /* After the number is saved, the rest of the form opens in place, for the ID card: it never says "step 2". */
+    registered: 'You are registered!', // UI
+    refLabel: 'Reg no', // UI
+    step2: 'Now make your Mahotsav ID card', // UI
+    step2Lead: 'Add your photo and a few details for your card, to share on WhatsApp. All optional.', // UI
+    photo: 'Add your photo', // UI
+    photoChange: 'Change photo', // UI
+    photoNote: 'Your photo stays on your phone. It is only drawn on your card.', // UI
+    roleTitle: 'I am coming as (tick all that apply)', // UI
     roles: ['Visitor', 'Volunteer', 'Artist', 'Exhibitor', 'Institution', 'Partner'] as const,
-    send: 'Finish registration', // UI
-    skip: 'Skip, I am done', // UI
-    back: 'Edit my number', // UI
-    saved: 'Your number is saved. Add a few more details, or skip.', // UI
-    savedLater: 'We will save your number with the next step.', // UI
+    send: 'Make my ID card', // UI
+    skip: 'Skip, show my card', // UI
+    savedLater: 'We could not save your number yet. It is sent again with your card.', // UI
     doneTitle: 'You are registered', // UI
-    doneLead: 'Thank you. The Mahotsav team will be in touch. See you at Surajkund on 25, 26 & 27 December.', // UI
+    doneHi: 'हम हैं गुर्जर महोत्सव में!',
+    doneLead: 'See you at Surajkund on 25, 26 & 27 December. Share your card and bring your family and friends: entry is free.', // UI
+    share: 'Share on WhatsApp', // UI
+    download: 'Download card', // UI
+    /* {ref} is the registration number, {url} the /register page. */
+    shareText:
+      'हम हैं गुर्जर महोत्सव में! I am registered for Gurjar Mahotsav 2026 ({ref}), 25, 26 & 27 December at Surajkund Mela Ground, Faridabad. Entry is free, register here: {url}', // UI
+    /* The ID card. */
+    card: {
+      hi: 'हम हैं गुर्जर महोत्सव में!',
+      en: 'I am at Gurjar Mahotsav 2026',
+      when: '25 · 26 · 27 December 2026',
+      where: 'Surajkund Mela Ground, Faridabad',
+      site: 'gurjarmahotsav.com',
+    },
+    /* The live counter (home page hero and this form). Hidden until the spreadsheet answers with a number. */
+    count: { live: 'Live', label: 'people registered', cta: 'Register free', bar: 'Entry is free. It takes ten seconds.' }, // UI
     doneAgain: 'Register someone else', // UI
   },
   helpDesk: {
@@ -380,30 +448,32 @@ export const QR_PAGES = {
   },
 } as const;
 
-/** Festival stages (home, after the programme): the seven stages from the organisers' plan, set around a
+/** Festival stages (home, after the programme): the eight stages from the organisers' plan, set around a
     ring (design canvas: Stages H). Each stage takes one leaf colour of the logo. Timings come later. */
 export const STAGES = {
   kicker: 'Festival stages', // UI
   kickerHi: 'मंच',
-  title: 'Seven stages. Three days.', // UI
+  title: 'Eight stages. Three days.', // UI
   lead: 'Every part of Gurjar life gets its own stage at Surajkund, 25–27 December.', // UI
-  centre: { big: '७ मंच', small: '३ दिन', line: '25–27 Dec · Surajkund' },
+  centre: { big: '८ मंच', small: '३ दिन', line: '25–27 Dec · Surajkund' },
   note: 'Stage-wise timings will be announced by the organisers.', // UI
   list: [
-    { key: 'swagat', name: 'Swagat', hi: 'स्वागत मंच', tone: 'gold' },
+    { key: 'kavi', name: 'Kavi Manch', hi: 'कवि मंच', tone: 'gold' },
     { key: 'sanskriti', name: 'Sanskriti', hi: 'संस्कृति मंच', tone: 'orange' },
     { key: 'mahila', name: 'Mahila', hi: 'महिला मंच', tone: 'pink' },
     { key: 'samvaad', name: 'Samvaad', hi: 'संवाद मंच', tone: 'green' },
     { key: 'ragni', name: 'Ragni', hi: 'रागनी मंच', tone: 'maroon' },
     { key: 'bhajan', name: 'Bhajan', hi: 'भजन मंच', tone: 'sky' },
     { key: 'sansad', name: 'Yuva Gurjar Sansad', hi: 'युवा गुर्जर संसद', tone: 'violet' },
+    { key: 'paryavaran', name: 'Paryavaran Prahari', hi: 'पर्यावरण प्रहरी मंच', tone: 'leaf' },
   ],
 } as const;
 
 /** Sponsors & well-wishers (home, after the organisers; design canvas: Supporters A). From the organisers'
     list, 2026-12-23. TODO: the sponsors' logos (a name tile shows until one is set). Photos (shown large
     from 901px, so 600px square or more): Rajesh Nagar from the Haryana Vidhan Sabha site, Manmohan Bhadana
-    from PRS India (low resolution: ask his office for a better one), Vijay Pratap Singh added later. */
+    from PRS India (low resolution: ask his office for a better one), Vijay Pratap Singh added later, Krishan Pal
+    Gurjar added on 2026-12-25 (photo from the client, 462 x 540). */
 export const SUPPORTERS = {
   kicker: 'With our thanks', // UI
   kickerHi: 'आभार',
@@ -425,6 +495,12 @@ export const SUPPORTERS = {
   leadersTitle: 'With the support of', // UI
   leadersTitleHi: 'शुभचिंतक',
   leaders: [
+    {
+      name: 'Shri Krishan Pal Gurjar',
+      role: 'Union Minister of State for Cooperation · MP, Faridabad',
+      image: 'people/krishan-pal-gurjar.jpg',
+      focus: '50% 30%',
+    },
     { name: 'Shri Rajesh Nagar', role: 'Minister of State, Government of Haryana', image: 'people/rajesh-nagar.jpg', focus: '50% 22%' },
     { name: 'Shri Manmohan Bhadana', role: 'MLA, Samalkha', image: 'people/manmohan-bhadana.jpg', focus: '50% 40%' },
     { name: 'Shri Vijay Pratap Singh', role: 'Congress leader, Faridabad', image: 'people/vijay-pratap.jpg', focus: '50% 40%' },
