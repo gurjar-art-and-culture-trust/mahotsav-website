@@ -67,6 +67,8 @@ from another domain is blocked until that domain is added to the CSP in `vercel.
 
 ### Enquiry form (Resend)
 
+A registration is emailed once, at step 1; the ID card details (step 2) only go to the spreadsheet, unless step 1 never arrived.
+
 The enquiry form posts to `/api/enquiry`, which emails it through [Resend](https://resend.com) with the visitor's
 address as Reply-To. Set these environment variables in the Vercel project:
 

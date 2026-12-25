@@ -115,3 +115,27 @@ for (const path of ['/', '/register/']) {
     ]);
   });
 }
+
+test('a registration that gets no answer moves on after 15 seconds, and "Sending…" never lingers', async ({ page }) => {
+  let answers = false;
+  await page.clock.install();
+  await page.route('**/api/registrations', (route) => route.fulfill({ json: { count: null } }));
+  await page.route('**/api/enquiry', (route) => (answers ? route.fulfill({ json: { ok: true, ref: 'GM26-0001' } }) : undefined));
+  await page.goto('/register/');
+  const box = page.locator('[data-register]');
+  const send = box.locator('#reg-1 button[type="submit"]');
+  const status = box.locator('#reg-1 [data-enquiry-status]');
+  await box.getByLabel('Phone').fill('98765 43210');
+  await send.click();
+  await expect(status).toHaveText('Sending…');
+  await expect(send).toBeDisabled();
+  await page.clock.fastForward(15_000);
+  /* The details open with a note that the number is sent again, and Skip sends it. */
+  await expect(box.locator('[data-reg-later]')).toBeVisible();
+  answers = true;
+  await box.locator('[data-reg-skip]').click();
+  await expect(box.locator('[data-reg-done-h]')).toContainText('You are registered');
+  await box.locator('[data-reg-again]').click();
+  await expect(status).toHaveText('');
+  await expect(send).toBeEnabled();
+});

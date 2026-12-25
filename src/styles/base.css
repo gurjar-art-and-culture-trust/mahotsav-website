@@ -2111,6 +2111,32 @@ picture {
   height: 1px;
   overflow: hidden;
 }
+/* While a form is sending: the button dims and shows a turning ring. */
+.btn.is-sending {
+  opacity: 0.75;
+  cursor: progress;
+}
+.btn.is-sending::after {
+  content: '';
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: btn-sending 0.8s linear infinite;
+}
+
+@keyframes btn-sending {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn.is-sending::after {
+    animation: none;
+  }
+}
 .enquiry__status:empty {
   display: none;
 }

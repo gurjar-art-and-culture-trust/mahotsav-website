@@ -19,6 +19,19 @@ export interface WireOptions {
   onFailed?: (data: Record<string, FormDataEntryValue>, say: Say) => void;
 }
 
+/* Sends a form's fields. Gives up after 15 seconds, so a slow connection or sheet can never leave the visitor
+   on "Sending…" (a timer, since AbortSignal.timeout is missing on older iPhones). */
+export function postEnquiry(action: string, data: Record<string, unknown>): Promise<Response> {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 15_000);
+  return fetch(action, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+    signal: stop.signal,
+  }).finally(() => clearTimeout(timer));
+}
+
 export function wireEnquiryForm(form: HTMLFormElement, options: WireOptions = {}): Say {
   const status = form.querySelector<HTMLElement>('[data-enquiry-status]')!;
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
@@ -74,14 +87,12 @@ export function wireEnquiryForm(form: HTMLFormElement, options: WireOptions = {}
     }
     showErrors({});
     button.disabled = true;
+    button.classList.add('is-sending');
     say('Sending…', '');
-    fetch(form.action, {
-      method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    })
+    postEnquiry(form.action, data)
       .then(async (res) => {
         const body = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: unknown; errors?: Partial<Record<Field, string>> };
+        say('', '');
         if (res.ok && body.ok) sent(data, say, typeof body.ref === 'string' ? { ref: body.ref } : {});
         else if (body.errors) {
           /* The server found a field the page missed: show it and stay on this step. */
@@ -89,8 +100,12 @@ export function wireEnquiryForm(form: HTMLFormElement, options: WireOptions = {}
           say(form.dataset['failed'] ?? 'Not sent.', 'error');
         } else failed(data, say);
       })
-      .catch(() => failed(data, say))
+      .catch(() => {
+        say('', '');
+        failed(data, say);
+      })
       .finally(() => {
+        button.classList.remove('is-sending');
         button.disabled = false;
       });
   });
