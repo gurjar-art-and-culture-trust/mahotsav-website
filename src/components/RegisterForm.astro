@@ -1,6 +1,6 @@
 ---
 /* The registration form, on /register and in the homepage's Find Us section. It reads as one short form:
-   name, gotra, phone (the only one required), city and field of work, and "Register", which sends at once
+   name, gotra, phone (the only one required) and city, and "Register", which sends at once
    (form=register-1) and registers the visitor, with a number (GM26-0001). Only then does the rest open in place,
    for their Mahotsav ID card: a photo (it stays in the browser), the roles (checkboxes, Visitor ticked), email,
    group and a note (form=register-2), or "Skip".
@@ -54,7 +54,7 @@ const shareUrl = new URL(s.path, Astro.site ?? 'https://www.gurjarmahotsav.com')
         <label for="reg-gotra">{s.gotra}</label>
         <input id="reg-gotra" name="gotra" type="text" autocomplete="family-name" maxlength={LIMITS.gotra} />
       </div>
-      <div class="field field--wide">
+      <div class="field">
         <label for="reg-phone">
           Phone{' '}
           <span class="field__req" aria-hidden="true">
@@ -66,23 +66,6 @@ const shareUrl = new URL(s.path, Astro.site ?? 'https://www.gurjarmahotsav.com')
       <div class="field">
         <label for="reg-city">City</label>
         <input id="reg-city" name="city" type="text" autocomplete="address-level2" maxlength={LIMITS.city} />
-      </div>
-      <div class="field">
-        <label for="reg-work">{s.work}</label>
-        <input
-          id="reg-work"
-          name="work"
-          type="text"
-          list="reg-works"
-          autocomplete="organization-title"
-          placeholder={s.workHint}
-          maxlength={LIMITS.work}
-        />
-        <datalist id="reg-works">
-          {s.works.map((w) => (
-            <option value={w} />
-          ))}
-        </datalist>
       </div>
     </div>
     <div class="field--trap" aria-hidden="true">
@@ -103,7 +86,6 @@ const shareUrl = new URL(s.path, Astro.site ?? 'https://www.gurjarmahotsav.com')
     <input type="hidden" name="name" data-carry="name" />
     <input type="hidden" name="gotra" data-carry="gotra" />
     <input type="hidden" name="city" data-carry="city" />
-    <input type="hidden" name="work" data-carry="work" />
     <input type="hidden" name="ref" data-carry="ref" />
     <p class="reg-ok" role="status" data-reg-ok>
       <span class="reg-ok__tick" aria-hidden="true">

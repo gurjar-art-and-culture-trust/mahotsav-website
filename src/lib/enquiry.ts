@@ -2,13 +2,13 @@
    Shared by every form that posts to /api/enquiry (fields, limits, roles) and the endpoint itself; no browser
    or server globals here. A hidden `form` field says which form sent it:
    - enquiry: /join. Name and phone required.
-   - register-1: /register and homepage step 1 (name, gotra, phone, city, field of work). Phone required. Sent the
+   - register-1: /register and homepage step 1 (name, gotra, phone, city). Phone required. Sent the
      moment "Register" is pressed, so the team has the number even if the visitor never finishes step 2.
    - register-2: /register step 2, the same person's fuller details (it repeats step 1's fields), with every role
      they ticked ("Visitor, Artist"). Phone required.
    - feedback: /feedback. A 1–5 rating is required; name and phone are optional. */
 
-export const LIMITS = { name: 100, gotra: 60, email: 200, phone: 20, city: 80, work: 80, organisation: 120, message: 3000 } as const;
+export const LIMITS = { name: 100, gotra: 60, email: 200, phone: 20, city: 80, organisation: 120, message: 3000 } as const;
 
 /* The ways to take part, as the Mahotsav site lists them ("as a visitor, volunteer, artist, exhibitor,
    institution or partner"), plus a catch-all for anything else. */
@@ -21,7 +21,7 @@ const REGISTER_ROLE: Role = 'Visitor';
 export const FORMS = ['enquiry', 'register-1', 'register-2', 'feedback'] as const;
 export type FormKind = (typeof FORMS)[number];
 
-export const FIELDS = ['name', 'gotra', 'phone', 'email', 'city', 'work', 'role', 'organisation', 'message', 'rating'] as const;
+export const FIELDS = ['name', 'gotra', 'phone', 'email', 'city', 'role', 'organisation', 'message', 'rating'] as const;
 export type Field = (typeof FIELDS)[number];
 
 export interface Enquiry {
@@ -32,8 +32,6 @@ export interface Enquiry {
   phone: string;
   email: string;
   city: string;
-  /** Their field of work: farming, business, student... (registration only, optional). */
-  work: string;
   /** One of ROLES, or on registration step 2 every role ticked, joined: "Visitor, Artist". */
   role: string;
   organisation: string;
@@ -108,7 +106,6 @@ export function checkEnquiry(input: Record<string, unknown>): Checked {
     phone: line(input['phone']),
     email: text(input['email']),
     city: line(input['city']),
-    work: registering ? line(input['work']) : '',
     /* Only step 2 of the registration may tick several roles; the other forms pick one. */
     role: form === 'register-2' ? roles(role, REGISTER_ROLE) : role.includes(',') ? '' : roles(role, DEFAULT_ROLE),
     organisation: line(input['organisation']),
@@ -130,7 +127,6 @@ export function checkEnquiry(input: Record<string, unknown>): Checked {
     errors.email = 'Please enter a valid email address, or leave it empty.';
   if (enquiry.gotra.length > LIMITS.gotra) errors.gotra = `Please keep this under ${LIMITS.gotra} characters.`;
   if (enquiry.city.length > LIMITS.city) errors.city = `Please keep this under ${LIMITS.city} characters.`;
-  if (enquiry.work.length > LIMITS.work) errors.work = `Please keep this under ${LIMITS.work} characters.`;
   if (!enquiry.role) errors.role = 'Please choose one of the listed options.';
   if (enquiry.organisation.length > LIMITS.organisation) errors.organisation = `Please keep this under ${LIMITS.organisation} characters.`;
   if (enquiry.message.length > LIMITS.message) errors.message = `Please keep your message under ${LIMITS.message} characters.`;
@@ -191,7 +187,6 @@ export function enquiryEmail(e: Enquiry, sentAt = new Date()) {
     e.phone ? ['Phone', e.phone, `tel:${tel}`] : ['Phone', '—'],
     e.email ? ['Email', e.email, `mailto:${e.email}`] : ['Email', '—'],
     ['City / State', e.city || '—'],
-    ...(e.form === 'register-1' || e.form === 'register-2' ? ([['Field', e.work || '—']] as [string, string][]) : []),
     ...(e.form === 'feedback' || e.form === 'register-1' ? [] : ([['Joining as', e.role]] as [string, string][])),
     ...(e.form === 'feedback' || e.form === 'register-1' ? [] : ([['Organisation', e.organisation || '—']] as [string, string][])),
   ];

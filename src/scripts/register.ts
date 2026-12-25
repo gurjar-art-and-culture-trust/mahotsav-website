@@ -1,5 +1,5 @@
 /* The registration form (components/RegisterForm.astro), on /register and in the homepage's Find Us section.
-   It reads as one short form: name, gotra, phone (required), city and field of work, and "Register". That sends at once
+   It reads as one short form: name, gotra, phone (required) and city, and "Register". That sends at once
    (form=register-1) and the visitor is registered, with a number (GM26-0001) from the spreadsheet. Then the
    rest opens in place, for their ID card: a photo (kept in the browser), the roles (Visitor ticked), email, group and a note,
    sent again with the first fields and the number (form=register-2). "Skip" goes straight to the card. If the
@@ -11,8 +11,8 @@ import { drawCard, cardFile, initials, readPhoto, type CardCopy, type CardPerson
 
 const KEY = 'gm26-registration';
 type Data = Record<string, FormDataEntryValue>;
-const CARRY = ['phone', 'name', 'gotra', 'city', 'work'] as const;
-const blank = (): CardPerson => ({ ref: '', name: '', gotra: '', city: '', work: '', role: '' });
+const CARRY = ['phone', 'name', 'gotra', 'city'] as const;
+const blank = (): CardPerson => ({ ref: '', name: '', gotra: '', city: '', role: '' });
 
 const track = (event: string, detail: Record<string, string> = {}) => {
   const w = window as Window & { dataLayer?: unknown[] };
@@ -97,7 +97,7 @@ export function wireRegister(box: HTMLElement) {
       if (carry) carry.value = String(data[key] ?? '');
     }
     const said = (key: string) => String(data[key] ?? '').trim();
-    person = { ...blank(), name: said('name'), gotra: said('gotra'), city: said('city'), work: said('work'), photo: person.photo };
+    person = { ...blank(), name: said('name'), gotra: said('gotra'), city: said('city'), photo: person.photo };
     setRef(answer.ref ?? '');
     ok.hidden = !sent;
     later.hidden = sent;

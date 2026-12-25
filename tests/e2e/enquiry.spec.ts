@@ -101,7 +101,7 @@ for (const path of ['/', '/register/']) {
     await box.getByLabel('Gotra').fill('Bhati');
     await box.getByLabel('Phone').fill('98765 43210');
     await box.getByLabel('City').fill('Faridabad');
-    await box.getByLabel('Field').fill('Farming');
+    await expect(box.getByLabel('Field')).toHaveCount(0);
     await box.getByRole('button', { name: 'Register', exact: true }).click();
     await expect(box.locator('[data-reg-ok]')).toContainText('GM26-0001');
     await expect(box.getByRole('checkbox', { name: 'Visitor' })).toBeChecked();
@@ -109,9 +109,9 @@ for (const path of ['/', '/register/']) {
     await box.getByRole('button', { name: 'Make my ID card' }).click();
     await expect(box.locator('[data-reg-done-h]')).toContainText('You are registered');
     await expect(box.locator('[data-reg-card]')).toBeVisible();
-    expect(sent.map((s) => [s['form'], s['phone'], s['name'], s['gotra'], s['work'], s['role'], s['ref']])).toEqual([
-      ['register-1', '98765 43210', 'Asha', 'Bhati', 'Farming', undefined, undefined],
-      ['register-2', '98765 43210', 'Asha', 'Bhati', 'Farming', 'Visitor, Artist', 'GM26-0001'],
+    expect(sent.map((s) => [s['form'], s['phone'], s['name'], s['gotra'], s['city'], s['role'], s['ref']])).toEqual([
+      ['register-1', '98765 43210', 'Asha', 'Bhati', 'Faridabad', undefined, undefined],
+      ['register-2', '98765 43210', 'Asha', 'Bhati', 'Faridabad', 'Visitor, Artist', 'GM26-0001'],
     ]);
   });
 }

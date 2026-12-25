@@ -11,7 +11,6 @@ const enquiry: Enquiry = {
   phone: '+91 98765 43210',
   email: '',
   city: 'Faridabad',
-  work: '',
   role: 'Artist',
   organisation: '',
   message: '=IMPORTXML("http://x.example")',
@@ -102,13 +101,13 @@ describe('saveEnquiry with the spreadsheet script', () => {
 
   it('marks the registration step and saves the feedback rating', async () => {
     const { tabs, fetcher } = spreadsheet();
-    const registering = { ...enquiry, form: 'register-1', gotra: 'Bhati', work: 'Farming' } as const;
+    const registering = { ...enquiry, form: 'register-1', gotra: 'Bhati' } as const;
     expect(await saveEnquiry(registering, 'register-1', config, fetcher)).toEqual({ ref: 'GM26-0001' });
     expect(await saveEnquiry({ ...enquiry, form: 'feedback', rating: '5' }, 'feedback', config, fetcher)).toEqual({});
     const [head, row] = tabs['Registrations']!;
     expect(row![head!.indexOf('Step')]).toBe("'Step 1");
-    expect(head!.slice(-3)).toEqual(['Reg no', 'Gotra', 'Field']);
-    expect(row!.slice(-3)).toEqual(["'GM26-0001", "'Bhati", "'Farming"]);
+    expect(head!.slice(-2)).toEqual(['Reg no', 'Gotra']);
+    expect(row!.slice(-2)).toEqual(["'GM26-0001", "'Bhati"]);
     expect(row![head!.indexOf('Joining as')]).toBe('');
     expect(tabs['Feedback']![1]![tabs['Feedback']![0]!.indexOf('Rating')]).toBe("'5");
   });
@@ -149,13 +148,13 @@ describe('saveEnquiry with the spreadsheet script', () => {
     expect(await register('Zoe', 'register-2', '=1+1')).toEqual({ ref: 'GM26-0003' });
   });
 
-  it('adds the Reg no, Gotra and Field columns to a Registrations tab made before them, and numbers on from its rows', async () => {
+  it('adds the Reg no and Gotra columns to a Registrations tab made before them, and numbers on from its rows', async () => {
     const { tabs, fetcher } = spreadsheet();
     const old = ['Received', 'Step', 'Name', 'Phone', 'Email', 'City / State', 'Joining as', 'Organisation / Group', 'Message'];
     const earlier = [new Date(0), "'Step 2", "'Old", "'1", '', '', '', '', ''];
     tabs['Registrations'] = [[...old], [...earlier]];
     expect(await saveEnquiry({ ...enquiry, name: 'New' }, 'register-1', config, fetcher)).toEqual({ ref: 'GM26-0002' });
-    expect(tabs['Registrations']![0]).toEqual([...old, 'Reg no', 'Gotra', 'Field']);
+    expect(tabs['Registrations']![0]).toEqual([...old, 'Reg no', 'Gotra']);
     expect(tabs['Registrations']![1]).toEqual(earlier);
   });
 

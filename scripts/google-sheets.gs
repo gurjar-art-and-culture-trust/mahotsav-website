@@ -20,11 +20,10 @@ var DETAILS = [
 var TABS = {
   'Join the Mahotsav': PERSON.concat(DETAILS),
   'Register Interest': PERSON.concat([['Joining as', 'role']]),
-  /* New columns go on the end ("Reg no", then "Gotra" and "Field"), so rows saved before them keep their places. */
+  /* New columns go on the end ("Reg no", then "Gotra"), so rows saved before them keep their places. */
   Registrations: [['Step', 'step']].concat(PERSON, DETAILS, [
     ['Reg no', 'ref'],
     ['Gotra', 'gotra'],
-    ['Field', 'work'],
   ]),
   Feedback: [['Rating', 'rating']].concat(PERSON, [['Message', 'message']]),
   'Other Enquiries': PERSON.concat(DETAILS),
@@ -126,7 +125,7 @@ function tab(name) {
     }),
   );
   if (sheet) {
-    /* A tab made before a column was added (Registrations' "Reg no", "Gotra", "Field") gets the new headings. */
+    /* A tab made before a column was added (Registrations' "Reg no" and "Gotra") gets the new headings. */
     if (sheet.getLastColumn() < headings.length) sheet.getRange(1, 1, 1, headings.length).setValues([headings]);
     return sheet;
   }

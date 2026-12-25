@@ -22,7 +22,7 @@ const good = {
   organisation: '',
   message: 'We would like a stall for handicrafts.',
 };
-const tidy: Enquiry = { ...good, form: 'enquiry', name: 'Asha Gurjar', gotra: '', work: '', role: 'Exhibitor', rating: '' };
+const tidy: Enquiry = { ...good, form: 'enquiry', name: 'Asha Gurjar', gotra: '', role: 'Exhibitor', rating: '' };
 
 describe('checkEnquiry', () => {
   it('accepts a complete enquiry and tidies it', () => {
@@ -43,7 +43,6 @@ describe('checkEnquiry', () => {
         phone: '98765 43210',
         email: '',
         city: '',
-        work: '',
         role: 'General enquiry',
         organisation: '',
         message: '',
@@ -84,17 +83,11 @@ describe('checkEnquiry: registration and feedback', () => {
     expect(r).toMatchObject({ ok: true, enquiry: { form: 'register-2', role: 'Volunteer', rating: '' } });
   });
 
-  it('keeps the gotra and field of work on registration only', () => {
-    const person = { phone: '98765 43210', name: 'Asha', gotra: ' Bhati ', work: 'Farming  and dairy' };
-    expect(checkEnquiry({ ...person, form: 'register-1' })).toMatchObject({
-      ok: true,
-      enquiry: { gotra: 'Bhati', work: 'Farming and dairy' },
-    });
-    expect(checkEnquiry({ ...person, form: 'register-2' })).toMatchObject({
-      ok: true,
-      enquiry: { gotra: 'Bhati', work: 'Farming and dairy' },
-    });
-    expect(checkEnquiry({ ...person, form: 'enquiry' })).toMatchObject({ ok: true, enquiry: { gotra: '', work: '' } });
+  it('keeps the gotra on registration only', () => {
+    const person = { phone: '98765 43210', name: 'Asha', gotra: ' Bhati ' };
+    expect(checkEnquiry({ ...person, form: 'register-1' })).toMatchObject({ ok: true, enquiry: { gotra: 'Bhati' } });
+    expect(checkEnquiry({ ...person, form: 'register-2' })).toMatchObject({ ok: true, enquiry: { gotra: 'Bhati' } });
+    expect(checkEnquiry({ ...person, form: 'enquiry' })).toMatchObject({ ok: true, enquiry: { gotra: '' } });
     expect(checkEnquiry({ ...person, form: 'register-1', gotra: 'x'.repeat(61) })).toMatchObject({
       ok: false,
       errors: { gotra: expect.any(String) },
@@ -205,10 +198,9 @@ describe('enquiryEmail for the QR pages', () => {
     expect(mail.html).toContain('GM26-0042');
   });
 
-  it('lists the gotra and field of work on a registration, and every role on step 2', () => {
-    const mail = enquiryEmail({ ...tidy, form: 'register-2', gotra: 'Bhati', work: 'Farming', role: 'Visitor, Artist' }, at);
+  it('lists the gotra on a registration, and every role on step 2', () => {
+    const mail = enquiryEmail({ ...tidy, form: 'register-2', gotra: 'Bhati', role: 'Visitor, Artist' }, at);
     expect(mail.text).toMatch(/Gotra:\s+Bhati/);
-    expect(mail.text).toMatch(/Field:\s+Farming/);
     expect(mail.text).toMatch(/Joining as:\s+Visitor, Artist/);
     expect(enquiryEmail(tidy, at).text).not.toContain('Gotra');
   });

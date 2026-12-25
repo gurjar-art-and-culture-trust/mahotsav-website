@@ -12,8 +12,6 @@ export interface CardPerson {
   name: string;
   gotra: string;
   city: string;
-  /** Their field of work. */
-  work: string;
   /** Every role they ticked, joined: "Visitor, Artist". */
   role: string;
   /** A data: URL of the visitor's photo, square. */
@@ -203,10 +201,7 @@ export async function drawCard(canvas: HTMLCanvasElement, person: CardPerson, co
 
   ctx.fillStyle = '#fff';
   fit(ctx, person.name || 'Mahotsav guest', W / 2, top + 382, 860, (px) => `800 ${px}px Mukta, sans-serif`, 66, 36);
-  const lines = [
-    [person.gotra, person.city],
-    [person.work, person.role],
-  ].map((l) => l.filter(Boolean).join('  ·  '));
+  const lines = [[person.gotra, person.city].filter(Boolean).join('  ·  '), person.role];
   ctx.fillStyle = 'rgb(255 255 255 / 0.82)';
   let y = top + 432;
   for (const l of lines.filter(Boolean)) {

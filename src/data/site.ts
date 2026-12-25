@@ -276,27 +276,7 @@ export const QR_PAGES = {
     lead: 'Entry is free. Leave your number and you are registered: it takes ten seconds.', // UI
     step1: 'Register free', // UI
     step1Lead: 'Only your phone number is needed. The rest goes on your Mahotsav ID card.', // UI
-    /* The first part's fields after Name and Phone. "Field" is their line of work, with suggestions to pick from. */
     gotra: 'Gotra', // UI
-    work: 'Field', // UI
-    workHint: 'Farming, business, student…', // UI
-    works: [
-      'Farming',
-      'Business',
-      'Job / Service',
-      'Government service',
-      'Student',
-      'Teacher',
-      'Doctor',
-      'Lawyer',
-      'Engineer',
-      'Social work',
-      'Politics',
-      'Sports',
-      'Arts & music',
-      'Homemaker',
-      'Retired',
-    ],
     next: 'Register', // UI
     /* After the number is saved, the rest of the form opens in place, for the ID card: it never says "step 2". */
     registered: 'You are registered!', // UI
