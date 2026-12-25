@@ -1,14 +1,15 @@
 ---
 /* The registration form, on /register and in the homepage's Find Us section: one short form (name, gotra, phone
-   and city; only the phone is required). "Register" sends it (form=register-1) and the visitor is registered, with
-   a number (GM26-0001). Their Mahotsav ID card then takes the form's place: drawn in the browser, with a photo if
-   they add one, to share on WhatsApp or download (scripts/register.ts, id-card.ts).
-   Without JS the form still posts and the API answers with a short page that shows the number.
+   and city; only the phone is required). "Register" sends it (form=register-1), then the Mahotsav logo, its
+   tagline and "You are registered" take the form's place (scripts/register.ts). The registration number
+   (GM26-0001) goes to the spreadsheet and the team's email.
+   Without JS the form still posts and the API answers with a short page.
    It takes its colours from the .qp shell, so wrap it in an element with that class. One per page (ids). */
 import Icon from './Icon.astro';
 import RegCount from './RegCount.astro';
 import { QR_PAGES, SECTIONS, EVENT } from '../data/site';
 import { LIMITS } from '../lib/enquiry';
+import logo from '../assets/brand/gurjar-mahotsav-logo.svg?url';
 import '../styles/qr-pages.css';
 import '../styles/register.css';
 
@@ -19,19 +20,9 @@ interface Props {
 const { heading: H = 'h2' } = Astro.props;
 const s = QR_PAGES.register;
 const failed = `${SECTIONS.enquiry.failed} (${EVENT.email})`;
-const card = { ...s.card, refLabel: s.refLabel };
-const shareUrl = new URL(s.path, Astro.site ?? 'https://www.gurjarmahotsav.com').href;
 ---
 
-<section
-  class="qp-card reg"
-  aria-labelledby="reg-h1"
-  data-register
-  data-card={JSON.stringify(card)}
-  data-card-label="Your Gurjar Mahotsav ID card"
-  data-share-text={s.shareText}
-  data-share-url={shareUrl}
->
+<section class="qp-card reg" aria-labelledby="reg-h1" data-register>
   <RegCount class="reg__count" />
 
   <form class="qp-form" id="reg-1" method="post" action="/api/enquiry" data-failed={failed} novalidate>
@@ -78,44 +69,24 @@ const shareUrl = new URL(s.path, Astro.site ?? 'https://www.gurjarmahotsav.com')
   </form>
 
   <div class="reg-done" hidden data-reg-done>
-    <p class="reg-done__top">
+    <img class="reg-done__logo" src={logo} alt="" width="595" height="434" loading="lazy" />
+    <p class="reg-done__hi" lang="hi">
+      {s.doneHi}
+    </p>
+    <p class="reg-done__en">{s.doneEn}</p>
+    <H class="qp-form__h reg-done__title" tabindex="-1" data-reg-done-h>
       <span class="reg-done__tick" aria-hidden="true">
         <svg viewBox="0 0 24 24">
           <path d="M5 12.5l4.2 4.2L19 7"></path>
         </svg>
       </span>
-      <span class="reg-done__hi" lang="hi">
-        {s.doneHi}
-      </span>
-    </p>
-    <H class="qp-form__h" tabindex="-1" data-reg-done-h>
-      {s.doneTitle} ·{' '}
-      <span class="reg-done__ref">
-        {s.refLabel} <b data-reg-ref></b>
-      </span>
+      {s.doneTitle}
     </H>
-    <canvas class="reg-card" width="1080" height="1350" role="img" aria-label="Your Gurjar Mahotsav ID card" data-reg-card></canvas>
-    <div class="reg-done__actions">
-      <button class="btn btn--primary reg-done__share" type="button" data-card-share>
-        <Icon name="i-whatsapp" />
-        {s.share}
-      </button>
-      <button class="btn btn--ghost" type="button" data-card-download>
-        {s.download}
-      </button>
-      <button class="btn btn--ghost" type="button" data-photo-pick>
-        <span data-photo-label data-add={s.photo} data-change={s.photoChange}>
-          {s.photo}
-        </span>
-      </button>
-    </div>
-    <p class="reg-done__note">{s.photoNote}</p>
     <p class="qp-form__lead">{s.doneLead}</p>
     <button class="text-link qp-form__back" type="button" data-reg-again>
       {s.doneAgain}
     </button>
   </div>
-  <input type="file" accept="image/*" hidden data-photo-input />
 </section>
 
 <script>

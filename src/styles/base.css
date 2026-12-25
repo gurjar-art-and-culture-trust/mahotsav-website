@@ -2116,6 +2116,15 @@ picture {
   opacity: 0.75;
   cursor: progress;
 }
+/* The ring says it; the "Sending…" line is only for screen readers. */
+.is-sending ~ .enquiry__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .btn.is-sending::after {
   content: '';
   width: 1em;

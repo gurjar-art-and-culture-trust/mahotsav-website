@@ -1,20 +1,14 @@
 /* Every form that posts to /api/enquiry: /join, the registration form and /feedback.
    Checks the fields in place with the same rules as the server, shows errors under each field, and sends
    without leaving the page. Forms marked data-enquiry are wired by main.ts with the defaults; the registration
-   form wires itself (scripts/register.ts), with `onSent` to show the ID card. A registration's answer carries its
-   number, `ref`, which `onSent` receives. */
+   form wires itself (scripts/register.ts), with `onSent` to say "You are registered". */
 import { checkEnquiry, formFields, FIELDS, type Field } from '../lib/enquiry';
 
 export type Say = (message: string, tone: 'ok' | 'error' | '') => void;
 
-export interface Sent {
-  /** A registration's number (GM26-0001). */
-  ref?: string;
-}
-
 export interface WireOptions {
   /** After a successful send. Default: clear the form and say thanks (data-sent). */
-  onSent?: (data: Record<string, FormDataEntryValue>, say: Say, answer: Sent) => void;
+  onSent?: (data: Record<string, FormDataEntryValue>, say: Say) => void;
   /** After a failed send (network or server). Default: say so (data-failed). */
   onFailed?: (data: Record<string, FormDataEntryValue>, say: Say) => void;
 }
@@ -91,9 +85,9 @@ export function wireEnquiryForm(form: HTMLFormElement, options: WireOptions = {}
     say('Sending…', '');
     postEnquiry(form.action, data)
       .then(async (res) => {
-        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: unknown; errors?: Partial<Record<Field, string>> };
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; errors?: Partial<Record<Field, string>> };
         say('', '');
-        if (res.ok && body.ok) sent(data, say, typeof body.ref === 'string' ? { ref: body.ref } : {});
+        if (res.ok && body.ok) sent(data, say);
         else if (body.errors) {
           /* The server found a field the page missed: show it and stay on this step. */
           showErrors(body.errors);
