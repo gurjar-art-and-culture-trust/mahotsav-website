@@ -126,7 +126,7 @@
     "image": "people/adv-g-s-awana.jpg",
     "instagram": "https://www.instagram.com/gsawana/",
     "source": "https://www.instagram.com/gurjarmahotsav/p/DguoCgnp8Wq/",
-    "featured": 4
+    "featured": 5
   },
   {
     "id": "adv-manisha-tanwar",
@@ -543,7 +543,8 @@
     "role": "Educationist and Social Worker",
     "group": "speaker",
     "image": "people/charanjit-bhadana.jpg",
-    "source": "https://www.instagram.com/gurjarmahotsav/p/DhJ2xtATfoX/"
+    "source": "https://www.instagram.com/gurjarmahotsav/p/DhJ2xtATfoX/",
+    "featured": 1
   },
   {
     "id": "dr-aarti-khari",
@@ -583,7 +584,7 @@
     "image": "people/raj-singh-bhati.jpg",
     "instagram": "https://www.instagram.com/rajbhatinp/",
     "source": "https://www.instagram.com/gurjarmahotsav/p/DhJ1R6_TDgS/",
-    "featured": 3
+    "featured": 4
   },
   {
     "id": "birajpal-gurjar",
@@ -641,7 +642,7 @@
     "group": "speaker",
     "image": "people/ips-pooja-awana.jpg",
     "source": "https://www.instagram.com/gurjarmahotsav/p/DhCJMHpzdKq/",
-    "featured": 1
+    "featured": 2
   },
   {
     "id": "master-bharat-singh-gurjar",
@@ -1744,7 +1745,7 @@
     "image": "people/ramveer-tanwar.jpg",
     "instagram": "https://www.instagram.com/ramveertanwarg/",
     "source": "https://www.instagram.com/gurjarmahotsav/p/DgmwwxdJdUV/",
-    "featured": 2
+    "featured": 3
   },
   {
     "id": "vineet-bhati",
