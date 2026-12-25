@@ -94,7 +94,7 @@ for (const path of ['/', '/register/']) {
     });
     await page.goto(path);
     const box = page.locator('[data-register]');
-    await expect(box.locator('#reg-2')).toBeHidden();
+    await expect(box.locator('form')).toHaveCount(1);
     await box.getByRole('button', { name: 'Register', exact: true }).click();
     await expect(box.getByLabel('Phone')).toHaveAttribute('aria-invalid', 'true');
     await box.getByLabel('Name').fill('Asha');
@@ -103,20 +103,16 @@ for (const path of ['/', '/register/']) {
     await box.getByLabel('City').fill('Faridabad');
     await expect(box.getByLabel('Field')).toHaveCount(0);
     await box.getByRole('button', { name: 'Register', exact: true }).click();
-    await expect(box.locator('[data-reg-ok]')).toContainText('GM26-0001');
-    await expect(box.getByRole('checkbox', { name: 'Visitor' })).toBeChecked();
-    await box.locator('label.join-chip', { hasText: 'Artist' }).click();
-    await box.getByRole('button', { name: 'Make my ID card' }).click();
-    await expect(box.locator('[data-reg-done-h]')).toContainText('You are registered');
+    await expect(box.locator('[data-reg-done-h]')).toContainText('GM26-0001');
     await expect(box.locator('[data-reg-card]')).toBeVisible();
-    expect(sent.map((s) => [s['form'], s['phone'], s['name'], s['gotra'], s['city'], s['role'], s['ref']])).toEqual([
-      ['register-1', '98765 43210', 'Asha', 'Bhati', 'Faridabad', undefined, undefined],
-      ['register-2', '98765 43210', 'Asha', 'Bhati', 'Faridabad', 'Visitor, Artist', 'GM26-0001'],
+    await expect(box.locator('#reg-1')).toBeHidden();
+    expect(sent.map((s) => [s['form'], s['phone'], s['name'], s['gotra'], s['city']])).toEqual([
+      ['register-1', '98765 43210', 'Asha', 'Bhati', 'Faridabad'],
     ]);
   });
 }
 
-test('a registration that gets no answer moves on after 15 seconds, and "Sending…" never lingers', async ({ page }) => {
+test('a registration that gets no answer can be tried again after 15 seconds, and "Sending…" never lingers', async ({ page }) => {
   let answers = false;
   await page.clock.install();
   await page.route('**/api/registrations', (route) => route.fulfill({ json: { count: null } }));
@@ -130,10 +126,11 @@ test('a registration that gets no answer moves on after 15 seconds, and "Sending
   await expect(status).toHaveText('Sending…');
   await expect(send).toBeDisabled();
   await page.clock.fastForward(15_000);
-  /* The details open with a note that the number is sent again, and Skip sends it. */
-  await expect(box.locator('[data-reg-later]')).toBeVisible();
+  /* It says so and keeps what they typed; a second press registers them. */
+  await expect(status).toContainText('Please try again');
+  await expect(box.getByLabel('Phone')).toHaveValue('98765 43210');
   answers = true;
-  await box.locator('[data-reg-skip]').click();
+  await send.click();
   await expect(box.locator('[data-reg-done-h]')).toContainText('You are registered');
   await box.locator('[data-reg-again]').click();
   await expect(status).toHaveText('');

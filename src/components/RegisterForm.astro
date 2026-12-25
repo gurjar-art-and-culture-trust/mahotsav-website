@@ -1,18 +1,15 @@
 ---
-/* The registration form, on /register and in the homepage's Find Us section. It reads as one short form:
-   name, gotra, phone (the only one required) and city, and "Register", which sends at once
-   (form=register-1) and registers the visitor, with a number (GM26-0001). Only then does the rest open in place,
-   for their Mahotsav ID card: a photo (it stays in the browser), the roles (checkboxes, Visitor ticked), email,
-   group and a note (form=register-2), or "Skip".
-   Then the card: drawn in the browser, to share on WhatsApp or download (scripts/register.ts, id-card.ts).
-   Without JS the first part still posts and the API answers with a short page that shows the number.
+/* The registration form, on /register and in the homepage's Find Us section: one short form (name, gotra, phone
+   and city; only the phone is required). "Register" sends it (form=register-1) and the visitor is registered, with
+   a number (GM26-0001). Their Mahotsav ID card then takes the form's place: drawn in the browser, with a photo if
+   they add one, to share on WhatsApp or download (scripts/register.ts, id-card.ts).
+   Without JS the form still posts and the API answers with a short page that shows the number.
    It takes its colours from the .qp shell, so wrap it in an element with that class. One per page (ids). */
 import Icon from './Icon.astro';
 import RegCount from './RegCount.astro';
 import { QR_PAGES, SECTIONS, EVENT } from '../data/site';
 import { LIMITS } from '../lib/enquiry';
 import '../styles/qr-pages.css';
-import '../styles/join-page.css';
 import '../styles/register.css';
 
 interface Props {
@@ -80,96 +77,6 @@ const shareUrl = new URL(s.path, Astro.site ?? 'https://www.gurjarmahotsav.com')
     </div>
   </form>
 
-  <form class="qp-form reg-more" id="reg-2" method="post" action="/api/enquiry" data-failed={failed} novalidate hidden>
-    <input type="hidden" name="form" value="register-2" />
-    <input type="hidden" name="phone" data-carry="phone" />
-    <input type="hidden" name="name" data-carry="name" />
-    <input type="hidden" name="gotra" data-carry="gotra" />
-    <input type="hidden" name="city" data-carry="city" />
-    <input type="hidden" name="ref" data-carry="ref" />
-    <p class="reg-ok" role="status" data-reg-ok>
-      <span class="reg-ok__tick" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <path d="M5 12.5l4.2 4.2L19 7"></path>
-        </svg>
-      </span>
-      <strong>{s.registered}</strong>
-      <span class="reg-ok__ref">
-        {s.refLabel} <b data-reg-ref></b>
-      </span>
-    </p>
-    <p class="reg-saved" data-reg-later role="status" hidden>
-      {s.savedLater}
-    </p>
-    <div class="qp-form__head">
-      <H id="reg-h2" class="qp-form__h" tabindex="-1">
-        {s.step2}
-      </H>
-      <p class="qp-form__lead">{s.step2Lead}</p>
-    </div>
-    <div class="reg-photo">
-      <span class="reg-photo__frame" aria-hidden="true">
-        <!-- A blank image until a photo is picked (scripts/register.ts sets it). -->
-        <img
-          data-photo-img
-          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-          alt=""
-          width="88"
-          height="88"
-          hidden
-        />
-        <span data-photo-initials>GM</span>
-      </span>
-      <div class="reg-photo__side">
-        <button class="btn btn--ghost reg-photo__pick" type="button" data-photo-pick>
-          <span data-photo-label data-add={s.photo} data-change={s.photoChange}>
-            {s.photo}
-          </span>
-        </button>
-        <p class="reg-photo__note">{s.photoNote}</p>
-      </div>
-    </div>
-    <fieldset class="join-roles" id="reg-role" data-group="role">
-      <legend class="qp-form__label">{s.roleTitle}</legend>
-      <div class="join-roles__chips">
-        {s.roles.map((r, i) => (
-          <label class:list={['join-chip', `join-chip--${i % 7}`]}>
-            <input type="checkbox" name="role" value={r} checked={r === 'Visitor'} />
-            <span class="join-chip__dot" aria-hidden="true" />
-            {r}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-    <div class="qp-grid">
-      <div class="field">
-        <label for="reg-email">Email</label>
-        <input id="reg-email" name="email" type="email" autocomplete="email" maxlength={LIMITS.email} />
-      </div>
-      <div class="field">
-        <label for="reg-org">Group / organisation</label>
-        <input id="reg-org" name="organisation" type="text" autocomplete="organization" maxlength={LIMITS.organisation} />
-      </div>
-      <div class="field field--wide">
-        <label for="reg-message">Anything else?</label>
-        <textarea id="reg-message" name="message" rows="3" maxlength={LIMITS.message}></textarea>
-      </div>
-    </div>
-    <div class="field--trap" aria-hidden="true">
-      <label for="reg-website-2">Website</label>
-      <input id="reg-website-2" name="website" type="text" tabindex="-1" autocomplete="off" />
-    </div>
-    <div class="qp-form__foot">
-      <button class="btn btn--primary qp-form__send" type="submit">
-        {s.send} <Icon name="arrow" />
-      </button>
-      <button class="btn btn--ghost qp-form__skip" type="button" data-reg-skip>
-        {s.skip}
-      </button>
-      <p class="enquiry__status" role="status" aria-live="polite" data-enquiry-status></p>
-    </div>
-  </form>
-
   <div class="reg-done" hidden data-reg-done>
     <p class="reg-done__top">
       <span class="reg-done__tick" aria-hidden="true">
@@ -202,6 +109,7 @@ const shareUrl = new URL(s.path, Astro.site ?? 'https://www.gurjarmahotsav.com')
         </span>
       </button>
     </div>
+    <p class="reg-done__note">{s.photoNote}</p>
     <p class="qp-form__lead">{s.doneLead}</p>
     <button class="text-link qp-form__back" type="button" data-reg-again>
       {s.doneAgain}
