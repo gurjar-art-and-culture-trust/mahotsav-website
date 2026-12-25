@@ -85,7 +85,7 @@ test.describe('enquiry form', () => {
 });
 
 for (const path of ['/', '/register/']) {
-  test(`registration reads as one short form, then the ID card, on ${path}`, async ({ page }) => {
+  test(`registration reads as one short form, then says so, on ${path}`, async ({ page }) => {
     const sent: Record<string, string>[] = [];
     await page.route('**/api/registrations', (route) => route.fulfill({ json: { count: null } }));
     await page.route('**/api/enquiry', (route) => {
@@ -103,8 +103,9 @@ for (const path of ['/', '/register/']) {
     await box.getByLabel('City').fill('Faridabad');
     await expect(box.getByLabel('Field')).toHaveCount(0);
     await box.getByRole('button', { name: 'Register', exact: true }).click();
-    await expect(box.locator('[data-reg-done-h]')).toContainText('GM26-0001');
-    await expect(box.locator('[data-reg-card]')).toBeVisible();
+    await expect(box.locator('[data-reg-done-h]')).toHaveText('You are registered');
+    await expect(box.locator('.reg-done__logo')).toBeVisible();
+    await expect(box.locator('canvas, [data-reg-done] .btn')).toHaveCount(0);
     await expect(box.locator('#reg-1')).toBeHidden();
     expect(sent.map((s) => [s['form'], s['phone'], s['name'], s['gotra'], s['city']])).toEqual([
       ['register-1', '98765 43210', 'Asha', 'Bhati', 'Faridabad'],
@@ -125,6 +126,8 @@ test('a registration that gets no answer can be tried again after 15 seconds, an
   await send.click();
   await expect(status).toHaveText('Sending…');
   await expect(send).toBeDisabled();
+  /* Only screen readers get the text; everyone else sees the button's ring. */
+  expect((await status.boundingBox())!.width).toBeLessThanOrEqual(1);
   await page.clock.fastForward(15_000);
   /* It says so and keeps what they typed; a second press registers them. */
   await expect(status).toContainText('Please try again');

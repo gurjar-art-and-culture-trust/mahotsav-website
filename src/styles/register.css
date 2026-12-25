@@ -1,5 +1,5 @@
-/* The registration form's own parts (components/RegisterForm.astro): the live count on top, and the ID card with
-   its number and share buttons. */
+/* The registration form's own parts (components/RegisterForm.astro): the live count on top, and the "You are
+   registered" message with the logo and tagline. */
 .reg__count {
   margin-bottom: 1.1rem;
 }
@@ -11,91 +11,41 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.reg-done__ref b {
-  font-family: var(--font-display);
-  font-weight: 900;
-  letter-spacing: 0.03em;
-}
-.reg-done__ref:has(b:empty) {
-  display: none;
-}
-
-/* Done: the card. */
+/* Done */
 .reg-done:not([hidden]) {
   animation: reg-in 0.5s var(--ease, ease-out) both;
 }
-.reg-done__note {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-.reg-done__top {
-  display: grid;
-  justify-items: center;
-  gap: 0.5rem;
-  margin: 0;
+.reg-done__logo {
+  width: min(70%, 15rem);
+  height: auto;
 }
 .reg-done__hi {
+  margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 5vw, 1.8rem);
   font-weight: 900;
   line-height: 1.3;
   color: var(--leaf-pink-deep);
 }
-.reg-card {
-  display: block;
-  width: min(100%, 26rem);
-  height: auto;
-  aspect-ratio: 4 / 5;
-  margin: 0.4rem auto 0.2rem;
-  border-radius: 18px;
-  background: var(--leaf-gold-tint);
-  box-shadow:
-    0 0 0 1px rgb(43 21 18 / 0.08),
-    0 22px 40px -22px rgb(43 21 18 / 0.55);
+.reg-done__en {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--leaf-green);
 }
-.reg-done__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+.reg-done__title {
+  display: grid;
+  justify-items: center;
   gap: 0.6rem;
-  width: 100%;
-}
-.reg-done__actions .btn {
-  flex: 1 1 100%;
-  justify-content: center;
-  min-height: 48px;
-}
-.reg-done__share {
-  gap: 0.5rem;
-  border-color: var(--bar-green);
-  background: var(--bar-green);
-  color: #fff;
-}
-.reg-done__share:hover,
-.reg-done__share:focus-visible {
-  border-color: var(--leaf-green-mid);
-  background: var(--leaf-green-mid);
-}
-.reg-done__share .icon,
-.reg-done__share svg {
-  width: 1.3rem;
-  height: 1.3rem;
+  margin-top: 1rem;
 }
 
 @keyframes reg-in {
   from {
     opacity: 0;
     transform: translateY(10px);
-  }
-}
-
-@media (min-width: 560px) {
-  .reg-done__actions .btn {
-    flex: 0 1 auto;
-  }
-  .reg-done__share {
-    flex-basis: 100%;
   }
 }
 
