@@ -279,6 +279,7 @@ export async function sendEnquiry(e: Enquiry, config: MailConfig, fetcher: typeo
     method: 'POST',
     headers: { Authorization: `Bearer ${config.apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ from: config.from, to: [config.to], ...(e.email ? { reply_to: e.email } : {}), subject, text, html }),
+    signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`Resend answered ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }

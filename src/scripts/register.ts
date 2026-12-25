@@ -6,7 +6,7 @@
    first send failed, the details are opened anyway and the number goes with the card (or again on Skip).
    The card can be shared to WhatsApp or downloaded, and is kept in this browser (number, name, gotra, city, field,
    roles and the small photo, never the phone), so a visitor who comes back sees their card again. */
-import { wireEnquiryForm, type Sent } from './enquiry-form';
+import { postEnquiry, wireEnquiryForm, type Sent } from './enquiry-form';
 import { drawCard, cardFile, initials, readPhoto, type CardCopy, type CardPerson } from './id-card';
 
 const KEY = 'gm26-registration';
@@ -133,15 +133,12 @@ export function wireRegister(box: HTMLElement) {
     skip.disabled = true;
     status.textContent = 'Sending…';
     status.dataset['tone'] = '';
-    fetch(f1.action, {
-      method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify(step1),
-    })
+    postEnquiry(f1.action, step1)
       .then(async (res) => {
         const body = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: unknown };
-        if (res.ok && body.ok) finish(typeof body.ref === 'string' ? { ref: body.ref } : {});
-        else throw new Error(String(res.status));
+        if (!res.ok || !body.ok) throw new Error(String(res.status));
+        status.textContent = '';
+        finish(typeof body.ref === 'string' ? { ref: body.ref } : {});
       })
       .catch(() => {
         status.textContent = f2.dataset['failed'] ?? 'Not sent.';
