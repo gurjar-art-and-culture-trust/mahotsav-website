@@ -278,19 +278,10 @@ export const QR_PAGES = {
     step1Lead: 'Only your phone number is needed. The rest goes on your Mahotsav ID card.', // UI
     gotra: 'Gotra', // UI
     next: 'Register', // UI
-    /* After the number is saved, the rest of the form opens in place, for the ID card: it never says "step 2". */
-    registered: 'You are registered!', // UI
     refLabel: 'Reg no', // UI
-    step2: 'Now make your Mahotsav ID card', // UI
-    step2Lead: 'Add your photo and a few details for your card, to share on WhatsApp. All optional.', // UI
     photo: 'Add your photo', // UI
     photoChange: 'Change photo', // UI
     photoNote: 'Your photo stays on your phone. It is only drawn on your card.', // UI
-    roleTitle: 'I am coming as (tick all that apply)', // UI
-    roles: ['Visitor', 'Volunteer', 'Artist', 'Exhibitor', 'Institution', 'Partner'] as const,
-    send: 'Make my ID card', // UI
-    skip: 'Skip, show my card', // UI
-    savedLater: 'We could not save your number yet. It is sent again with your card.', // UI
     doneTitle: 'You are registered', // UI
     doneHi: 'हम हैं गुर्जर महोत्सव में!',
     doneLead: 'See you at Surajkund on 25, 26 & 27 December. Share your card and bring your family and friends: entry is free.', // UI

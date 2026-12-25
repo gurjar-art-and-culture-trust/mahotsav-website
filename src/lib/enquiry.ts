@@ -2,10 +2,9 @@
    Shared by every form that posts to /api/enquiry (fields, limits, roles) and the endpoint itself; no browser
    or server globals here. A hidden `form` field says which form sent it:
    - enquiry: /join. Name and phone required.
-   - register-1: /register and homepage step 1 (name, gotra, phone, city). Phone required. Sent the
-     moment "Register" is pressed, so the team has the number even if the visitor never finishes step 2.
-   - register-2: /register step 2, the same person's fuller details (it repeats step 1's fields), with every role
-     they ticked ("Visitor, Artist"). Phone required.
+   - register-1: the registration form on /register and the homepage (name, gotra, phone, city). Phone required.
+   - register-2: the form's older second step (it repeats the first fields, with every role ticked: "Visitor,
+     Artist"). The site no longer has it; it is kept for pages still open in someone's browser. Phone required.
    - feedback: /feedback. A 1–5 rating is required; name and phone are optional. */
 
 export const LIMITS = { name: 100, gotra: 60, email: 200, phone: 20, city: 80, organisation: 120, message: 3000 } as const;
@@ -168,13 +167,13 @@ export function enquiryEmail(e: Enquiry, sentAt = new Date()) {
   }[e.form];
   const chip = {
     enquiry: e.role,
-    'register-1': 'Registration · step 1',
+    'register-1': 'Registration',
     'register-2': `Registration · ${e.role}`,
     feedback: `Rating ${e.rating}/5`,
   }[e.form];
   const source = {
     enquiry: 'the enquiry form',
-    'register-1': 'the registration page (step 1)',
+    'register-1': 'the registration form',
     'register-2': 'the registration page (step 2)',
     feedback: 'the feedback page',
   }[e.form];

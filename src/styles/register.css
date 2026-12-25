@@ -1,35 +1,9 @@
-/* The registration form's own parts (components/RegisterForm.astro): the live count on top, the "You are
-   registered" banner with the number, the photo picker, and the ID card with its share buttons. */
+/* The registration form's own parts (components/RegisterForm.astro): the live count on top, and the ID card with
+   its number and share buttons. */
 .reg__count {
   margin-bottom: 1.1rem;
 }
 
-.reg-ok {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 0.15rem 0.8rem;
-  margin: 0;
-  padding: 0.85rem 1rem;
-  border-radius: 16px;
-  background: var(--leaf-green-tint);
-  color: var(--leaf-green);
-  animation: reg-in 0.45s var(--ease, ease-out) both;
-}
-.reg-ok[hidden] {
-  display: none;
-}
-.reg-ok__tick {
-  display: grid;
-  grid-row: span 2;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 50%;
-  background: var(--bar-green);
-  color: #fff;
-}
-.reg-ok__tick svg,
 .reg-done__tick svg {
   fill: none;
   stroke: currentColor;
@@ -37,71 +11,24 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.reg-ok__tick svg {
-  width: 1.5rem;
-  height: 1.5rem;
-}
-.reg-ok strong {
-  font-size: 1.1rem;
-}
-.reg-ok__ref b,
 .reg-done__ref b {
   font-family: var(--font-display);
   font-weight: 900;
   letter-spacing: 0.03em;
 }
-.reg-ok__ref b:empty,
 .reg-done__ref:has(b:empty) {
   display: none;
 }
 
-/* The details open below the banner, as if the form simply carried on. */
-.reg-more:not([hidden]) {
+/* Done: the card. */
+.reg-done:not([hidden]) {
   animation: reg-in 0.5s var(--ease, ease-out) both;
 }
-
-.reg-photo {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-.reg-photo__frame {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 5.5rem;
-  height: 5.5rem;
-  overflow: hidden;
-  border: 4px solid var(--leaf-gold);
-  border-radius: 50%;
-  background: var(--leaf-pink);
-  color: #fff;
-  font-size: 1.8rem;
-  font-weight: 800;
-}
-.reg-photo__frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.reg-photo__frame [hidden] {
-  display: none;
-}
-.reg-photo__side {
-  display: grid;
-  gap: 0.35rem;
-}
-.reg-photo__pick {
-  justify-self: start;
-  min-height: 44px;
-}
-.reg-photo__note {
+.reg-done__note {
   margin: 0;
   font-size: 0.85rem;
   color: var(--muted);
 }
-
-/* Done: the card. */
 .reg-done__top {
   display: grid;
   justify-items: center;
@@ -173,8 +100,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reg-ok,
-  .reg-more:not([hidden]) {
+  .reg-done:not([hidden]) {
     animation: none;
   }
 }

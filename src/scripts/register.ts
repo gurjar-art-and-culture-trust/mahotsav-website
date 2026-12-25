@@ -1,17 +1,14 @@
 /* The registration form (components/RegisterForm.astro), on /register and in the homepage's Find Us section.
-   It reads as one short form: name, gotra, phone (required) and city, and "Register". That sends at once
-   (form=register-1) and the visitor is registered, with a number (GM26-0001) from the spreadsheet. Then the
-   rest opens in place, for their ID card: a photo (kept in the browser), the roles (Visitor ticked), email, group and a note,
-   sent again with the first fields and the number (form=register-2). "Skip" goes straight to the card. If the
-   first send failed, the details are opened anyway and the number goes with the card (or again on Skip).
-   The card can be shared to WhatsApp or downloaded, and is kept in this browser (number, name, gotra, city, field,
-   roles and the small photo, never the phone), so a visitor who comes back sees their card again. */
-import { postEnquiry, wireEnquiryForm, type Sent } from './enquiry-form';
-import { drawCard, cardFile, initials, readPhoto, type CardCopy, type CardPerson } from './id-card';
+   One short form: name, gotra, phone (required) and city. "Register" sends it (form=register-1); the visitor is
+   registered, with a number (GM26-0001) from the spreadsheet, and their ID card takes the form's place. If the
+   send fails, the form stays as they filled it, with a message, to try again: the spreadsheet script reuses the
+   row of the same phone, name and city, so a second try does not register anyone twice.
+   The card can take a photo (kept in the browser), be shared to WhatsApp or downloaded, and is kept in this browser
+   (number, name, gotra, city and the small photo, never the phone), so a visitor who comes back sees it again. */
+import { wireEnquiryForm } from './enquiry-form';
+import { drawCard, cardFile, readPhoto, type CardCopy, type CardPerson } from './id-card';
 
 const KEY = 'gm26-registration';
-type Data = Record<string, FormDataEntryValue>;
-const CARRY = ['phone', 'name', 'gotra', 'city'] as const;
 const blank = (): CardPerson => ({ ref: '', name: '', gotra: '', city: '', role: '' });
 
 const track = (event: string, detail: Record<string, string> = {}) => {
@@ -36,49 +33,31 @@ const kept = (): CardPerson | null => {
 };
 
 export function wireRegister(box: HTMLElement) {
-  const f1 = box.querySelector<HTMLFormElement>('#reg-1');
-  const f2 = box.querySelector<HTMLFormElement>('#reg-2');
+  const form = box.querySelector<HTMLFormElement>('#reg-1');
   const done = box.querySelector<HTMLElement>('[data-reg-done]');
   const canvas = box.querySelector<HTMLCanvasElement>('[data-reg-card]');
   const picker = box.querySelector<HTMLInputElement>('[data-photo-input]');
-  if (!f1 || !f2 || !done || !canvas || !picker) return;
+  if (!form || !done || !canvas || !picker) return;
 
   const copy = JSON.parse(box.dataset['card'] ?? '{}') as CardCopy;
-  const ok = f2.querySelector<HTMLElement>('[data-reg-ok]')!;
-  const later = f2.querySelector<HTMLElement>('[data-reg-later]')!;
-  const status = f2.querySelector<HTMLElement>('[data-enquiry-status]')!;
-  const skip = f2.querySelector<HTMLButtonElement>('[data-reg-skip]')!;
-  const preview = f2.querySelector<HTMLImageElement>('[data-photo-img]')!;
-  const previewInitials = f2.querySelector<HTMLElement>('[data-photo-initials]')!;
 
   let person: CardPerson = blank();
-  /* Did the first send reach the server? If not, the card's send (or Skip) still sends the number. */
-  let saved = false;
-  let step1: Data = {};
 
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const show = (which: 'one' | 'two' | 'done', move = true) => {
-    f1.hidden = which !== 'one';
-    f2.hidden = which !== 'two';
+  const show = (which: 'form' | 'done', move = true) => {
+    form.hidden = which !== 'form';
     done.hidden = which !== 'done';
     if (!move) return;
-    const heading = which === 'one' ? '#reg-h1' : which === 'two' ? '#reg-h2' : '[data-reg-done-h]';
-    box.querySelector<HTMLElement>(heading)?.focus({ preventScroll: true });
+    box.querySelector<HTMLElement>(which === 'form' ? '#reg-h1' : '[data-reg-done-h]')?.focus({ preventScroll: true });
     box.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
   };
 
   const setRef = (ref: string) => {
     person.ref = ref;
     for (const el of box.querySelectorAll<HTMLElement>('[data-reg-ref]')) el.textContent = ref;
-    const carry = f2.querySelector<HTMLInputElement>('[data-carry="ref"]');
-    if (carry) carry.value = ref;
   };
 
   const showPhoto = () => {
-    preview.hidden = !person.photo;
-    if (person.photo) preview.src = person.photo;
-    previewInitials.textContent = initials(person.name);
-    previewInitials.hidden = Boolean(person.photo);
     for (const b of box.querySelectorAll<HTMLElement>('[data-photo-label]'))
       b.textContent = (person.photo ? b.dataset['change'] : b.dataset['add']) ?? '';
   };
@@ -88,68 +67,22 @@ export function wireRegister(box: HTMLElement) {
     await drawCard(canvas, person, copy);
   };
 
-  /* After the number: the visitor is registered; open the card details. */
-  const details = (data: Data, sent: boolean, answer: Sent = {}) => {
-    saved = sent;
-    step1 = data;
-    for (const key of CARRY) {
-      const carry = f2.querySelector<HTMLInputElement>(`[data-carry="${key}"]`);
-      if (carry) carry.value = String(data[key] ?? '');
-    }
-    const said = (key: string) => String(data[key] ?? '').trim();
-    person = { ...blank(), name: said('name'), gotra: said('gotra'), city: said('city'), photo: person.photo };
-    setRef(answer.ref ?? '');
-    ok.hidden = !sent;
-    later.hidden = sent;
-    showPhoto();
-    show('two');
-    if (sent) {
+  wireEnquiryForm(form, {
+    onSent: (data, _say, answer) => {
+      const said = (key: string) => String(data[key] ?? '').trim();
+      person = { ...blank(), name: said('name'), gotra: said('gotra'), city: said('city') };
+      setRef(answer.ref ?? '');
+      keep(person);
+      form.reset();
+      showPhoto();
+      show('done');
+      void paint();
       document.dispatchEvent(new CustomEvent('gm:registered'));
       track('registration', { reg_step: 'number' });
-    }
-  };
-
-  const finish = (answer: Sent = {}) => {
-    if (answer.ref) setRef(answer.ref);
-    if (!saved) document.dispatchEvent(new CustomEvent('gm:registered'));
-    const roles = [...f2.querySelectorAll<HTMLInputElement>('input[name="role"]:checked')].map((r) => r.value);
-    person.role = roles.join(', ');
-    keep(person);
-    f1.reset();
-    f2.reset();
-    saved = false;
-    step1 = {};
-    show('done');
-    void paint();
-    track('registration', { reg_step: 'card' });
-  };
-
-  wireEnquiryForm(f1, { onSent: (d, _say, answer) => details(d, true, answer), onFailed: (d) => details(d, false) });
-  wireEnquiryForm(f2, { onSent: (_d, _say, answer) => finish(answer) });
-
-  /* Skip: straight to the card, unless the number never arrived; then send it once more first. */
-  skip.addEventListener('click', () => {
-    if (saved) return finish();
-    skip.disabled = true;
-    status.textContent = 'Sending…';
-    status.dataset['tone'] = '';
-    postEnquiry(f1.action, step1)
-      .then(async (res) => {
-        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: unknown };
-        if (!res.ok || !body.ok) throw new Error(String(res.status));
-        status.textContent = '';
-        finish(typeof body.ref === 'string' ? { ref: body.ref } : {});
-      })
-      .catch(() => {
-        status.textContent = f2.dataset['failed'] ?? 'Not sent.';
-        status.dataset['tone'] = 'error';
-      })
-      .finally(() => {
-        skip.disabled = false;
-      });
+    },
   });
 
-  /* The photo: chosen on the details step or on the card, read in the browser only. */
+  /* The photo on the card, read in the browser only. */
   for (const b of box.querySelectorAll<HTMLButtonElement>('[data-photo-pick]')) b.addEventListener('click', () => picker.click());
   picker.addEventListener('change', async () => {
     const file = picker.files?.[0];
@@ -159,10 +92,8 @@ export function wireRegister(box: HTMLElement) {
     if (!photo) return;
     person.photo = photo;
     showPhoto();
-    if (!done.hidden) {
-      keep(person);
-      await paint();
-    }
+    keep(person);
+    await paint();
   });
 
   const shareText = () =>
@@ -204,7 +135,7 @@ export function wireRegister(box: HTMLElement) {
   done.querySelector('[data-reg-again]')?.addEventListener('click', () => {
     person = blank();
     showPhoto();
-    show('one');
+    show('form');
   });
 
   /* Back again: show the card kept in this browser. */
