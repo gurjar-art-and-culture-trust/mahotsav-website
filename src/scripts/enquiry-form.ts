@@ -1,12 +1,14 @@
 /* Every form that posts to /api/enquiry: /join, the registration form and /feedback.
    Checks the fields in place with the same rules as the server, shows errors under each field, and sends
    without leaving the page. Forms marked data-enquiry are wired by main.ts with the defaults; the registration
-   form wires itself (scripts/register.ts), with `onSent` to say "You are registered". */
+   form wires itself (scripts/register.ts), with `onSubmit` to answer at once and send behind it. */
 import { checkEnquiry, formFields, FIELDS, type Field } from '../lib/enquiry';
 
 export type Say = (message: string, tone: 'ok' | 'error' | '') => void;
 
 export interface WireOptions {
+  /** Takes over once the fields are valid: nothing is sent from here. */
+  onSubmit?: (data: Record<string, FormDataEntryValue>) => void;
   /** After a successful send. Default: clear the form and say thanks (data-sent). */
   onSent?: (data: Record<string, FormDataEntryValue>, say: Say) => void;
   /** After a failed send (network or server). Default: say so (data-failed). */
@@ -14,8 +16,9 @@ export interface WireOptions {
 }
 
 /* Sends a form's fields. Gives up after 15 seconds, so a slow connection or sheet can never leave the visitor
-   on "Sending…" (a timer, since AbortSignal.timeout is missing on older iPhones). */
-function postEnquiry(action: string, data: Record<string, unknown>): Promise<Response> {
+   on "Sending…" (a timer, since AbortSignal.timeout is missing on older iPhones). keepalive lets it finish if the
+   visitor leaves the page. */
+export function postEnquiry(action: string, data: Record<string, unknown>): Promise<Response> {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), 15_000);
   return fetch(action, {
@@ -23,6 +26,7 @@ function postEnquiry(action: string, data: Record<string, unknown>): Promise<Res
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
     signal: stop.signal,
+    keepalive: true,
   }).finally(() => clearTimeout(timer));
 }
 
@@ -80,6 +84,11 @@ export function wireEnquiryForm(form: HTMLFormElement, options: WireOptions = {}
       return;
     }
     showErrors({});
+    if (options.onSubmit) {
+      say('', '');
+      options.onSubmit(data);
+      return;
+    }
     button.disabled = true;
     button.classList.add('is-sending');
     say('Sending…', '');

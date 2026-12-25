@@ -107,35 +107,82 @@ for (const path of ['/', '/register/']) {
     await expect(box.locator('.reg-done__logo')).toBeVisible();
     await expect(box.locator('canvas, [data-reg-done] .btn')).toHaveCount(0);
     await expect(box.locator('#reg-1')).toBeHidden();
+    await expect.poll(() => sent.length).toBe(1);
     expect(sent.map((s) => [s['form'], s['phone'], s['name'], s['gotra'], s['city']])).toEqual([
       ['register-1', '98765 43210', 'Asha', 'Bhati', 'Faridabad'],
     ]);
   });
 }
 
-test('a registration that gets no answer can be tried again after 15 seconds, and "Sending…" never lingers', async ({ page }) => {
-  let answers = false;
-  await page.clock.install();
-  await page.route('**/api/registrations', (route) => route.fulfill({ json: { count: null } }));
-  await page.route('**/api/enquiry', (route) => (answers ? route.fulfill({ json: { ok: true, ref: 'GM26-0001' } }) : undefined));
-  await page.goto('/register/');
-  const box = page.locator('[data-register]');
-  const send = box.locator('#reg-1 button[type="submit"]');
-  const status = box.locator('#reg-1 [data-enquiry-status]');
-  await box.getByLabel('Phone').fill('98765 43210');
-  await send.click();
-  await expect(status).toHaveText('Sending…');
-  await expect(send).toBeDisabled();
-  /* Only screen readers get the text; everyone else sees the button's ring. */
-  expect((await status.boundingBox())!.width).toBeLessThanOrEqual(1);
-  await page.clock.fastForward(15_000);
-  /* It says so and keeps what they typed; a second press registers them. */
-  await expect(status).toContainText('Please try again');
-  await expect(box.getByLabel('Phone')).toHaveValue('98765 43210');
-  answers = true;
-  await send.click();
-  await expect(box.locator('[data-reg-done-h]')).toContainText('You are registered');
-  await box.locator('[data-reg-again]').click();
-  await expect(status).toHaveText('');
-  await expect(send).toBeEnabled();
+test.describe('registering is instant, and never lost', () => {
+  const outbox = (page: Page) => page.evaluate(() => localStorage.getItem('gm26-outbox'));
+  const register = async (page: Page) => {
+    const box = page.locator('[data-register]');
+    await box.getByLabel('Name').fill('Asha');
+    await box.getByLabel('Phone').fill('98765 43210');
+    await box.locator('#reg-1 button[type="submit"]').click();
+    return box;
+  };
+  test.beforeEach(({ page }) => page.route('**/api/registrations', (route) => route.fulfill({ json: { count: null } })));
+
+  test('says so before the server answers, and forgets the details once it has', async ({ page }) => {
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    await page.route('**/api/enquiry', async (route) => {
+      await held;
+      await route.fulfill({ json: { ok: true } });
+    });
+    await page.goto('/register/');
+    const box = await register(page);
+    await expect(box.locator('[data-reg-done-h]')).toBeVisible();
+    expect(await outbox(page)).toContain('98765 43210');
+    answer();
+    await expect.poll(() => outbox(page)).toBeNull();
+    await expect(box.locator('[data-reg-done-h]')).toBeVisible();
+  });
+
+  test('tries three times, then brings the form back filled in; a second press registers them', async ({ page }) => {
+    let tries = 0;
+    let works = false;
+    await page.clock.install();
+    await page.route('**/api/enquiry', (route) => {
+      tries++;
+      return works ? route.fulfill({ json: { ok: true } }) : route.fulfill({ status: 502, json: { ok: false } });
+    });
+    await page.goto('/register/');
+    const box = await register(page);
+    for (const n of [1, 2, 3]) {
+      await expect.poll(() => tries).toBe(n);
+      if (n < 3) {
+        await page.waitForTimeout(100);
+        await page.clock.runFor(6_000);
+      }
+    }
+    await expect(box.locator('#reg-1 [data-enquiry-status]')).toContainText('Please try again');
+    await expect(box.getByLabel('Phone')).toHaveValue('98765 43210');
+    works = true;
+    await box.locator('#reg-1 button[type="submit"]').click();
+    await expect(box.locator('[data-reg-done-h]')).toBeVisible();
+    await expect.poll(() => outbox(page)).toBeNull();
+    await box.locator('[data-reg-again]').click();
+    await expect(box.locator('#reg-1 [data-enquiry-status]')).toHaveText('');
+    await expect(box.getByLabel('Phone')).toHaveValue('');
+  });
+
+  test('sends it on the next visit when the page was closed first', async ({ page }) => {
+    let works = false;
+    const sent: Record<string, string>[] = [];
+    await page.route('**/api/enquiry', (route) => {
+      if (!works) return route.abort();
+      sent.push(route.request().postDataJSON());
+      return route.fulfill({ json: { ok: true } });
+    });
+    await page.goto('/register/');
+    await register(page);
+    await expect.poll(() => outbox(page)).toContain('98765 43210');
+    works = true;
+    await page.goto('/');
+    await expect.poll(() => outbox(page)).toBeNull();
+    expect(sent.map((s) => [s['form'], s['phone'], s['name']])).toEqual([['register-1', '98765 43210', 'Asha']]);
+  });
 });
