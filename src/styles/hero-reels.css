@@ -162,7 +162,7 @@
   color: var(--red);
 }
 
-/* The deck: a gold arch with a deeper arch inside, and a card for each of the eight stages. Five are on show:
+/* The deck: a gold arch with a deeper arch inside, and a card for each of the seven stages. Five are on show:
    the front one upright, two more each side, smaller, further out and leaning further (--x is the shift, --s
    the size, --t the lean of the nearer pair; --x2, --s2 and --t2 of the outer pair, all shares of --h). The
    other three wait behind the front one, small and unseen. The script (Hero.astro) moves each card's
@@ -273,10 +273,6 @@
   --c-bg: var(--leaf-violet);
   --c-fg: #fff;
 }
-.reels-hero__reel[data-tone='leaf'] {
-  --c-bg: var(--leaf-green-mid);
-  --c-fg: #fff;
-}
 .reels-hero__go {
   position: absolute;
   inset: 0;
@@ -359,7 +355,7 @@
   visibility: hidden;
 }
 
-/* Eight short bars along the front reel's foot, one for each reel, as on a phone's stories: the ones already
+/* Short bars along the front reel's foot, one for each reel, as on a phone's stories: the ones already
    shown are full, the front one fills as its clip plays (--p, 0 to 1, set by the script). */
 .reels-hero__bars {
   position: absolute;

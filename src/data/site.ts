@@ -47,13 +47,13 @@ export const HERO = {
   secondaryShort: 'Our Story',
   tagline: 'Our Culture · Our Identity · Our Pride', // GM
   /* The deck beside the name (design canvas: Hero C, grown on 2026-12-25 from three reels to one card for each
-     of the eight stages, in STAGES order, each named on the card in its stage's colour). A card plays its clips
+     of the seven stages, in STAGES order, each named on the card in its stage's colour). A card plays its clips
      (8 s cuts from the Mahotsav 2025 reels) or shows a festival photo; a card with more than one clip plays
      the next one each time it comes round. Five show at once, the front one upright and two leaning out on
      each side; the deck moves on when the front clip ends, and visitors can swipe it, tap a side card to bring
      it forward, or tap the front one to go to its stage. `start` is the card in front on load.
-     TODO: real clips for Kavi Manch, Ragni, Bhajan and Paryavaran Prahari. Ragni has the men's folk dance and
-     the other three a photo until then (Drive was throttling the Kavi Manch and Ragni originals on 2026-12-25). */
+     TODO: real clips for Kavi Manch, Ragni and Bhajan. Ragni has the men's folk dance and the other two a
+     photo until then (Drive was throttling the Kavi Manch and Ragni originals on 2026-12-25). */
   start: 1,
   reels: [
     { stage: 'kavi', photo: 'photos/gm25-stage-night.jpg', focus: '50% 45%' },
@@ -76,7 +76,6 @@ export const HERO = {
         { src: '/video/reels/bindu-dara-singh.mp4', poster: '/video/reels/bindu-dara-singh.jpg' },
       ],
     },
-    { stage: 'paryavaran', photo: 'photos/gm24-save-birds.jpg', focus: '50% 40%' },
   ],
   /** The link on the front card, read after the stage's name. */
   toStage: 'See this stage', // UI
@@ -427,14 +426,15 @@ export const QR_PAGES = {
   },
 } as const;
 
-/** Festival stages (home, after the programme): the eight stages from the organisers' plan, set around a
-    ring (design canvas: Stages H). Each stage takes one leaf colour of the logo. Timings come later. */
+/** Festival stages (home, after the programme): the seven stages from the organisers' plan, set around a
+    ring (design canvas: Stages H). Each stage takes one leaf colour of the logo. Timings come later. Paryavaran Prahari Manch was taken off on 2026-12-28
+    (Shakti). */
 export const STAGES = {
   kicker: 'Festival stages', // UI
   kickerHi: 'मंच',
-  title: 'Eight stages. Three days.', // UI
+  title: 'Seven stages. Three days.', // UI
   lead: 'Every part of Gurjar life gets its own stage at Surajkund, 25–27 December.', // UI
-  centre: { big: '८ मंच', small: '३ दिन', line: '25–27 Dec · Surajkund' },
+  centre: { big: '७ मंच', small: '३ दिन', line: '25–27 Dec · Surajkund' },
   note: 'Stage-wise timings will be announced by the organisers.', // UI
   list: [
     { key: 'kavi', name: 'Kavi Manch', hi: 'कवि मंच', tone: 'gold' },
@@ -444,7 +444,6 @@ export const STAGES = {
     { key: 'ragni', name: 'Ragni', hi: 'रागनी मंच', tone: 'maroon' },
     { key: 'bhajan', name: 'Bhajan', hi: 'भजन मंच', tone: 'sky' },
     { key: 'sansad', name: 'Yuva Gurjar Sansad', hi: 'युवा गुर्जर संसद', tone: 'violet' },
-    { key: 'paryavaran', name: 'Paryavaran Prahari', hi: 'पर्यावरण प्रहरी मंच', tone: 'leaf' },
   ],
 } as const;
 
@@ -484,8 +483,9 @@ export const SUPPORTERS = {
     { name: 'Pratihar Fashion', line: 'A unit of Pratihar Enterprises', logo: 'sponsors/pratihar-fashion.png' },
     { name: 'S.S. Traders', line: '', logo: 'sponsors/ss-traders.png' },
   ],
-  leadersTitle: 'With the support of', // UI
-  leadersTitleHi: 'शुभचिंतक',
+  /* The donors (Shakti, 2026-12-28: "With support of" becomes the donors). Names and roles only, no amounts. */
+  leadersTitle: 'Our donors', // UI
+  leadersTitleHi: 'दानदाता',
   leaders: [
     {
       name: 'Shri Krishan Pal Gurjar',
