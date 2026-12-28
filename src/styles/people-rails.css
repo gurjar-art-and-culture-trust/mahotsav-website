@@ -1,9 +1,8 @@
 /* Key Speakers, Artists & Performance and Mahotsav Team on the home page. Each section has one row of
    cards that scrolls sideways and glides on its own in a loop (swiped on touch screens, dragged with a
    mouse, the arrow buttons in the head on bigger screens; see scripts/people-row.ts). Key Speakers and
-   Artists are portrait colour cards with a strip of faces under the row that open large in the face
-   viewer (FaceView.astro), then a short "View all" link; the team are festival passes on lanyards. The
-   walls' colours and the cards' colours, from the logo, are in sections.css. Selectors start with the
+   Artists are portrait colour cards; the team are festival passes on lanyards. Under each row, one
+   button to the full page. The walls' colours and the cards' colours, from the logo, are in sections.css. Selectors start with the
    section so they win over the older people rules in theme.css whatever order the stylesheets load in. */
 
 /* Head: kicker and title on the left; the lead and, from tablets up, the row's arrows on the right. */
@@ -244,16 +243,6 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
-/* The face strip: bigger faces, centred over a short "View all" on phones; side by side from tablets. */
-.speakers .team-strip {
-  --card: #fffaf2;
-  --card-line: rgb(200 23 30 / 0.25);
-
-  justify-content: center;
-  gap: 1rem;
-  margin-top: 1rem;
-  padding: 1.1rem 1rem 1.25rem;
-}
 
 /* Artists & Performance: the same cards on a dark wall (its colours are in sections.css), so the cards'
    shadow goes darker. */
@@ -392,152 +381,19 @@
   height: 22px;
   background: repeating-linear-gradient(90deg, #2b1407 0 2px, transparent 2px 4px, #2b1407 4px 5px, transparent 5px 8px);
 }
-/* Under the passes, one button to the team page, in the wall's accent. */
+/* Under each row, one button to the full page, in the wall's accent. */
 .team-foot {
   display: flex;
   justify-content: center;
   margin-top: 1.25rem;
 }
 
-/* The faces in the strip. */
-.speakers .team-strip__faces {
-  justify-content: center;
-  padding: 0 0 0 0.5rem;
-}
-.speakers .team-strip__faces li {
-  margin-left: -0.5rem;
-}
-.speakers .team-strip__faces a {
-  cursor: zoom-in;
-}
-.speakers .team-strip__faces img {
-  width: 3.5rem;
-  height: 3.5rem;
-}
 .team-strip__all {
   flex: none;
   padding: 0.7rem 1.3rem;
 }
 
-/* The face viewer: the person large on an ivory card, arrows to step through the strip. It sets its own
-   colours, so it looks the same whichever section (ivory or dark) it opens from. */
-.face-view {
-  --text: #2b1407;
-  --muted: #5a4034;
-  --primary: #c8171e;
-  --on-primary: #fff;
-
-  width: 100vw;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: rgb(26 12 6 / 0.86);
-  color: #2b1407;
-}
-.face-view[open] {
-  display: grid;
-  grid-template-columns: auto auto;
-  place-content: center;
-  gap: 1rem 1.25rem;
-}
-.face-view::backdrop {
-  background: rgb(16 10 6 / 0.5);
-}
-.face-view__card {
-  grid-column: 1 / -1;
-  width: min(78vw, 21rem, 46dvh);
-  padding: 0.55rem 0.55rem 1.25rem;
-  border-radius: 28px;
-  background: #fff8ec;
-  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.85);
-  text-align: center;
-}
-.face-view__pic img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
-  border-radius: 22px;
-  background: #eadcc6;
-  object-fit: cover;
-  object-position: top;
-}
-.face-view__body {
-  display: grid;
-  justify-items: center;
-  gap: 0.4rem;
-  padding: 1rem 0.75rem 0;
-}
-.face-view__cat {
-  padding: 0.15rem 0.65rem;
-  border-radius: 999px;
-  background: #c8171e;
-  color: #fff;
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.face-view h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.55rem;
-  line-height: 1.1;
-  color: #2b1407;
-}
-.face-view__role {
-  margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.4;
-  color: #5a4034;
-}
-.face-view__link {
-  --primary: #c8171e;
-  --on-primary: #fff;
-
-  margin-top: 0.4rem;
-  padding: 0.65rem 1.25rem;
-}
-.face-view__nav,
-.face-view__close {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  padding: 0;
-  border: 1px solid rgb(255 248 236 / 0.35);
-  border-radius: 50%;
-  background: rgb(255 248 236 / 0.12);
-  color: #fff8ec;
-  font-size: 1.9rem;
-  line-height: 1;
-  cursor: pointer;
-}
-.face-view__nav:hover,
-.face-view__close:hover {
-  background: #c8171e;
-}
-.face-view__nav:focus-visible,
-.face-view__close:focus-visible {
-  outline: 3px solid #e9b872;
-  outline-offset: 2px;
-}
-.face-view__nav--prev {
-  justify-self: end;
-}
-.face-view__nav--next {
-  justify-self: start;
-}
-.face-view__close {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-}
-
-/* Tablets and up: the row's arrows show, cards grow, the strip sits beside its button. */
+/* Tablets and up: the row's arrows show, cards grow. */
 @media (min-width: 641px) {
   .rails-head {
     gap: 1.5rem 3rem;
@@ -564,19 +420,6 @@
   .pass__body img {
     width: 9.4rem;
     height: 9.4rem;
-  }
-  .speakers .team-strip {
-    justify-content: space-between;
-    gap: 1.25rem 2rem;
-    margin-top: 1.5rem;
-    padding: 1rem 1.25rem;
-  }
-  .speakers .team-strip__faces {
-    justify-content: start;
-  }
-  .speakers .team-strip__faces img {
-    width: 3.9rem;
-    height: 3.9rem;
   }
 }
 

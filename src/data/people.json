@@ -116,7 +116,6 @@
     "role": "Haryanvi Writer & Actor",
     "group": "speaker",
     "image": "people/rohit-sardhana.jpg",
-    "artist": 6,
     "source": "https://www.instagram.com/gurjarmahotsav/"
   },
   {
@@ -136,7 +135,6 @@
     "group": "speaker",
     "image": "people/adv-g-s-awana.jpg",
     "instagram": "https://www.instagram.com/gsawana/",
-    "featured": 11,
     "source": "https://www.instagram.com/gurjarmahotsav/p/DguoCgnp8Wq/"
   },
   {
@@ -329,7 +327,8 @@
     "role": "Artist & Model",
     "group": "speaker",
     "image": "people/pradeep-bhati.jpg",
-    "instagram": "https://www.instagram.com/pardeep_bhati_gurjar/",
+    "instagram": "https://www.instagram.com/the_pradeep_bhati/",
+    "artist": 6,
     "source": "https://www.instagram.com/gurjarmahotsav/p/DhCJx09T2Zi/"
   },
   {
@@ -594,7 +593,6 @@
     "group": "speaker",
     "image": "people/raj-singh-bhati.jpg",
     "instagram": "https://www.instagram.com/rajbhatinp/",
-    "featured": 10,
     "source": "https://www.instagram.com/gurjarmahotsav/p/DhJ1R6_TDgS/"
   },
   {
@@ -652,7 +650,6 @@
     "role": "IPS Officer",
     "group": "speaker",
     "image": "people/ips-pooja-awana.jpg",
-    "featured": 8,
     "source": "https://www.instagram.com/gurjarmahotsav/p/DhCJMHpzdKq/"
   },
   {
@@ -729,6 +726,16 @@
     "group": "speaker",
     "image": "people/ramesh-bidhuri.jpg",
     "featured": 5,
+    "source": "https://www.instagram.com/gurjarmahotsav/"
+  },
+  {
+    "id": "manmohan-bhadana",
+    "name": "Manmohan Bhadana",
+    "category": "Guest",
+    "role": "MLA, Samalkha, Haryana",
+    "group": "speaker",
+    "image": "people/manmohan-bhadana.jpg",
+    "featured": 6,
     "source": "https://www.instagram.com/gurjarmahotsav/"
   },
   {
@@ -1352,7 +1359,6 @@
     "role": "Spokesperson, Haryana Pradesh Congress Committee; General Secretary, Akhil Bhartiya Gurjar Mahasabha",
     "group": "speaker",
     "image": "people/prof-rai-singh-gurjar.jpg",
-    "featured": 6,
     "source": "https://www.instagram.com/gurjarmahotsav/"
   },
   {
@@ -1787,6 +1793,7 @@
     "group": "speaker",
     "image": "people/yc-gujjar.jpg",
     "instagram": "https://www.instagram.com/iamycgujjar/",
+    "artist": 5,
     "source": "https://www.instagram.com/gurjarmahotsav/p/DguoWBupnkR/"
   },
   {
@@ -1806,7 +1813,6 @@
     "group": "speaker",
     "image": "people/gyanender-sardhana.jpg",
     "instagram": "https://www.instagram.com/gyanender_sardhana/",
-    "artist": 5,
     "source": "https://www.instagram.com/gurjarmahotsav/"
   },
   {
@@ -1837,7 +1843,6 @@
     "group": "speaker",
     "image": "people/ramveer-tanwar.jpg",
     "instagram": "https://www.instagram.com/ramveertanwarg/",
-    "featured": 9,
     "source": "https://www.instagram.com/gurjarmahotsav/p/DgmwwxdJdUV/"
   },
   {

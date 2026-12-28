@@ -89,10 +89,6 @@ main .artists .tone-4 {
   --c-bg: var(--leaf-violet);
   --c-chip-fg: var(--leaf-violet);
 }
-main .artists .team-strip {
-  --card: color-mix(in srgb, var(--leaf-violet-night) 82%, #fff);
-  --card-line: rgb(240 182 47 / 0.4);
-}
 
 /* Organisers: a deep green wall, gold accent. Dark, so the cream passes hang out from it and the section
    reads apart from the pale pink Speakers wall just above. */

@@ -138,7 +138,6 @@ export const PEOPLE = {
     allLabel: 'View all speakers',
     prevLabel: 'Earlier speakers',
     nextLabel: 'More speakers',
-    facesLabel: 'More speakers',
     railsLabel: 'Key speakers of 2026',
     pageTitle: 'Speakers & Artists',
     pageLead: 'Everyone announced for Gurjar Mahotsav 2026, grouped by what they do. Tap a category to jump to it.',
@@ -154,7 +153,6 @@ export const PEOPLE = {
     allLabel: 'View all artists and performers',
     prevLabel: 'Earlier artists',
     nextLabel: 'More artists',
-    facesLabel: 'More artists and performers, from each category',
     railsLabel: 'Artists and performers of 2026',
   },
   organisers: {
@@ -471,7 +469,7 @@ export const STAGES = {
 /** Sponsors & well-wishers (home, after the organisers; design canvas: Supporters A). From the organisers'
     list, 2026-12-23. TODO: the sponsors' logos (a name tile shows until one is set). Photos (shown large
     from 901px, so 600px square or more): Rajesh Nagar from the Haryana Vidhan Sabha site, Manmohan Bhadana
-    from PRS India (low resolution: ask his office for a better one), Vijay Pratap Singh added later, Krishan Pal
+    from the client on 2026-12-28 (554 x 554, cut to 4:5 for his speaker card), Vijay Pratap Singh added later, Krishan Pal
     Gurjar added on 2026-12-25 (photo from the client, 462 x 540). */
 export const SUPPORTERS = {
   kicker: 'With our thanks', // UI
@@ -514,7 +512,7 @@ export const SUPPORTERS = {
       focus: '50% 30%',
     },
     { name: 'Shri Rajesh Nagar', role: 'Minister of State, Government of Haryana', image: 'people/rajesh-nagar.jpg', focus: '50% 22%' },
-    { name: 'Shri Manmohan Bhadana', role: 'MLA, Samalkha', image: 'people/manmohan-bhadana.jpg', focus: '50% 40%' },
+    { name: 'Shri Manmohan Bhadana', role: 'MLA, Samalkha', image: 'people/manmohan-bhadana.jpg', focus: '50% 25%' },
     { name: 'Shri Vijay Pratap Singh', role: 'Congress leader, Faridabad', image: 'people/vijay-pratap.jpg', focus: '50% 40%' },
   ],
 } as const;

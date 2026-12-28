@@ -1818,53 +1818,6 @@ html {
   width: 0.85rem;
   height: 0.85rem;
 }
-:is(.organisers, .speakers) .team-strip {
-  margin-top: 1rem;
-}
-.team-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem 2rem;
-  margin-top: clamp(2rem, 4vw, 3rem);
-  padding: 1rem 1.25rem;
-  border-radius: var(--r);
-  background: var(--card, #fbf3e6);
-  outline: 1.5px dashed var(--card-line, rgb(156 61 28 / 0.3));
-  outline-offset: -7px;
-}
-.team-strip__faces {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 0 0 0 0.6rem;
-  list-style: none;
-}
-.team-strip__faces li {
-  margin-left: -0.6rem;
-}
-.team-strip__faces a {
-  display: block;
-  border-radius: 50%;
-  transition: transform 0.25s var(--ease);
-}
-.team-strip__faces a:hover,
-.team-strip__faces a:focus-visible {
-  position: relative;
-  z-index: 1;
-  transform: translateY(-4px);
-}
-.team-strip__faces img {
-  display: block;
-  width: 2.9rem;
-  height: 2.9rem;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: top;
-  border: 3px solid var(--card, #fbf3e6);
-}
-
 /* /speakers and /organisers */
 .people-page__head {
   padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 3vw, 2.5rem);
