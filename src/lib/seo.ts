@@ -50,7 +50,7 @@ export function schemaGraph({ site, url, title, description, image, profiles, pe
     '@id': id('website'),
     url: home,
     name: 'Gurjar Mahotsav',
-    alternateName: ['गुर्जर महोत्सव', 'Gurjar Mahotsav 2026'],
+    alternateName: ['Gujjar Mahotsav', 'गुर्जर महोत्सव', 'Gurjar Mahotsav 2026'],
     inLanguage: 'en-IN',
     publisher: { '@id': id('trust') },
   };
@@ -69,7 +69,7 @@ export function schemaGraph({ site, url, title, description, image, profiles, pe
     '@type': 'Event',
     '@id': id('event'),
     name: 'Gurjar Mahotsav 2026',
-    alternateName: 'गुर्जर महोत्सव 2026',
+    alternateName: ['Gujjar Mahotsav 2026', 'गुर्जर महोत्सव 2026', 'Gujjar Mela 2026'],
     description,
     url: home,
     startDate: EVENT.start,

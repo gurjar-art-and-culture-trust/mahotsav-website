@@ -27,12 +27,13 @@ export const EVENT = {
 } as const;
 
 export const META = {
-  /* The home page's title and description in search results. The Hindi name is there for people who search
-     in Hindi (गुर्जर महोत्सव); the Trust's name is in the page's schema.org data. Shakti, 2026-12-28. */
-  title: 'Gurjar Mahotsav 2026 (गुर्जर महोत्सव) | Surajkund, Faridabad',
-  // GM <meta name="description">, with the Hindi name added
+  /* The home page's title and description in search results, tuned on 2026-12-28 to the queries in Search Console:
+     many people search the "Gujjar" spelling, the date, the venue and "mela", so the title carries the other
+     spelling and the dates, and the description the Hindi name, "Gujjar Mela" and the full venue. Keep the
+     title to about 60 characters, or Google cuts it short. */
+  title: 'Gurjar (Gujjar) Mahotsav 2026 | 25–27 Dec, Surajkund, Faridabad',
   description:
-    'Gurjar Mahotsav 2026 (गुर्जर महोत्सव), 25–27 December at Surajkund Mela Ground, Faridabad: three days of Gurjar art, culture, history and heritage.',
+    'Gurjar Mahotsav 2026 (गुर्जर महोत्सव, Gujjar Mela): 25–27 December 2026 at Surajkund Mela Ground, Faridabad. Three days of Gurjar art, culture and heritage.',
   ogImage: { src: '/og/home.jpg', alt: 'Gurjar Mahotsav, 25, 26 & 27 December 2026, Surajkund Mela Ground, Faridabad' },
 } as const;
 

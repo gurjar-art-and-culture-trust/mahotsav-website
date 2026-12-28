@@ -14,7 +14,13 @@ const items = await Promise.all(
   photos.map(async ({ data }, i) => {
     const src = asset(data.image);
     const full = await getImage({ src, width: Math.min(1600, src.width), format: 'webp' });
-    return { ...data, i, src, full: full.src };
+    /* The photo's description names the festival and its year too, for people who search for Mahotsav photos. */
+    const alt = !data.year
+      ? data.alt
+      : data.alt.includes('Gurjar Mahotsav')
+        ? `${data.alt} (${data.year})`
+        : `${data.alt}, Gurjar Mahotsav ${data.year}`;
+    return { ...data, alt, i, src, full: full.src };
   }),
 );
 const viewer = JSON.stringify(items.map((p) => ({ src: p.full, alt: p.alt, caption: p.caption, year: p.year ?? '' })));
