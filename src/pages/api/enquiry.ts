@@ -2,7 +2,8 @@
    saves it to the Google spreadsheet.
    Answers JSON to the page's script, or a short HTML page when the form was sent without JS.
    A registration also gets its number back ({ ok, ref }): the spreadsheet hands it out, so the sheet is saved first
-   and the email (which shows the number) follows. When the sheet gives none, a GM26-XXXXX code is made here. */
+   and the email (which shows the number) follows. When the sheet gives none, a GM26-XXXXX code is made here.
+   Each registration is emailed once, at step 1. */
 import type { APIRoute } from 'astro';
 import { getSecret } from 'astro:env/server';
 import { SECTIONS, EVENT, QR_PAGES } from '../../data/site';
@@ -54,8 +55,11 @@ export const POST: APIRoute = async ({ request }) => {
   else console.error('Enquiry not saved to Google Sheets: SHEETS_URL or SHEETS_SECRET is not set.');
 
   const apiKey = getSecret('RESEND_API_KEY');
-  if (apiKey) {
-    const sheet = deliveries['Google Sheets'];
+  const sheet = deliveries['Google Sheets'];
+  /* A number coming back with step 2 means step 1 arrived and was emailed: only the sheet gets the card details.
+     Without one, step 1 never got through, so this is the team's first word of the visitor. */
+  const emailed = form === 'register-2' && Boolean(enquiry.ref) && Boolean(sheet);
+  if (apiKey && !emailed) {
     deliveries['email'] = (async () => {
       /* A registration's email carries its number, so it waits for the sheet to hand one out. */
       if (registering) {
@@ -64,7 +68,7 @@ export const POST: APIRoute = async ({ request }) => {
       }
       await sendEnquiry(enquiry, { apiKey, to: getSecret('ENQUIRY_TO') ?? DEFAULT_TO, from: getSecret('ENQUIRY_FROM') ?? DEFAULT_FROM });
     })();
-  } else console.error('Enquiry not emailed: RESEND_API_KEY is not set.');
+  } else if (!apiKey) console.error('Enquiry not emailed: RESEND_API_KEY is not set.');
 
   if (!Object.keys(deliveries).length) return reply(503, { ok: false }, failed);
   if (!(await deliver(deliveries, console.error))) return reply(502, { ok: false }, failed);

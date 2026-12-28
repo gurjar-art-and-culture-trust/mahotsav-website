@@ -67,6 +67,9 @@ from another domain is blocked until that domain is added to the CSP in `vercel.
 
 ### Enquiry form (Resend)
 
+Registration is one short form, sent and emailed once; its rows say **Step 1**. The endpoint still accepts the older second step
+(`register-2`) from pages left open since before it was removed, and saves it to the same row without another email.
+
 The enquiry form posts to `/api/enquiry`, which emails it through [Resend](https://resend.com) with the visitor's
 address as Reply-To. Set these environment variables in the Vercel project:
 
@@ -84,7 +87,7 @@ out from `support@gurjarartandculturetrust.com`; `ENQUIRY_FROM` can change it to
 ### Google Sheets
 
 Every form is also saved to one Google spreadsheet, each in its own tab: **Join the Mahotsav** (`/join`), **Registrations**
-(`/register` and the same form in the homepage's Find Us section, one row per person: step 2 fills in their step 1 row) and **Feedback** (`/feedback`).
+(`/register` and the same form in the homepage's Find Us section, one row per person) and **Feedback** (`/feedback`).
 **Register Interest** holds entries from an older Find Us form. **Other Enquiries** catches anything without a known form label. The visitor sees "Thank you" if the email or the
 sheet worked; a failure of either is in the Vercel function logs.
 

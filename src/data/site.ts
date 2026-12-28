@@ -292,38 +292,14 @@ export const QR_PAGES = {
     title: 'Register for Gurjar Mahotsav 2026', // UI
     lead: 'Entry is free. Leave your number and you are registered: it takes ten seconds.', // UI
     step1: 'Register free', // UI
-    step1Lead: 'Only your phone number is needed. The rest goes on your Mahotsav ID card.', // UI
+    step1Lead: 'Only your phone number is needed.', // UI
     gotra: 'Gotra', // UI
     next: 'Register', // UI
-    /* After the number is saved, the rest of the form opens in place, for the ID card: it never says "step 2". */
-    registered: 'You are registered!', // UI
     refLabel: 'Reg no', // UI
-    step2: 'Now make your Mahotsav ID card', // UI
-    step2Lead: 'Add your photo and a few details for your card, to share on WhatsApp. All optional.', // UI
-    photo: 'Add your photo', // UI
-    photoChange: 'Change photo', // UI
-    photoNote: 'Your photo stays on your phone. It is only drawn on your card.', // UI
-    roleTitle: 'I am coming as (tick all that apply)', // UI
-    roles: ['Visitor', 'Volunteer', 'Artist', 'Exhibitor', 'Institution', 'Partner'] as const,
-    send: 'Make my ID card', // UI
-    skip: 'Skip, show my card', // UI
-    savedLater: 'We could not save your number yet. It is sent again with your card.', // UI
     doneTitle: 'You are registered', // UI
     doneHi: 'हम हैं गुर्जर महोत्सव में!',
-    doneLead: 'See you at Surajkund on 25, 26 & 27 December. Share your card and bring your family and friends: entry is free.', // UI
-    share: 'Share on WhatsApp', // UI
-    download: 'Download card', // UI
-    /* {ref} is the registration number, {url} the /register page. */
-    shareText:
-      'हम हैं गुर्जर महोत्सव में! I am registered for Gurjar Mahotsav 2026 ({ref}), 25, 26 & 27 December at Surajkund Mela Ground, Faridabad. Entry is free, register here: {url}', // UI
-    /* The ID card. */
-    card: {
-      hi: 'हम हैं गुर्जर महोत्सव में!',
-      en: 'I am at Gurjar Mahotsav 2026',
-      when: '25 · 26 · 27 December 2026',
-      where: 'Surajkund Mela Ground, Faridabad',
-      site: 'gurjarmahotsav.com',
-    },
+    doneEn: 'I am at Gurjar Mahotsav 2026',
+    doneLead: 'See you at Surajkund on 25, 26 & 27 December. Bring your family and friends: entry is free.', // UI
     /* The live counter (home page hero and this form). Hidden until the spreadsheet answers with a number. */
     count: {
       live: 'Live',

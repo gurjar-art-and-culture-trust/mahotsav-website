@@ -1,22 +1,33 @@
-/* Every form that posts to /api/enquiry: /join, the registration form (both steps) and /feedback.
+/* Every form that posts to /api/enquiry: /join, the registration form and /feedback.
    Checks the fields in place with the same rules as the server, shows errors under each field, and sends
    without leaving the page. Forms marked data-enquiry are wired by main.ts with the defaults; the registration
-   form wires its two parts itself (scripts/register.ts), with `onSent` / `onFailed` to open the ID card details
-   either way. A registration's answer carries its number, `ref`, which `onSent` receives. */
+   form wires itself (scripts/register.ts), with `onSubmit` to answer at once and send behind it. */
 import { checkEnquiry, formFields, FIELDS, type Field } from '../lib/enquiry';
 
 export type Say = (message: string, tone: 'ok' | 'error' | '') => void;
 
-export interface Sent {
-  /** A registration's number (GM26-0001). */
-  ref?: string;
-}
-
 export interface WireOptions {
+  /** Takes over once the fields are valid: nothing is sent from here. */
+  onSubmit?: (data: Record<string, FormDataEntryValue>) => void;
   /** After a successful send. Default: clear the form and say thanks (data-sent). */
-  onSent?: (data: Record<string, FormDataEntryValue>, say: Say, answer: Sent) => void;
+  onSent?: (data: Record<string, FormDataEntryValue>, say: Say) => void;
   /** After a failed send (network or server). Default: say so (data-failed). */
   onFailed?: (data: Record<string, FormDataEntryValue>, say: Say) => void;
+}
+
+/* Sends a form's fields. Gives up after 15 seconds, so a slow connection or sheet can never leave the visitor
+   on "Sending…" (a timer, since AbortSignal.timeout is missing on older iPhones). keepalive lets it finish if the
+   visitor leaves the page. */
+export function postEnquiry(action: string, data: Record<string, unknown>): Promise<Response> {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 15_000);
+  return fetch(action, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+    signal: stop.signal,
+    keepalive: true,
+  }).finally(() => clearTimeout(timer));
 }
 
 export function wireEnquiryForm(form: HTMLFormElement, options: WireOptions = {}): Say {
@@ -73,24 +84,31 @@ export function wireEnquiryForm(form: HTMLFormElement, options: WireOptions = {}
       return;
     }
     showErrors({});
+    if (options.onSubmit) {
+      say('', '');
+      options.onSubmit(data);
+      return;
+    }
     button.disabled = true;
+    button.classList.add('is-sending');
     say('Sending…', '');
-    fetch(form.action, {
-      method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    })
+    postEnquiry(form.action, data)
       .then(async (res) => {
-        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; ref?: unknown; errors?: Partial<Record<Field, string>> };
-        if (res.ok && body.ok) sent(data, say, typeof body.ref === 'string' ? { ref: body.ref } : {});
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; errors?: Partial<Record<Field, string>> };
+        say('', '');
+        if (res.ok && body.ok) sent(data, say);
         else if (body.errors) {
           /* The server found a field the page missed: show it and stay on this step. */
           showErrors(body.errors);
           say(form.dataset['failed'] ?? 'Not sent.', 'error');
         } else failed(data, say);
       })
-      .catch(() => failed(data, say))
+      .catch(() => {
+        say('', '');
+        failed(data, say);
+      })
       .finally(() => {
+        button.classList.remove('is-sending');
         button.disabled = false;
       });
   });

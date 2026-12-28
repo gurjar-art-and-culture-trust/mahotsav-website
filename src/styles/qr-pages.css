@@ -216,13 +216,6 @@
   min-height: 52px;
   font-size: 1.05rem;
 }
-.qp-form__skip {
-  flex: 1 1 auto;
-  justify-content: center;
-  min-height: 48px;
-  border-color: rgb(43 21 18 / 0.2);
-  color: var(--text);
-}
 .qp-form__back {
   padding: 0.5rem 0;
   border: 0;
@@ -242,17 +235,6 @@
 }
 
 /* /register (more in register.css) */
-.reg-saved {
-  margin: 0;
-  padding: 0.7rem 0.9rem;
-  border-radius: 12px;
-  background: var(--leaf-gold-tint);
-  font-weight: 700;
-  color: var(--leaf-gold-deep);
-}
-.reg-saved[hidden] {
-  display: none;
-}
 .reg-done {
   display: grid;
   justify-items: center;
@@ -669,9 +651,6 @@
   .qp-form__send {
     flex: 0 0 auto;
     padding-inline: 1.8rem;
-  }
-  .qp-form__skip {
-    flex: 0 0 auto;
   }
   .fb-face__label {
     font-size: 0.8rem;

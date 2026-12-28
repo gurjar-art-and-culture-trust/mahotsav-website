@@ -72,7 +72,6 @@ describe('form labels', () => {
     const pages = {
       join: 'src/pages/join.astro',
       'register-1': 'src/components/RegisterForm.astro',
-      'register-2': 'src/components/RegisterForm.astro',
       feedback: 'src/pages/feedback.astro',
     };
     for (const [id, path] of Object.entries(pages)) expect(read(path)).toContain(`name="form" value="${id}"`);
