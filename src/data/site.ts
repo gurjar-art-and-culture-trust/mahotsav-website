@@ -304,8 +304,6 @@ export const QR_PAGES = {
       live: 'Live',
       label: 'people registered',
       visitors: 'total visitors',
-      cta: 'Register free',
-      bar: 'Entry is free. It takes ten seconds.',
     }, // UI
     doneAgain: 'Register someone else', // UI
   },

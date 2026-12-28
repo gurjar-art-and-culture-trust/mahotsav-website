@@ -5,7 +5,7 @@
    is tried three times, again when the connection returns, and again on the next visit. If all three tries fail
    while the message is still up, the form comes back filled in, with an error.
    Once sent, this browser remembers only that someone registered, so a visitor who comes back sees the same
-   message (and RegisterBar stays away). */
+   message. */
 import { wireEnquiryForm } from './enquiry-form';
 import { deliver, drop, put, waiting, type Fields } from './outbox';
 
