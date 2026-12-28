@@ -27,10 +27,12 @@ export const EVENT = {
 } as const;
 
 export const META = {
-  title: 'Gurjar Mahotsav 2026 | Gurjar Art & Culture Trust',
-  // GM <meta name="description">
+  /* The home page's title and description in search results. The Hindi name is there for people who search
+     in Hindi (गुर्जर महोत्सव); the Trust's name is in the page's schema.org data. Shakti, 2026-12-28. */
+  title: 'Gurjar Mahotsav 2026 (गुर्जर महोत्सव) | Surajkund, Faridabad',
+  // GM <meta name="description">, with the Hindi name added
   description:
-    'Gurjar Mahotsav 2026 — 25, 26 & 27 December at Surajkund Mela Ground, Faridabad. A celebration of Gurjar art, culture, history and heritage.',
+    'Gurjar Mahotsav 2026 (गुर्जर महोत्सव), 25–27 December at Surajkund Mela Ground, Faridabad: three days of Gurjar art, culture, history and heritage.',
   ogImage: { src: '/og/home.jpg', alt: 'Gurjar Mahotsav, 25, 26 & 27 December 2026, Surajkund Mela Ground, Faridabad' },
 } as const;
 
@@ -299,11 +301,12 @@ export const QR_PAGES = {
     doneHi: 'हम हैं गुर्जर महोत्सव में!',
     doneEn: 'I am at Gurjar Mahotsav 2026',
     doneLead: 'See you at Surajkund on 25, 26 & 27 December. Bring your family and friends: entry is free.', // UI
-    /* The live counter (home page hero and this form). Hidden until the spreadsheet answers with a number. */
+    /* The live counters: registrations (home page hero and this form) and page visits (the foot of every page).
+       Hidden until the spreadsheet answers with a number. */
     count: {
       live: 'Live',
       label: 'people registered',
-      visitors: 'total visitors',
+      visits: 'total visits',
     }, // UI
     doneAgain: 'Register someone else', // UI
   },

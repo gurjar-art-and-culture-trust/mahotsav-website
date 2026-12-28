@@ -1,23 +1,27 @@
 ---
-/* The live registration counter: "● Live  1,234 people registered", the digits rolling like an odometer when the
-   number goes up. Hidden until /api/registrations answers with a number (scripts/reg-counter.ts), so a page
-   whose spreadsheet is not set up, or not answering, shows nothing. Used in the hero, on the registration
-   form and, as "total visitors", at the foot of every page; any number of copies on a page share one request. */
+/* A live counter: "● Live  1,234 people registered", the digits rolling like an odometer when the number goes
+   up. The registration count is in the hero and on the registration form; the page-visit count ("total
+   visits") is at the foot of every page, and counts the page as well. Hidden until its endpoint answers with a
+   number (scripts/reg-counter.ts), so a page whose spreadsheet is not set up, or not answering, shows nothing.
+   Copies of one count on a page share one request. */
 import { QR_PAGES } from '../data/site';
 import '../styles/reg-count.css';
 
 interface Props {
+  /** Which count: 'registrations' (the default) or 'visits'. */
+  source?: 'registrations' | 'visits';
   /** 'light' on an ivory or white wall, 'dark' on a green one. */
   tone?: 'light' | 'dark';
-  /** The words after the number; "people registered" if left out. */
+  /** The words after the number; "people registered" or "total visits" if left out. */
   label?: string;
   class?: string;
 }
 const c = QR_PAGES.register.count;
-const { tone = 'light', label = c.label, class: className } = Astro.props;
+const { source = 'registrations', tone = 'light', class: className } = Astro.props;
+const label = Astro.props.label ?? (source === 'visits' ? c.visits : c.label);
 ---
 
-<p class:list={['reg-count', `reg-count--${tone}`, className]} data-reg-count hidden>
+<p class:list={['reg-count', `reg-count--${tone}`, className]} data-reg-count={source} hidden>
   <span class="reg-count__live">
     <span class="reg-count__dot" aria-hidden="true"></span>
     {c.live}

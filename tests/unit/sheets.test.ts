@@ -1,7 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import type { Enquiry } from '../../src/lib/enquiry';
-import { countRegistrations, deliver, formId, FORMS, saveEnquiry, type FormId } from '../../src/lib/sheets';
+import {
+  addVisit,
+  countRegistrations,
+  countVisits,
+  deliver,
+  formId,
+  FORMS,
+  readCounts,
+  saveEnquiry,
+  type FormId,
+} from '../../src/lib/sheets';
 
 const enquiry: Enquiry = {
   form: 'enquiry',
@@ -165,7 +175,30 @@ describe('saveEnquiry with the spreadsheet script', () => {
     await saveEnquiry(enquiry, 'join', config, fetcher);
     expect(await countRegistrations(config.url, fetcher)).toBe(2);
     const body = await (await fetcher(config.url)).json();
-    expect(body).toEqual({ ok: true, registrations: 2 });
+    expect(body).toEqual({ ok: true, registrations: 2, visits: 0 });
+  });
+
+  it('counts page visits, one at a time, apart from registrations', async () => {
+    const { tabs, props, fetcher } = spreadsheet();
+    expect(await countVisits(config.url, fetcher)).toBe(0);
+    expect(await addVisit(config, fetcher)).toBe(1);
+    expect(await addVisit(config, fetcher)).toBe(2);
+    expect(await readCounts(config.url, fetcher)).toEqual({ registrations: 0, visits: 2 });
+    expect(props['VISITS']).toBe('2');
+    /* A visit writes no row anywhere. */
+    expect(Object.values(tabs).every((rows) => rows.length <= 1)).toBe(true);
+  });
+
+  it('carries on from a visit total set by hand', async () => {
+    const { props, fetcher } = spreadsheet();
+    props['VISITS'] = '5400';
+    expect(await addVisit(config, fetcher)).toBe(5401);
+  });
+
+  it('adds no visit without the secret', async () => {
+    const { props, fetcher } = spreadsheet();
+    expect(await addVisit({ ...config, secret: 'other' }, fetcher)).toBeNull();
+    expect(props['VISITS']).toBeUndefined();
   });
 
   it('stores phones and formulas as plain text', async () => {
@@ -191,6 +224,13 @@ describe('saveEnquiry with the spreadsheet script', () => {
 });
 
 describe('countRegistrations', () => {
+  it('leaves the visit count null on a script from before it, and keeps the registrations', async () => {
+    const old = vi.fn(async () => new Response(JSON.stringify({ ok: true, registrations: 210 })));
+    expect(await readCounts(config.url, old)).toEqual({ registrations: 210, visits: null });
+    const unknown = vi.fn(async () => new Response(JSON.stringify({ ok: false, error: 'unknown sheet' })));
+    expect(await addVisit(config, unknown)).toBeNull();
+  });
+
   it('is null when the sheet cannot say', async () => {
     const answers = [
       () => new Response('<html>Sign in</html>'),

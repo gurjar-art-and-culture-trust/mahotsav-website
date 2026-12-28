@@ -3,7 +3,10 @@
  * Lives in the spreadsheet: Extensions > Apps Script. Setup steps are in the README ("Google Sheets").
  * Tabs and their headings are created the first time each form is used.
  * Each registration gets a number (GM26-0001, GM26-0002, ...), shown on the visitor's success screen and ID card.
- * A GET request answers how many people have registered, for the live counter on the website.
+ * A GET request answers how many people have registered and how many page visits the website has had, for the
+ * live counters on it. Each page a visitor opens counts once (the website sends { visit: true } with the secret).
+ * The visit count is the VISITS script property: to start it from an earlier total (Google Analytics views, say),
+ * set VISITS by hand under Project Settings > Script properties.
  */
 var PERSON = [
   ['Name', 'name'],
@@ -44,6 +47,10 @@ function doPost(e) {
     var data = JSON.parse(e.postData.contents);
     var secret = PropertiesService.getScriptProperties().getProperty('SECRET');
     if (!secret || data.secret !== secret) return answer({ ok: false, error: 'wrong secret' });
+    if (data.visit === true) {
+      lock.waitLock(8000);
+      return answer({ ok: true, visits: addVisit() });
+    }
     if (!Object.prototype.hasOwnProperty.call(TABS, data.sheet)) return answer({ ok: false, error: 'unknown sheet' });
     lock.waitLock(8000);
     var sheet = tab(data.sheet);
@@ -65,9 +72,21 @@ function doPost(e) {
   }
 }
 
-/** GET: how many people have registered (one row each), for the counter on the website. Nothing else is shown. */
+/** GET: how many people have registered (one row each) and how many page visits there have been, for the
+    counters on the website. Nothing else is shown. */
 function doGet() {
-  return answer({ ok: true, registrations: Math.max(0, tab('Registrations').getLastRow() - 1) });
+  return answer({ ok: true, registrations: Math.max(0, tab('Registrations').getLastRow() - 1), visits: visits() });
+}
+
+function visits() {
+  return Math.max(0, Math.floor(Number(PropertiesService.getScriptProperties().getProperty('VISITS')) || 0));
+}
+
+/** One more visit; the caller holds the lock, so two at once never count as one. */
+function addVisit() {
+  var n = visits() + 1;
+  PropertiesService.getScriptProperties().setProperty('VISITS', String(n));
+  return n;
 }
 
 var REF = /^GM26-[0-9A-Z]{4,6}$/;

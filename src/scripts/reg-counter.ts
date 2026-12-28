@@ -1,11 +1,14 @@
-/* The live registration counter (components/RegCount.astro). Asks /api/registrations for the number when the
-   page loads and every 30 seconds while the tab is visible, and rolls each digit to its new place. The
-   counters stay hidden until a number arrives. A registration made on this page adds one at once
-   (the 'gm:registered' event from scripts/register.ts), before the next answer confirms it. */
+/* The live counters (components/RegCount.astro): people registered (hero, registration form) and page visits
+   (the foot of every page). Each asks its endpoint, /api/registrations or /api/visits, for the number when the
+   page loads and every 30 seconds while the tab is visible, and rolls each digit to its new place. The counters
+   stay hidden until a number arrives. A registration made on this page adds one at once (the 'gm:registered'
+   event from scripts/register.ts), before the next answer confirms it. The first visits answer also counts this
+   page, once per browser tab. */
 
+type Source = 'registrations' | 'visits';
 const EVERY = 30_000;
 let started = false;
-let shown: number | null = null;
+const shown: Partial<Record<Source, number>> = {};
 
 /** The number as Indians write it: 1,23,456. */
 export const formatCount = (n: number) => n.toLocaleString('en-IN');
@@ -49,11 +52,11 @@ function draw(box: HTMLElement, n: number, roll: boolean) {
   else place();
 }
 
-function show(n: number) {
-  const first = shown === null;
-  if (n === shown) return;
-  shown = n;
-  for (const counter of document.querySelectorAll<HTMLElement>('[data-reg-count]')) {
+function show(source: Source, n: number) {
+  const first = shown[source] === undefined;
+  if (n === shown[source]) return;
+  shown[source] = n;
+  for (const counter of document.querySelectorAll<HTMLElement>(`[data-reg-count="${source}"]`)) {
     const box = counter.querySelector<HTMLElement>('[data-odo]');
     const said = counter.querySelector<HTMLElement>('[data-odo-text]');
     if (!box) continue;
@@ -63,31 +66,57 @@ function show(n: number) {
   }
 }
 
-async function ask() {
+/** Asks for a count, or with POST counts this page's visit as well. True once a number has come back. */
+async function ask(source: Source, method: 'GET' | 'POST' = 'GET') {
   try {
-    const res = await fetch('/api/registrations', { headers: { Accept: 'application/json' } });
+    const res = await fetch(`/api/${source}`, { method, headers: { Accept: 'application/json' } });
     const body = (await res.json()) as { count?: unknown };
     const n = body.count;
-    /* Never roll backwards: a cached answer can be a few seconds older than a registration made here. */
-    if (typeof n === 'number' && Number.isInteger(n) && n >= 0) show(Math.max(n, shown ?? 0));
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < 0) return false;
+    /* Never roll backwards: a cached answer can be a few seconds older than a registration or visit made here. */
+    show(source, Math.max(n, shown[source] ?? 0));
+    return true;
   } catch {
     /* Offline or no counter: stay as it is. */
+    return false;
+  }
+}
+
+/* A page counts once per browser tab: reloading it, or coming back to it, does not count again. Automated
+   browsers (tests, crawlers that run scripts) never count; the endpoint turns away known crawlers as well. */
+const SEEN = `gm-visit:${location.pathname.replace(/\/+$/, '') || '/'}`;
+function seen() {
+  try {
+    return navigator.webdriver || sessionStorage.getItem(SEEN) !== null;
+  } catch {
+    return false; /* storage blocked: count every load */
+  }
+}
+async function countVisit() {
+  if (!(await ask('visits', 'POST'))) return;
+  try {
+    sessionStorage.setItem(SEEN, '1');
+  } catch {
+    /* storage blocked */
   }
 }
 
 export function startRegCount() {
-  if (started || !document.querySelector('[data-reg-count]')) return;
+  if (started) return;
+  const sources = (['registrations', 'visits'] as const).filter((s) => document.querySelector(`[data-reg-count="${s}"]`));
+  if (!sources.length) return;
   started = true;
-  void ask();
-  let timer = window.setInterval(() => void ask(), EVERY);
+  for (const source of sources) void (source === 'visits' && !seen() ? countVisit() : ask(source));
+  const askAll = () => sources.forEach((source) => void ask(source));
+  let timer = window.setInterval(askAll, EVERY);
   document.addEventListener('visibilitychange', () => {
     window.clearInterval(timer);
     if (document.visibilityState === 'visible') {
-      void ask();
-      timer = window.setInterval(() => void ask(), EVERY);
+      askAll();
+      timer = window.setInterval(askAll, EVERY);
     }
   });
   document.addEventListener('gm:registered', () => {
-    if (shown !== null) show(shown + 1);
+    if (shown.registrations !== undefined) show('registrations', shown.registrations + 1);
   });
 }

@@ -21,7 +21,10 @@ import martelLatin400 from '@fontsource/martel/files/martel-latin-400-normal.wof
 import kalamLatin700 from '@fontsource/kalam/files/kalam-latin-700-normal.woff2?url';
 import Icons from '../components/Icons.astro';
 import Loader from '../components/Loader.astro';
+import { getCollection } from 'astro:content';
 import { META } from '../data/site';
+import { getPeople } from '../lib/people';
+import { canonicalPath, schemaGraph } from '../lib/seo';
 
 interface Props {
   title?: string;
@@ -29,10 +32,27 @@ interface Props {
   loader?: boolean;
   /** Share image in public/og (1200 x 630, drawn by scripts/og-images.mjs) and what it shows. */
   ogImage?: { src: string; alt: string } | undefined;
+  /** Short page name for the breadcrumb trail in search results (Home › Speakers); leave out on the home page. */
+  crumb?: string | undefined;
+  /** Keeps the page out of search results (the 404 page). */
+  noindex?: boolean;
 }
-const { title = META.title, description = META.description, loader = true, ogImage = META.ogImage } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogUrl = new URL(ogImage.src, Astro.site);
+const { title = META.title, description = META.description, loader = true, ogImage = META.ogImage, crumb, noindex = false } = Astro.props;
+const site = Astro.site!;
+const canonical = new URL(canonicalPath(Astro.url.pathname), site);
+const ogUrl = new URL(ogImage.src, site);
+const schema = noindex
+  ? undefined
+  : schemaGraph({
+      site,
+      url: canonical,
+      title,
+      description,
+      image: ogImage,
+      profiles: (await getCollection('social')).map((s) => s.data.href),
+      performers: (await getPeople()).artists.map((p) => p.name),
+      crumb,
+    });
 ---
 
 <!doctype html>
@@ -47,7 +67,14 @@ const ogUrl = new URL(ogImage.src, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="google-site-verification" content="t-QIs4Ca8BXkelNW3EsfNhpfrhXKV_OVq6L0ZHghlYs" />
-    <link rel="canonical" href={canonical} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <link rel="canonical" href={canonical} />
+      </>
+    )}
     <meta name="theme-color" content="#26301a" />
     {[muktaLatin400, muktaLatin700, muktaLatin800, martelLatin400, kalamLatin700].map((href) => (
       <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />
@@ -57,6 +84,7 @@ const ogUrl = new URL(ogImage.src, Astro.site);
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Gurjar Mahotsav" />
+    <meta property="og:locale" content="en_IN" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -65,22 +93,7 @@ const ogUrl = new URL(ogImage.src, Astro.site);
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={ogImage.alt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'Event',
-        name: 'Gurjar Mahotsav 2026',
-        startDate: '2026-12-25T10:00:00+05:30',
-        endDate: '2026-12-27T19:00:00+05:30',
-        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        eventStatus: 'https://schema.org/EventScheduled',
-        location: { '@type': 'Place', name: 'Surajkund Mela Ground', address: 'Surajkund Mela Ground, Faridabad, Haryana, India' },
-        image: [ogUrl.href],
-        description,
-        organizer: { '@type': 'Organization', name: 'Gurjar Art & Culture Trust', url: 'https://gurjarartandculturetrust.com/' },
-      })}
-    />
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
   <body>
     <a class="skip-link" href="#main">

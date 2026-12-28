@@ -10,9 +10,14 @@ import { getPeople } from '../lib/people';
 const { team } = await getPeople();
 const o = PEOPLE.organisers;
 const groups = [{ id: 'team', heading: o.teamTitle, people: team, size: 'lg' as const }];
+/* For search results: the page's own lead is short, so this names the first of the team. */
+const description = `Gurjar Art & Culture Trust and the team behind Gurjar Mahotsav 2026 at Surajkund, Faridabad: ${team
+  .slice(0, 3)
+  .map((p) => p.name)
+  .join(', ')} and others.`;
 ---
 
-<Base title={`${o.pageTitle} | Gurjar Mahotsav 2026`} description={o.pageLead} loader={false}>
+<Base title={`${o.pageTitle} | Gurjar Mahotsav 2026`} description={description} crumb={o.pageTitle} loader={false}>
   <Header slot="header" home={false} />
   <div class="people-page">
     <header class="people-page__head">

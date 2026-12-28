@@ -17,6 +17,17 @@ test.describe('home page', () => {
     await expect(counter.locator('[data-odo-text]')).toHaveText('12,847');
   });
 
+  test('the foot of the page shows the visit count, not the registration count', async ({ page }) => {
+    await page.unroute('**/api/registrations');
+    await page.route('**/api/registrations', (route) => route.fulfill({ json: { count: 210 } }));
+    await page.route('**/api/visits', (route) => route.fulfill({ json: { count: 5321 } }));
+    await page.goto('/');
+    const counter = page.locator('.footer__count [data-reg-count="visits"]');
+    await expect(counter.locator('[data-odo-text]')).toHaveText('5,321');
+    await expect(counter).toContainText('total visits');
+    await expect(page.locator('#home [data-reg-count] [data-odo-text]')).toHaveText('210');
+  });
+
   test('the hero deck has a card for each of the seven stages, and a side card comes to the front when tapped', async ({ page }) => {
     /* Reduced motion holds the deck still. Otherwise it moves on by itself: the test browser cannot play the
        mp4 reels, and a reel that fails gives way to the next. */

@@ -3,11 +3,20 @@ import { defineConfig, envField } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import vercel from '@astrojs/vercel';
 
+/** A page's address with no trailing slash, as its canonical tag gives it (canonicalPath in src/lib/seo.ts). */
+const canonicalUrl = (/** @type {string} */ url) => {
+  const u = new URL(url);
+  if (u.pathname.length > 1) u.pathname = u.pathname.replace(/\/+$/, '');
+  return u.href;
+};
+
 /* Every page is prerendered (static). Only src/pages/api/enquiry.ts runs on demand, as a Vercel function. */
 export default defineConfig({
   site: process.env.SITE_URL ?? 'https://www.gurjarmahotsav.com',
   adapter: vercel(),
-  integrations: [sitemap()],
+  /* The sitemap lists each page at its canonical address, with no trailing slash (src/lib/seo.ts). The 404
+     page is left out. */
+  integrations: [sitemap({ filter: (page) => !/\/404\/?$/.test(page), serialize: (item) => ({ ...item, url: canonicalUrl(item.url) }) })],
   build: { inlineStylesheets: 'always', format: 'directory' },
   compressHTML: true,
   prefetch: false,

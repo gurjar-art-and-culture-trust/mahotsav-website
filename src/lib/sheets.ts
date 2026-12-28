@@ -53,15 +53,42 @@ export async function saveEnquiry(e: Enquiry, form: FormId, config: SheetConfig,
   return typeof saved.ref === 'string' && REF.test(saved.ref) ? { ref: saved.ref } : {};
 }
 
-/* How many people have registered: one row each in the Registrations tab. The script answers a plain GET, with
-   no secret, since it gives nothing but the number. null when the sheet is unset, unreachable, or runs a script
-   from before the counter (it then answers an HTML error page). */
-export async function countRegistrations(url: string, fetcher: typeof fetch = fetch): Promise<number | null> {
+/* A count the script sent: a whole number, 0 or more, or null. */
+const asCount = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) && n >= 0 ? n : null);
+
+/* The two live counts: people registered (one row each in the Registrations tab) and page visits. The script
+   answers a plain GET, with no secret, since it gives nothing but the numbers. Each is null when the sheet is
+   unset, unreachable, or runs a script from before that count (it then leaves it out, or answers an HTML error
+   page). */
+export async function readCounts(
+  url: string,
+  fetcher: typeof fetch = fetch,
+): Promise<{ registrations: number | null; visits: number | null }> {
   try {
     const res = await fetcher(url, { signal: AbortSignal.timeout(8_000) });
-    const body = (await res.json()) as { ok?: unknown; registrations?: unknown };
-    const n = body.registrations;
-    return res.ok && body.ok === true && typeof n === 'number' && Number.isInteger(n) && n >= 0 ? n : null;
+    const body = (await res.json()) as { ok?: unknown; registrations?: unknown; visits?: unknown };
+    if (res.ok && body.ok === true) return { registrations: asCount(body.registrations), visits: asCount(body.visits) };
+  } catch {
+    /* offline, or not JSON: below */
+  }
+  return { registrations: null, visits: null };
+}
+
+export const countRegistrations = async (url: string, fetcher: typeof fetch = fetch) => (await readCounts(url, fetcher)).registrations;
+export const countVisits = async (url: string, fetcher: typeof fetch = fetch) => (await readCounts(url, fetcher)).visits;
+
+/* Counts one page visit and answers the new total, or null when the script could not (an older script answers
+   "unknown sheet"). Needs the secret, so only the website's own endpoint can add to the count. */
+export async function addVisit(config: SheetConfig, fetcher: typeof fetch = fetch): Promise<number | null> {
+  try {
+    const res = await fetcher(config.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ secret: config.secret, visit: true }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    const body = (await res.json()) as { ok?: unknown; visits?: unknown };
+    return res.ok && body.ok === true ? asCount(body.visits) : null;
   } catch {
     return null;
   }

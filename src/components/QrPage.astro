@@ -23,7 +23,7 @@ interface Props {
 const { title, description, kicker, kickerHi, heading, lead, tone, ogImage } = Astro.props;
 ---
 
-<Base title={title} description={description} loader={false} ogImage={ogImage}>
+<Base title={title} description={description} crumb={title.split(' | ')[0]} loader={false} ogImage={ogImage}>
   <Header slot="header" home={false} />
   <div class:list={['qp', `qp--${tone}`]}>
     <header class="qp__band">

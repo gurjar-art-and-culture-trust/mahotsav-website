@@ -18,6 +18,7 @@
     "lint:format": "prettier --check .",
     "format": "prettier --write .",
     "validate:html": "html-validate \"dist/client/**/*.html\"",
+    "indexnow": "node scripts/indexnow.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lhci": "lhci autorun --config=lighthouserc.cjs",

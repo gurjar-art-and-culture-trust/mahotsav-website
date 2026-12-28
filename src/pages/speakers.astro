@@ -7,13 +7,17 @@ import PersonCard from '../components/PersonCard.astro';
 import Icon from '../components/Icon.astro';
 import { PEOPLE } from '../data/site';
 import { getPeople } from '../lib/people';
-const { groups, speakers } = await getPeople();
+const { groups, speakers, featured } = await getPeople();
 const s = PEOPLE.speakers;
 ---
 
 <Base
   title={`${s.pageTitle} | Gurjar Mahotsav 2026`}
-  description={`${speakers.length} speakers, artists and guests announced for Gurjar Mahotsav 2026 at Surajkund, Faridabad.`}
+  description={`${speakers.length} speakers, artists and guests of Gurjar Mahotsav 2026 at Surajkund, Faridabad, among them ${featured
+    .slice(0, 2)
+    .map((p) => p.name)
+    .join(' and ')}.`}
+  crumb={s.pageTitle}
   loader={false}
 >
   <Header slot="header" home={false} />
