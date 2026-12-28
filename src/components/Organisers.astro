@@ -1,18 +1,15 @@
 ---
-/* Home: the organisers as festival passes on lanyards over a saffron-to-red wall. A row that starts at
-   the Trust's leads (Diwakar Bidhuri first) and glides sideways in a loop (scripts/people-row.ts); under
-   it the team's faces, each opening large in the face viewer, and the link to /organisers. */
-import { Image, getImage } from 'astro:assets';
+/* Home: Mahotsav Team, as festival passes on lanyards over a saffron-to-red wall. One row, in the client's
+   order (people.json `lead`, Diwakar Bidhuri first), that glides sideways in a loop (scripts/people-row.ts),
+   then the link to /organisers. The rest of the organisers are off the site for now (lib/people.ts). */
+import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
-import FaceView from './FaceView.astro';
 import { PEOPLE } from '../data/site';
 import { getPeople, railTone } from '../lib/people';
 import { asset } from '../lib/assets';
 import '../styles/people-rails.css';
-const { leads, team } = await getPeople();
+const { team } = await getPeople();
 const o = PEOPLE.organisers;
-const onRow = [...leads, ...team];
-const faceImgs = await Promise.all(team.map((p) => getImage({ src: asset(p.image), width: 400, format: 'webp' })));
 ---
 
 <section class="section organisers" id="organisers" aria-labelledby="organisers-title">
@@ -28,7 +25,7 @@ const faceImgs = await Promise.all(team.map((p) => getImage({ src: asset(p.image
     <div class="rails-head__side">
       <p class="lead">{o.lead}</p>
       <div class="row-nav">
-        <button class="row-nav__btn" type="button" aria-label="Earlier organisers" data-row-prev>
+        <button class="row-nav__btn" type="button" aria-label="Earlier team members" data-row-prev>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path
               d="M15 5l-7 7 7 7"
@@ -40,7 +37,7 @@ const faceImgs = await Promise.all(team.map((p) => getImage({ src: asset(p.image
             ></path>
           </svg>
         </button>
-        <button class="row-nav__btn" type="button" aria-label="More organisers" data-row-next>
+        <button class="row-nav__btn" type="button" aria-label="More team members" data-row-next>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path
               d="M9 5l7 7-7 7"
@@ -58,10 +55,10 @@ const faceImgs = await Promise.all(team.map((p) => getImage({ src: asset(p.image
 
   <section class="people-row people-row--passes reveal" aria-label={o.railLabel} tabindex="0" data-row>
     <ul class="people-row__track">
-      {onRow.map((p, i) => (
+      {team.map((p, i) => (
         <li class="pass-slot">
           {/* The tilt is on the pass inside, so the slot the row snaps to stays square. */}
-          <div class:list={['pass', `tone-${railTone(i, onRow.length)}`, { 'pass--tilt': i % 2 }]}>
+          <div class:list={['pass', `tone-${railTone(i, team.length)}`, { 'pass--tilt': i % 2 }]}>
             <span class="pass__strap" aria-hidden="true" />
             <div class="pass__card">
               <div class="pass__top">
@@ -87,34 +84,13 @@ const faceImgs = await Promise.all(team.map((p) => getImage({ src: asset(p.image
     </ul>
   </section>
 
-  <div class="wrap">
-    <div class="team-strip reveal">
-      <ul class="team-strip__faces" aria-label={o.teamTitle}>
-        {team.map((p, i) => (
-          <li>
-            <a
-              href={`/organisers#p-${p.id}`}
-              title={p.name}
-              data-face
-              data-face-img={faceImgs[i]!.src}
-              data-face-name={p.name}
-              data-face-role={p.role ?? p.category}
-            >
-              <Image src={asset(p.image)} alt={p.name} width={72} height={90} densities={[1, 2]} format="webp" />
-            </a>
-          </li>
-        ))}
-      </ul>
-      <a class="btn btn--primary team-strip__all" href="/organisers" aria-label={o.allLabel}>
-        {o.all} <Icon name="arrow" />
-      </a>
-    </div>
+  <div class="wrap team-foot reveal">
+    <a class="btn btn--primary team-strip__all" href="/organisers" aria-label={o.allLabel}>
+      {o.all} <Icon name="arrow" />
+    </a>
   </div>
-
-  <FaceView id="organiser-view" title="Organisers" href="/organisers" />
 </section>
 
 <script>
   import '../scripts/people-row';
-  import '../scripts/faces';
 </script>

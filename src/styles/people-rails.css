@@ -1,10 +1,10 @@
-/* Key Speakers and Organisers on the home page. Each section has one row of cards that scrolls sideways
-   and glides on its own in a loop (swiped on touch screens, dragged with a mouse, the arrow buttons in the
-   head on bigger screens; see scripts/people-row.ts), then a strip of faces that open large in the face
-   viewer (FaceView.astro), then a short "View all" link. Speakers are portrait colour cards; organisers
-   are festival passes on lanyards, starting with the Trust's leads. Card colours come from the logo, one
-   after another (sections.css). Selectors start with the section so they win over the older people rules
-   in theme.css whatever order the stylesheets load in. */
+/* Key Speakers, Artists & Performance and Mahotsav Team on the home page. Each section has one row of
+   cards that scrolls sideways and glides on its own in a loop (swiped on touch screens, dragged with a
+   mouse, the arrow buttons in the head on bigger screens; see scripts/people-row.ts). Key Speakers and
+   Artists are portrait colour cards with a strip of faces under the row that open large in the face
+   viewer (FaceView.astro), then a short "View all" link; the team are festival passes on lanyards. The
+   walls' colours and the cards' colours, from the logo, are in sections.css. Selectors start with the
+   section so they win over the older people rules in theme.css whatever order the stylesheets load in. */
 
 /* Head: kicker and title on the left; the lead and, from tablets up, the row's arrows on the right. */
 .rails-head {
@@ -244,12 +244,24 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
+/* The face strip: bigger faces, centred over a short "View all" on phones; side by side from tablets. */
 .speakers .team-strip {
   --card: #fffaf2;
   --card-line: rgb(200 23 30 / 0.25);
+
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 1.1rem 1rem 1.25rem;
 }
 
-/* Organisers: festival passes on lanyards over a saffron-to-red wall. */
+/* Artists & Performance: the same cards on a dark wall (its colours are in sections.css), so the cards'
+   shadow goes darker. */
+.artists .speaker-card {
+  box-shadow: 0 18px 34px -22px rgb(0 0 0 / 0.85);
+}
+
+/* Mahotsav Team: festival passes on lanyards over a saffron-to-red wall. */
 .organisers.section {
   --text: #fff8ec;
   --muted: #ffe6d6;
@@ -380,35 +392,25 @@
   height: 22px;
   background: repeating-linear-gradient(90deg, #2b1407 0 2px, transparent 2px 4px, #2b1407 4px 5px, transparent 5px 8px);
 }
-.organisers .team-strip {
-  /* The strip is ivory on the red wall: give it dark text and the red button, as on Key Speakers. */
-  --card: #fff8ec;
-  --card-line: rgb(200 23 30 / 0.3);
-  --text: #2b1407;
-  --primary: #c8171e;
-  --on-primary: #fff;
-
-  color: #2b1407;
-}
-
-/* The face strip: bigger faces, centred over a short "View all" on phones; side by side from tablets. */
-:is(.speakers, .organisers) .team-strip {
+/* Under the passes, one button to the team page, in the wall's accent. */
+.team-foot {
+  display: flex;
   justify-content: center;
-  gap: 1rem;
-  margin-top: 1rem;
-  padding: 1.1rem 1rem 1.25rem;
+  margin-top: 1.25rem;
 }
-:is(.speakers, .organisers) .team-strip__faces {
+
+/* The faces in the strip. */
+.speakers .team-strip__faces {
   justify-content: center;
   padding: 0 0 0 0.5rem;
 }
-:is(.speakers, .organisers) .team-strip__faces li {
+.speakers .team-strip__faces li {
   margin-left: -0.5rem;
 }
-:is(.speakers, .organisers) .team-strip__faces a {
+.speakers .team-strip__faces a {
   cursor: zoom-in;
 }
-:is(.speakers, .organisers) .team-strip__faces img {
+.speakers .team-strip__faces img {
   width: 3.5rem;
   height: 3.5rem;
 }
@@ -417,8 +419,14 @@
   padding: 0.7rem 1.3rem;
 }
 
-/* The face viewer: the person large on an ivory card, arrows to step through the strip. */
+/* The face viewer: the person large on an ivory card, arrows to step through the strip. It sets its own
+   colours, so it looks the same whichever section (ivory or dark) it opens from. */
 .face-view {
+  --text: #2b1407;
+  --muted: #5a4034;
+  --primary: #c8171e;
+  --on-primary: #fff;
+
   width: 100vw;
   max-width: none;
   height: 100dvh;
@@ -557,16 +565,16 @@
     width: 9.4rem;
     height: 9.4rem;
   }
-  :is(.speakers, .organisers) .team-strip {
+  .speakers .team-strip {
     justify-content: space-between;
     gap: 1.25rem 2rem;
     margin-top: 1.5rem;
     padding: 1rem 1.25rem;
   }
-  :is(.speakers, .organisers) .team-strip__faces {
+  .speakers .team-strip__faces {
     justify-content: start;
   }
-  :is(.speakers, .organisers) .team-strip__faces img {
+  .speakers .team-strip__faces img {
     width: 3.9rem;
     height: 3.9rem;
   }

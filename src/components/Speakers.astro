@@ -1,40 +1,59 @@
 ---
-/* Home: Key Speakers on ivory. One row of portrait colour cards that glides sideways in a loop
-   (scripts/people-row.ts; swiped on a phone, the arrows on bigger screens); under it a strip of more
-   faces, each opening large in the face viewer, and the link to /speakers. */
+/* Home: two sections of portrait colour cards, each one row that glides sideways in a loop
+   (scripts/people-row.ts; swiped on a phone, the arrows on bigger screens), a strip of more faces under it,
+   each opening large in the face viewer, and the link to /speakers.
+   - side "talk": Key Speakers on ivory. The row is the client's list in order (people.json `featured`):
+     ministers, leaders and known figures. The strip is more of the speaker categories.
+   - side "stage": Artists & Performance on a night-stage dark. The row starts with the client's list
+     (`artist`), then one from every artist category, so the range shows. The strip is the next ones. */
 import { Image, getImage } from 'astro:assets';
 import Icon from './Icon.astro';
 import FaceView from './FaceView.astro';
 import { PEOPLE } from '../data/site';
-import { getPeople, railTone } from '../lib/people';
+import { STAGE, getPeople, railTone } from '../lib/people';
 import { asset } from '../lib/assets';
 import '../styles/people-rails.css';
-const { featured, groups } = await getPeople();
-const s = PEOPLE.speakers;
-/* The row: the featured speakers, then one from every category, so the range shows. */
-const featuredIds = new Set(featured.map((p) => p.id));
-const perCategory = groups.map((g) => g.people.find((p) => !featuredIds.has(p.id))).filter((p) => p !== undefined);
-const onRow = [...featured, ...perCategory];
-/* The face strip: the next speakers of each category, so it does not repeat the row. */
+interface Props {
+  side: 'talk' | 'stage';
+}
+const stage = Astro.props.side === 'stage';
+const { featured, artists, groups } = await getPeople();
+const s = stage ? PEOPLE.artists : PEOPLE.speakers;
+const id = stage ? 'artists' : 'speakers';
+const mine = groups.filter((g) => STAGE.has(g.category) === stage);
+const picks = stage ? artists : featured;
+const pickIds = new Set(picks.map((p) => p.id));
+const perCategory = stage ? mine.map((g) => g.people.find((p) => !pickIds.has(p.id))).filter((p) => p !== undefined) : [];
+const onRow = [...picks, ...perCategory];
+/* The face strip does not repeat the row. Key Speakers: the rest of the guests and public life, then one
+   from each other category. Artists: the next two of each category. */
 const rowIds = new Set(onRow.map((p) => p.id));
-const faces = groups.flatMap((g) => g.people.filter((p) => !rowIds.has(p.id)).slice(0, 1)).slice(0, 18);
+const firstAll = new Set(['Guest', 'Public Life']);
+const faces = mine
+  .flatMap((g) => {
+    const rest = g.people.filter((p) => !rowIds.has(p.id));
+    return stage ? rest.slice(0, 2) : firstAll.has(g.category) ? rest : rest.slice(0, 1);
+  })
+  .slice(0, 18);
 const faceImgs = await Promise.all(faces.map((p) => getImage({ src: asset(p.image), width: 400, format: 'webp' })));
+/* "View all" opens /speakers at this section's first category. */
+const allHref = stage && mine[0] ? `/speakers#${mine[0].id}` : '/speakers';
 ---
 
-<section class="section speakers" id="speakers" aria-labelledby="speakers-title">
+<section class:list={['section', 'speakers', { artists: stage }]} id={id} aria-labelledby={`${id}-title`}>
   <div class="wrap rails-head reveal">
     <div>
       <p class="kicker">
         {s.kicker} · <span lang="hi">{s.kickerHi}</span>
       </p>
-      <h2 id="speakers-title" class="display">
-        Key <i>Speakers</i>
+      <h2 id={`${id}-title`} class="display">
+        {s.titleStart} <i>{s.titleEnd}</i>
       </h2>
     </div>
     <div class="rails-head__side">
       <p class="lead">{s.lead}</p>
       <div class="row-nav">
-        <button class="row-nav__btn" type="button" aria-label="Earlier speakers" data-row-prev>
+        <button class="row-nav__btn" type="button" aria-label={s.prevLabel} data-row-prev>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path
               d="M15 5l-7 7 7 7"
@@ -46,7 +65,7 @@ const faceImgs = await Promise.all(faces.map((p) => getImage({ src: asset(p.imag
             ></path>
           </svg>
         </button>
-        <button class="row-nav__btn" type="button" aria-label="More speakers" data-row-next>
+        <button class="row-nav__btn" type="button" aria-label={s.nextLabel} data-row-next>
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path
               d="M9 5l7 7-7 7"
@@ -96,13 +115,13 @@ const faceImgs = await Promise.all(faces.map((p) => getImage({ src: asset(p.imag
           </li>
         ))}
       </ul>
-      <a class="btn btn--primary team-strip__all" href="/speakers" aria-label={s.allLabel}>
+      <a class="btn btn--primary team-strip__all" href={allHref} aria-label={s.allLabel}>
         {s.all} <Icon name="arrow" />
       </a>
     </div>
   </div>
 
-  <FaceView id="speaker-view" title="Key Speakers" href="/speakers" />
+  <FaceView id={stage ? 'artist-view' : 'speaker-view'} title={s.title} href={allHref} />
 </section>
 
 <script>

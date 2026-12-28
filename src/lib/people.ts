@@ -2,7 +2,8 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Person = CollectionEntry<'people'>['data'] & { id: string };
 
-/** Speaker categories in page order, with the plural heading each one gets. */
+/** Speaker categories in page order, with the plural heading each one gets. Speakers come first, then the
+   artists and performers (STAGE below). */
 export const CATEGORIES: [category: string, heading: string][] = [
   ['Guest', 'Guests'],
   ['Public Life', 'Public life'],
@@ -12,6 +13,7 @@ export const CATEGORIES: [category: string, heading: string][] = [
   ['Social Worker', 'Social workers'],
   ['Business', 'Business'],
   ['Partner', 'Partners'],
+  ['Sports', 'Sports'],
   ['Poet & Writer', 'Poets & writers'],
   ['Film & Music', 'Film & music'],
   ['Actor', 'Actors'],
@@ -19,12 +21,26 @@ export const CATEGORIES: [category: string, heading: string][] = [
   ['Artist', 'Artists'],
   ['Comedian', 'Comedians'],
   ['Dancer', 'Dancers'],
-  ['Sports', 'Sports'],
   ['Influencer', 'Influencers'],
   ['Model', 'Models'],
   ['Designer', 'Designers'],
   ['Makeup Artist', 'Makeup artists'],
 ];
+
+/** The categories shown under Artists & Performance on the home page; the rest are under Key Speakers. */
+export const STAGE = new Set([
+  'Poet & Writer',
+  'Film & Music',
+  'Actor',
+  'Singer',
+  'Artist',
+  'Comedian',
+  'Dancer',
+  'Influencer',
+  'Model',
+  'Designer',
+  'Makeup Artist',
+]);
 
 export const slug = (s: string) =>
   s
@@ -51,10 +67,13 @@ export async function getPeople() {
   return {
     speakers,
     groups,
+    /** Key Speakers, in the order the client gave. */
     featured: speakers.filter((p) => p.featured).sort((a, b) => a.featured! - b.featured!),
-    organisers,
-    leads: organisers.filter((p) => p.lead).sort((a, b) => a.lead! - b.lead!),
-    team: organisers.filter((p) => !p.lead).sort(byName),
+    /** The first artists under Artists & Performance, in the order the client gave. */
+    artists: speakers.filter((p) => p.artist).sort((a, b) => a.artist! - b.artist!),
+    /* Mahotsav Team: the organisers with a `lead` number, in that order. The client cut the team down to
+       these on 2026-12-28; the others stay in people.json, and a `lead` number brings one back. */
+    team: organisers.filter((p) => p.lead).sort((a, b) => a.lead! - b.lead!),
   };
 }
 

@@ -102,8 +102,11 @@ const people = defineCollection({
     group: z.enum(['speaker', 'organiser']),
     image: asset,
     instagram: z.string().url().optional(),
-    /** Order on the home page: featured speakers, and the organisers' leadership row. */
+    /** Order under Key Speakers on the home page (ministers, leaders and known figures). */
     featured: z.number().int().positive().optional(),
+    /** Order at the start of Artists & Performance on the home page. */
+    artist: z.number().int().positive().optional(),
+    /** Order in Mahotsav Team. An organiser without one stays in the data but is off the site for now. */
     lead: z.number().int().positive().optional(),
     source,
   }),

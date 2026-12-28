@@ -1,5 +1,5 @@
 ---
-/* Everyone organising Gurjar Mahotsav 2026: the leadership first, then the team. */
+/* Mahotsav Team: the organisers of Gurjar Mahotsav 2026, in the client's order (people.json `lead`). */
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -7,12 +7,9 @@ import PersonCard from '../components/PersonCard.astro';
 import Icon from '../components/Icon.astro';
 import { PEOPLE } from '../data/site';
 import { getPeople } from '../lib/people';
-const { leads, team } = await getPeople();
+const { team } = await getPeople();
 const o = PEOPLE.organisers;
-const groups = [
-  { id: 'leadership', heading: o.leadsTitle, people: leads, size: 'lg' as const },
-  { id: 'team', heading: o.teamTitle, people: team, size: 'md' as const },
-];
+const groups = [{ id: 'team', heading: o.teamTitle, people: team, size: 'lg' as const }];
 ---
 
 <Base title={`${o.pageTitle} | Gurjar Mahotsav 2026`} description={o.pageLead} loader={false}>

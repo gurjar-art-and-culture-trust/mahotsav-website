@@ -123,33 +123,52 @@ export const ABOUT = {
   ],
 } as const;
 
-/** Speakers and organisers of 2026, from speakers-2026 (the Mahotsav's Instagram announcements). */
+/** Speakers, artists and the team of 2026, from speakers-2026 (the Mahotsav's Instagram announcements) and
+   the event's own reels. The home page has three of these sections; the order inside each is the client's
+   (people.json: `featured`, `artist`, `lead`). */
 export const PEOPLE = {
   speakers: {
     kicker: 'Voices of 2026',
     kickerHi: 'वक्ता',
     title: 'Key Speakers',
-    lead: 'Leaders, achievers and artists from across the Gurjar community take the Mahotsav stages this year.',
+    titleStart: 'Key',
+    titleEnd: 'Speakers',
+    lead: 'Ministers, leaders and known faces from across the Gurjar community on the Mahotsav stage.',
     all: 'View all',
-    allLabel: 'View all speakers and artists',
-    facesLabel: 'More speakers and artists, one from each category',
+    allLabel: 'View all speakers',
+    prevLabel: 'Earlier speakers',
+    nextLabel: 'More speakers',
+    facesLabel: 'More speakers',
     railsLabel: 'Key speakers of 2026',
     pageTitle: 'Speakers & Artists',
     pageLead: 'Everyone announced for Gurjar Mahotsav 2026, grouped by what they do. Tap a category to jump to it.',
   },
+  artists: {
+    kicker: 'On the stages',
+    kickerHi: 'कलाकार',
+    title: 'Artists & Performance',
+    titleStart: 'Artists &',
+    titleEnd: 'Performance',
+    lead: 'Singers, actors, comedians and performers who brought the three days alive.',
+    all: 'View all',
+    allLabel: 'View all artists and performers',
+    prevLabel: 'Earlier artists',
+    nextLabel: 'More artists',
+    facesLabel: 'More artists and performers, from each category',
+    railsLabel: 'Artists and performers of 2026',
+  },
   organisers: {
     kicker: 'The people behind it',
     kickerHi: 'आयोजक',
-    title: 'Organisers',
+    title: 'Mahotsav Team',
     lead: 'Gurjar Art & Culture Trust and Team Gurjar Mahotsav, who plan, build and run the three days.',
-    all: 'View all',
-    allLabel: 'View all organisers',
-    railLabel: 'The organising team, as festival passes',
-    pass: 'Organiser pass · 2026',
+    all: 'Meet the team',
+    allLabel: 'Meet the Mahotsav team',
+    railLabel: 'The Mahotsav team, as festival passes',
+    pass: 'Team pass · 2026',
     passWhen: '25–27 Dec · Surajkund',
-    pageTitle: 'Organisers',
+    pageTitle: 'Mahotsav Team',
     pageLead: 'The Trust and the team that put Gurjar Mahotsav 2026 together.',
-    leadsTitle: 'Leadership',
     teamTitle: 'Team Gurjar Mahotsav',
   },
 } as const;
@@ -543,7 +562,7 @@ export const NAV_VISITORS = {
 export const FOOTER_NAV = [
   { href: '#schedule', label: 'Festival Highlights' },
   { href: '/speakers', label: 'Speakers & Artists' },
-  { href: '/organisers', label: 'Organisers' },
+  { href: '/organisers', label: 'Mahotsav Team' },
   { href: '/news', label: 'News & Clippings' },
   { href: '#gallery', label: 'Gallery' },
   { href: '/register', label: 'Register' },

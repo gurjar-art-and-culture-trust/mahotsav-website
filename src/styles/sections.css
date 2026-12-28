@@ -1,6 +1,6 @@
 /* Section colours: one leaf colour of the logo per section, light walls and deep walls in turn.
    Hero (dark) · About (gold tint, orange) · Programme (maroon, gold) · Speakers (pink tint, pink) ·
-   Organisers (deep green, gold) · Gallery (night sky, sky) · News (gold tint, gold) ·
+   Artists (violet night, gold) · Organisers (deep green, gold) · Gallery (night sky, sky) · News (gold tint, gold) ·
    Register (deep pink, gold) · Location (orange tint, orange) · Footer (night green, every leaf).
    The colours themselves live in the leaf-colours block of theme.css; this file only uses the variables.
    Selectors start with "main" or "body" so they win over the section's own sheet, whatever order the
@@ -66,6 +66,34 @@ main .speakers .kicker {
   color: var(--leaf-pink-deep);
 }
 
+/* Artists & Performance: a violet night, like a stage after dark, gold accent. It sits between the pale
+   pink Speakers wall and the green team wall and reads apart from both. The plum card takes the lighter
+   violet so it stands off the wall. */
+main .speakers.artists {
+  --text: #fff4e2;
+  --muted: #eadbc6;
+  --accent: var(--leaf-gold);
+  --primary: var(--leaf-gold);
+  --on-primary: #2a1512;
+  --line: rgb(255 244 226 / 0.2);
+
+  background: radial-gradient(ellipse 65% 55% at 50% 0%, rgb(240 182 47 / 0.16), rgb(240 182 47 / 0) 70%), var(--leaf-violet-night);
+}
+main .artists .kicker {
+  color: var(--leaf-gold);
+}
+main .artists .display {
+  color: #fff4e2;
+}
+main .artists .tone-4 {
+  --c-bg: var(--leaf-violet);
+  --c-chip-fg: var(--leaf-violet);
+}
+main .artists .team-strip {
+  --card: color-mix(in srgb, var(--leaf-violet-night) 82%, #fff);
+  --card-line: rgb(240 182 47 / 0.4);
+}
+
 /* Organisers: a deep green wall, gold accent. Dark, so the cream passes hang out from it and the section
    reads apart from the pale pink Speakers wall just above. */
 main .organisers.section {
@@ -89,16 +117,6 @@ main .organisers .tone-2 {
   --c-bg: var(--leaf-green-mid);
   --c-chip-fg: var(--leaf-green-mid);
 }
-/* The face strip is a cream card on the wall: dark text, the green button. */
-main .organisers .team-strip {
-  --text: #2a1512;
-  --muted: #3a4a40;
-  --accent: var(--leaf-green-mid);
-  --primary: var(--leaf-green-mid);
-  --on-primary: #fff;
-  --card-line: rgb(18 68 49 / 0.25);
-}
-
 /* Gallery: night sky, sky accent */
 main .gallery {
   --bg: var(--bar-sky-night);
