@@ -1,9 +1,8 @@
-/* The live counters (components/RegCount.astro): people registered (hero, registration form) and page visits
-   (the foot of every page). Each asks its endpoint, /api/registrations or /api/visits, for the number when the
-   page loads and every 30 seconds while the tab is visible, and rolls each digit to its new place. The counters
-   stay hidden until a number arrives. A registration made on this page adds one at once (the 'gm:registered'
-   event from scripts/register.ts), before the next answer confirms it. The first visits answer also counts this
-   page, once per browser tab. */
+/* The live counters (components/RegCount.astro): people registered (hero, registration form) and page views
+   from Google Analytics (the foot of every page). Each asks its endpoint, /api/registrations or /api/visits, for
+   the number when the page loads and every 30 seconds while the tab is visible, and rolls each digit to its new
+   place. The counters stay hidden until a number arrives. A registration made on this page adds one at once
+   (the 'gm:registered' event from scripts/register.ts), before the next answer confirms it. */
 
 type Source = 'registrations' | 'visits';
 const EVERY = 30_000;
@@ -66,38 +65,15 @@ function show(source: Source, n: number) {
   }
 }
 
-/** Asks for a count, or with POST counts this page's visit as well. True once a number has come back. */
-async function ask(source: Source, method: 'GET' | 'POST' = 'GET') {
+async function ask(source: Source) {
   try {
-    const res = await fetch(`/api/${source}`, { method, headers: { Accept: 'application/json' } });
+    const res = await fetch(`/api/${source}`, { headers: { Accept: 'application/json' } });
     const body = (await res.json()) as { count?: unknown };
     const n = body.count;
-    if (typeof n !== 'number' || !Number.isInteger(n) || n < 0) return false;
-    /* Never roll backwards: a cached answer can be a few seconds older than a registration or visit made here. */
-    show(source, Math.max(n, shown[source] ?? 0));
-    return true;
+    /* Never roll backwards: a cached answer can be a few seconds older than a registration made here. */
+    if (typeof n === 'number' && Number.isInteger(n) && n >= 0) show(source, Math.max(n, shown[source] ?? 0));
   } catch {
     /* Offline or no counter: stay as it is. */
-    return false;
-  }
-}
-
-/* A page counts once per browser tab: reloading it, or coming back to it, does not count again. Automated
-   browsers (tests, crawlers that run scripts) never count; the endpoint turns away known crawlers as well. */
-const SEEN = `gm-visit:${location.pathname.replace(/\/+$/, '') || '/'}`;
-function seen() {
-  try {
-    return navigator.webdriver || sessionStorage.getItem(SEEN) !== null;
-  } catch {
-    return false; /* storage blocked: count every load */
-  }
-}
-async function countVisit() {
-  if (!(await ask('visits', 'POST'))) return;
-  try {
-    sessionStorage.setItem(SEEN, '1');
-  } catch {
-    /* storage blocked */
   }
 }
 
@@ -106,8 +82,8 @@ export function startRegCount() {
   const sources = (['registrations', 'visits'] as const).filter((s) => document.querySelector(`[data-reg-count="${s}"]`));
   if (!sources.length) return;
   started = true;
-  for (const source of sources) void (source === 'visits' && !seen() ? countVisit() : ask(source));
   const askAll = () => sources.forEach((source) => void ask(source));
+  askAll();
   let timer = window.setInterval(askAll, EVERY);
   document.addEventListener('visibilitychange', () => {
     window.clearInterval(timer);

@@ -58,7 +58,8 @@ GitHub Actions (`.github/workflows/ci.yml`) runs lint, unit tests, the build, HT
 The site is built for **Vercel**. Every page is prerendered as static HTML; the only server code is the
 `src/pages/api/` endpoints (the forms and the two live counters), which become Vercel functions. `vercel.json` sets the security headers (CSP, HSTS)
 and long-term caching. Set `SITE_URL` if the site is not served from `https://www.gurjarmahotsav.com`. The sitemap is made at
-build time: `/sitemap-index.xml` (`/sitemap.xml` redirects to it). Share images are drawn by `node scripts/og-images.mjs`.
+build time: `/sitemap-index.xml`, with the same index at `/sitemap.xml` (`src/pages/sitemap.xml.ts`; not a redirect,
+which Search Console cannot fetch). Share images are drawn by `node scripts/og-images.mjs`.
 
 ### Search engines
 
@@ -117,11 +118,14 @@ After editing the script, use **Deploy > Manage deployments > Edit > New version
 The Registrations tab gives each person a number (**Reg no**, GM26-0001 upwards, counted in the script so a deleted
 row's number is never reused) and keeps their **Gotra** in the last column. A plain GET
 to the `/exec` URL answers only two numbers: registrations, for the live counter on the homepage and the form
-(`/api/registrations`), and page visits, for the "total visits" counter at the foot of every page (`/api/visits`).
-Both are cached for a few seconds. Each page a visitor opens counts once per browser tab; only pages of the live site
-count, never a preview, a local copy or a known crawler. The visit total is the **VISITS** script property: to start
-it from an earlier figure (Google Analytics views, say), set it under Project Settings > Script properties. Until the
-current script is deployed as a new version, the site makes its own GM26-XXXXX numbers, a counter the script does not
-answer for stays hidden, and the gotra reaches only the email.
+(`/api/registrations`), and the site's page views since December 2026 from Google Analytics, for the "total visits"
+counter at the foot of every page (`/api/visits`). Until the current script is deployed as a new version, the site
+makes its own GM26-XXXXX numbers, a counter the script does not answer for stays hidden, and the gotra reaches only
+the email.
+
+The page views need, once, in the Apps Script editor: **Services > + > Google Analytics Data API > Add**, then run
+`pageViews` once from the toolbar and allow the script to read Analytics (the script's owner must be able to view
+the Analytics property, `GA_PROPERTY` at the top of the script), then deploy a new version. The script asks Analytics
+at most every 10 minutes; Analytics itself takes a few hours to add new views.
 
 For local testing, put the variables in a `.env` file (never committed).

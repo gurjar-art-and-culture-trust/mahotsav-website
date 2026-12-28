@@ -3,11 +3,14 @@
  * Lives in the spreadsheet: Extensions > Apps Script. Setup steps are in the README ("Google Sheets").
  * Tabs and their headings are created the first time each form is used.
  * Each registration gets a number (GM26-0001, GM26-0002, ...), shown on the visitor's success screen and ID card.
- * A GET request answers how many people have registered and how many page visits the website has had, for the
- * live counters on it. Each page a visitor opens counts once (the website sends { visit: true } with the secret).
- * The visit count is the VISITS script property: to start it from an earlier total (Google Analytics views, say),
- * set VISITS by hand under Project Settings > Script properties.
+ * A GET request answers how many people have registered and how many page views gurjarmahotsav.com has had, for
+ * the live counters on the website. The page views come from Google Analytics (GA_PROPERTY below), which needs the
+ * "Google Analytics Data API" service added under Services in the editor, and the owner of this script able to view
+ * that property. Without either, the views are left out and the website hides that counter.
  */
+var GA_PROPERTY = '571565407';
+/* Views counted from this day on: before Google Tag Manager went live on the site (24 Dec 2026), so none are missed. */
+var GA_FROM = '2026-12-01';
 var PERSON = [
   ['Name', 'name'],
   ['Phone', 'phone'],
@@ -47,10 +50,6 @@ function doPost(e) {
     var data = JSON.parse(e.postData.contents);
     var secret = PropertiesService.getScriptProperties().getProperty('SECRET');
     if (!secret || data.secret !== secret) return answer({ ok: false, error: 'wrong secret' });
-    if (data.visit === true) {
-      lock.waitLock(8000);
-      return answer({ ok: true, visits: addVisit() });
-    }
     if (!Object.prototype.hasOwnProperty.call(TABS, data.sheet)) return answer({ ok: false, error: 'unknown sheet' });
     lock.waitLock(8000);
     var sheet = tab(data.sheet);
@@ -72,21 +71,41 @@ function doPost(e) {
   }
 }
 
-/** GET: how many people have registered (one row each) and how many page visits there have been, for the
+/** GET: how many people have registered (one row each) and how many page views the site has had, for the
     counters on the website. Nothing else is shown. */
 function doGet() {
-  return answer({ ok: true, registrations: Math.max(0, tab('Registrations').getLastRow() - 1), visits: visits() });
+  return answer({ ok: true, registrations: Math.max(0, tab('Registrations').getLastRow() - 1), visits: pageViews() });
 }
 
-function visits() {
-  return Math.max(0, Math.floor(Number(PropertiesService.getScriptProperties().getProperty('VISITS')) || 0));
-}
-
-/** One more visit; the caller holds the lock, so two at once never count as one. */
-function addVisit() {
-  var n = visits() + 1;
-  PropertiesService.getScriptProperties().setProperty('VISITS', String(n));
-  return n;
+/**
+ * Page views of gurjarmahotsav.com since GA_FROM, from Google Analytics. Asked at most every 10 minutes (Analytics
+ * itself takes a few hours to add new views). When Analytics cannot answer, the last number it gave; null if it
+ * never has. Run this once in the editor after adding the service, to allow the script to read Analytics.
+ */
+function pageViews() {
+  var cache = CacheService.getScriptCache();
+  var props = PropertiesService.getScriptProperties();
+  var kept = cache.get('VIEWS');
+  if (kept !== null) return Number(kept);
+  try {
+    var report = AnalyticsData.Properties.runReport(
+      {
+        dateRanges: [{ startDate: GA_FROM, endDate: 'today' }],
+        metrics: [{ name: 'screenPageViews' }],
+        dimensionFilter: { filter: { fieldName: 'hostName', stringFilter: { matchType: 'ENDS_WITH', value: 'gurjarmahotsav.com' } } },
+      },
+      'properties/' + GA_PROPERTY,
+    );
+    var rows = report.rows || [];
+    var n = rows.length ? Math.max(0, Math.floor(Number(rows[0].metricValues[0].value)) || 0) : 0;
+    cache.put('VIEWS', String(n), 600);
+    props.setProperty('VIEWS', String(n));
+    return n;
+  } catch (error) {
+    /* No Analytics service, no access, or over quota: the last number, if there is one. */
+    var last = props.getProperty('VIEWS');
+    return last === null ? null : Number(last);
+  }
 }
 
 var REF = /^GM26-[0-9A-Z]{4,6}$/;

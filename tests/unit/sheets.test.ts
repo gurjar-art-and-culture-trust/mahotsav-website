@@ -1,17 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import type { Enquiry } from '../../src/lib/enquiry';
-import {
-  addVisit,
-  countRegistrations,
-  countVisits,
-  deliver,
-  formId,
-  FORMS,
-  readCounts,
-  saveEnquiry,
-  type FormId,
-} from '../../src/lib/sheets';
+import { countRegistrations, countVisits, deliver, formId, FORMS, readCounts, saveEnquiry, type FormId } from '../../src/lib/sheets';
 
 const enquiry: Enquiry = {
   form: 'enquiry',
@@ -28,8 +18,17 @@ const enquiry: Enquiry = {
 const config = { url: 'https://script.google.com/macros/s/test/exec', secret: 's3cret' };
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
+/* Google Analytics' runReport, answering this many page views; leave it out for a script without the service. */
+type Analytics = { Properties: { runReport: (request: unknown, property: string) => unknown } };
+const analytics = (views: () => number) => {
+  const runReport = vi.fn<(request: unknown, property: string) => unknown>(() => ({
+    rows: [{ metricValues: [{ value: String(views()) }] }],
+  }));
+  return { Properties: { runReport } };
+};
+
 /* Runs the real Apps Script file against a small stand-in for Google's services. */
-function spreadsheet(secret: string | null = 's3cret') {
+function spreadsheet(secret: string | null = 's3cret', ga?: Analytics) {
   const tabs: Record<string, unknown[][]> = {};
   const props: Record<string, string | null> = { SECRET: secret, SPREADSHEET_ID: 'id' };
   const wrap = (name: string) => ({
@@ -52,11 +51,14 @@ function spreadsheet(secret: string | null = 's3cret') {
       return wrap(name);
     },
   };
+  const cached: Record<string, string> = {};
   const { doPost, doGet } = new Function(
     'SpreadsheetApp',
     'PropertiesService',
     'LockService',
     'ContentService',
+    'CacheService',
+    'AnalyticsData',
     `${read('scripts/google-sheets.gs')}; return { doPost, doGet };`,
   )(
     { openById: () => book, flush: () => {} },
@@ -68,13 +70,15 @@ function spreadsheet(secret: string | null = 's3cret') {
     },
     { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
     { createTextOutput: (text: string) => ({ setMimeType: () => text }), MimeType: {} },
+    { getScriptCache: () => ({ get: (key: string) => cached[key] ?? null, put: (key: string, value: string) => (cached[key] = value) }) },
+    ga,
   ) as { doPost: (e: unknown) => string; doGet: () => string };
   /* A POST is a form; a plain GET asks for the registration count. */
   const fetcher = vi.fn(
     async (_url: unknown, init?: RequestInit) =>
       new Response(init?.method === 'POST' ? doPost({ postData: { contents: init.body } }) : doGet()),
   );
-  return { tabs, props, fetcher: fetcher as unknown as typeof fetch };
+  return { tabs, props, cached, fetcher: fetcher as unknown as typeof fetch };
 }
 
 describe('form labels', () => {
@@ -175,30 +179,42 @@ describe('saveEnquiry with the spreadsheet script', () => {
     await saveEnquiry(enquiry, 'join', config, fetcher);
     expect(await countRegistrations(config.url, fetcher)).toBe(2);
     const body = await (await fetcher(config.url)).json();
-    expect(body).toEqual({ ok: true, registrations: 2, visits: 0 });
+    expect(body).toEqual({ ok: true, registrations: 2, visits: null });
   });
 
-  it('counts page visits, one at a time, apart from registrations', async () => {
-    const { tabs, props, fetcher } = spreadsheet();
-    expect(await countVisits(config.url, fetcher)).toBe(0);
-    expect(await addVisit(config, fetcher)).toBe(1);
-    expect(await addVisit(config, fetcher)).toBe(2);
-    expect(await readCounts(config.url, fetcher)).toEqual({ registrations: 0, visits: 2 });
-    expect(props['VISITS']).toBe('2');
-    /* A visit writes no row anywhere. */
-    expect(Object.values(tabs).every((rows) => rows.length <= 1)).toBe(true);
+  it('reads the page views of the site from Google Analytics, and asks again only every 10 minutes', async () => {
+    const ga = analytics(() => 5321);
+    const { cached, fetcher } = spreadsheet('s3cret', ga);
+    expect(await readCounts(config.url, fetcher)).toEqual({ registrations: 0, visits: 5321 });
+    expect(await countVisits(config.url, fetcher)).toBe(5321);
+    expect(ga.Properties.runReport).toHaveBeenCalledTimes(1);
+    const [request, property] = ga.Properties.runReport.mock.calls[0]!;
+    expect(property).toBe('properties/571565407');
+    expect(request).toMatchObject({
+      metrics: [{ name: 'screenPageViews' }],
+      dimensionFilter: { filter: { fieldName: 'hostName', stringFilter: { value: 'gurjarmahotsav.com' } } },
+    });
+    /* After 10 minutes the cache lets the number go, and Analytics is asked again. */
+    delete cached['VIEWS'];
+    expect(await countVisits(config.url, fetcher)).toBe(5321);
+    expect(ga.Properties.runReport).toHaveBeenCalledTimes(2);
   });
 
-  it('carries on from a visit total set by hand', async () => {
-    const { props, fetcher } = spreadsheet();
-    props['VISITS'] = '5400';
-    expect(await addVisit(config, fetcher)).toBe(5401);
-  });
-
-  it('adds no visit without the secret', async () => {
-    const { props, fetcher } = spreadsheet();
-    expect(await addVisit({ ...config, secret: 'other' }, fetcher)).toBeNull();
-    expect(props['VISITS']).toBeUndefined();
+  it('keeps the last number when Analytics stops answering, and has none before it ever has', async () => {
+    let fail = false;
+    const ga = analytics(() => {
+      if (fail) throw new Error('quota');
+      return 812;
+    });
+    const { cached, props, fetcher } = spreadsheet('s3cret', ga);
+    expect(await countVisits(config.url, fetcher)).toBe(812);
+    fail = true;
+    delete cached['VIEWS'];
+    expect(await countVisits(config.url, fetcher)).toBe(812);
+    delete props['VIEWS'];
+    expect(await countVisits(config.url, fetcher)).toBeNull();
+    /* The registrations still come through. */
+    expect(await countRegistrations(config.url, fetcher)).toBe(0);
   });
 
   it('stores phones and formulas as plain text', async () => {
@@ -227,8 +243,6 @@ describe('countRegistrations', () => {
   it('leaves the visit count null on a script from before it, and keeps the registrations', async () => {
     const old = vi.fn(async () => new Response(JSON.stringify({ ok: true, registrations: 210 })));
     expect(await readCounts(config.url, old)).toEqual({ registrations: 210, visits: null });
-    const unknown = vi.fn(async () => new Response(JSON.stringify({ ok: false, error: 'unknown sheet' })));
-    expect(await addVisit(config, unknown)).toBeNull();
   });
 
   it('is null when the sheet cannot say', async () => {

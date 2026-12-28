@@ -56,10 +56,10 @@ export async function saveEnquiry(e: Enquiry, form: FormId, config: SheetConfig,
 /* A count the script sent: a whole number, 0 or more, or null. */
 const asCount = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) && n >= 0 ? n : null);
 
-/* The two live counts: people registered (one row each in the Registrations tab) and page visits. The script
-   answers a plain GET, with no secret, since it gives nothing but the numbers. Each is null when the sheet is
-   unset, unreachable, or runs a script from before that count (it then leaves it out, or answers an HTML error
-   page). */
+/* The two live counts: people registered (one row each in the Registrations tab) and page views of the site,
+   which the script reads from Google Analytics. The script answers a plain GET, with no secret, since it gives
+   nothing but the numbers. Each is null when the sheet is unset or unreachable, when the script cannot give that
+   count (an older script, or Analytics not set up), or when it answers an HTML error page. */
 export async function readCounts(
   url: string,
   fetcher: typeof fetch = fetch,
@@ -76,23 +76,6 @@ export async function readCounts(
 
 export const countRegistrations = async (url: string, fetcher: typeof fetch = fetch) => (await readCounts(url, fetcher)).registrations;
 export const countVisits = async (url: string, fetcher: typeof fetch = fetch) => (await readCounts(url, fetcher)).visits;
-
-/* Counts one page visit and answers the new total, or null when the script could not (an older script answers
-   "unknown sheet"). Needs the secret, so only the website's own endpoint can add to the count. */
-export async function addVisit(config: SheetConfig, fetcher: typeof fetch = fetch): Promise<number | null> {
-  try {
-    const res = await fetcher(config.url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ secret: config.secret, visit: true }),
-      signal: AbortSignal.timeout(8_000),
-    });
-    const body = (await res.json()) as { ok?: unknown; visits?: unknown };
-    return res.ok && body.ok === true ? asCount(body.visits) : null;
-  } catch {
-    return null;
-  }
-}
 
 /* Runs the deliveries (email, sheet) side by side. One that works is enough, since the enquiry has reached the
    team and asking the visitor to send it again would only duplicate it. Every failure goes to `log`. */
