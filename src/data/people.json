@@ -1998,7 +1998,6 @@
     "group": "organiser",
     "image": "people/manish-jaunapuria.jpg",
     "instagram": "https://www.instagram.com/manish_jaunapuria/",
-    "lead": 7,
     "source": "https://www.instagram.com/gurjarmahotsav/p/Dg6b1dwz1IL/"
   },
   {
@@ -2080,6 +2079,26 @@
     "instagram": "https://www.instagram.com/randeep.chauhan1/",
     "lead": 5,
     "source": "https://www.instagram.com/gurjarartandculturetrust/p/Dghr_Q2Px6W/"
+  },
+  {
+    "id": "shakti-singh",
+    "name": "Shakti Singh",
+    "category": "Team",
+    "role": "Website",
+    "group": "organiser",
+    "image": "people/shakti-singh.jpg",
+    "lead": 7,
+    "source": "https://www.instagram.com/gurjarmahotsav/"
+  },
+  {
+    "id": "parteek-bidhuri",
+    "name": "Parteek Bidhuri",
+    "category": "Team",
+    "role": "Management",
+    "group": "organiser",
+    "image": "people/parteek-bidhuri.jpg",
+    "lead": 8,
+    "source": "https://www.instagram.com/gurjarmahotsav/"
   },
   {
     "id": "rinku-bhati",
