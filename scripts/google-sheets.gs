@@ -102,7 +102,9 @@ function pageViews() {
     props.setProperty('VIEWS', String(n));
     return n;
   } catch (error) {
-    /* No Analytics service, no access, or over quota: the last number, if there is one. */
+    /* No Analytics service, no access, or over quota: the last number, if there is one. The reason shows under
+       Executions in the editor. */
+    console.warn('Google Analytics did not answer: ' + error);
     var last = props.getProperty('VIEWS');
     return last === null ? null : Number(last);
   }
