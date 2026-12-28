@@ -504,7 +504,7 @@
     "group": "organiser",
     "image": "people/gyano-gurjari.jpg",
     "instagram": "https://www.instagram.com/gyano_gujjari/",
-    "lead": 8,
+    "lead": 7,
     "source": "https://www.instagram.com/gyano_gujjari/"
   },
   {
@@ -2077,17 +2077,17 @@
     "group": "organiser",
     "image": "people/randeep-chauhan.jpg",
     "instagram": "https://www.instagram.com/randeep.chauhan1/",
-    "lead": 5,
+    "lead": 8,
     "source": "https://www.instagram.com/gurjarartandculturetrust/p/Dghr_Q2Px6W/"
   },
   {
-    "id": "shakti-singh",
-    "name": "Shakti Singh",
+    "id": "shakti-singh-chauhan",
+    "name": "Shakti Singh Chauhan",
     "category": "Team",
     "role": "Website",
     "group": "organiser",
-    "image": "people/shakti-singh.jpg",
-    "lead": 6,
+    "image": "people/shakti-singh-chauhan.jpg",
+    "lead": 5,
     "source": "https://www.instagram.com/gurjarmahotsav/"
   },
   {
@@ -2097,7 +2097,7 @@
     "role": "Management",
     "group": "organiser",
     "image": "people/parteek-bidhuri.jpg",
-    "lead": 7,
+    "lead": 6,
     "source": "https://www.instagram.com/gurjarmahotsav/"
   },
   {
