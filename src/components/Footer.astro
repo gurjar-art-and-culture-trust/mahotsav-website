@@ -2,9 +2,10 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Icon, { type IconName } from './Icon.astro';
+import RegCount from './RegCount.astro';
 import logo from '../assets/logo.png';
 import { mahotsavLogoSvg } from '../lib/mahotsav-logo';
-import { TRUST, FOOTER_NAV, HERO, TECH_PARTNER, NAV_VISITORS } from '../data/site';
+import { TRUST, FOOTER_NAV, HERO, TECH_PARTNER, NAV_VISITORS, QR_PAGES } from '../data/site';
 import { VISITOR_ICONS } from '../lib/visitor-icons';
 import '../styles/footer-signs.css';
 interface Props {
@@ -114,6 +115,10 @@ const signs = [
           </ul>
         ))}
       </nav>
+    </div>
+    <!-- The live count, as total visitors: hidden until the counter answers (components/RegCount.astro). -->
+    <div class="footer__count">
+      <RegCount label={QR_PAGES.register.count.visitors} />
     </div>
     <div class="wrap footer__legal">
       <p class="footer__trust">

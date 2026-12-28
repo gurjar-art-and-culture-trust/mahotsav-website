@@ -1854,6 +1854,17 @@ html:not(.js) .nav-more {
   background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.8) 50%, transparent 65%);
 }
 
+/* The total visitors count, centred between the logo and the legal row. The wrapper goes when the pill is still
+   hidden, so an unanswered counter leaves no gap. */
+.footer__count {
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--gutter) 1.5rem;
+}
+.footer__count:has(.reg-count[hidden]) {
+  display: none;
+}
+
 /* The compact technology-partner pill in the legal row, between the Trust line and the copyright: one line,
    label and name side by side. */
 .partner-badge--compact {

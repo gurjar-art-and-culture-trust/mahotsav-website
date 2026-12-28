@@ -325,7 +325,13 @@ export const QR_PAGES = {
       site: 'gurjarmahotsav.com',
     },
     /* The live counter (home page hero and this form). Hidden until the spreadsheet answers with a number. */
-    count: { live: 'Live', label: 'people registered', cta: 'Register free', bar: 'Entry is free. It takes ten seconds.' }, // UI
+    count: {
+      live: 'Live',
+      label: 'people registered',
+      visitors: 'total visitors',
+      cta: 'Register free',
+      bar: 'Entry is free. It takes ten seconds.',
+    }, // UI
     doneAgain: 'Register someone else', // UI
   },
   helpDesk: {
