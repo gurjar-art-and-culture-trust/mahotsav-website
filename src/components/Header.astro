@@ -79,7 +79,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
           <a
             class="btn btn--primary"
             href={MAIN_CTA.href}
-            aria-current={Astro.url.pathname.replace(/\/$/, '') === MAIN_CTA.href ? 'page' : undefined}
+            aria-current={Astro.url.pathname.replace(/\/$/, '') === MAIN_CTA.href.split('?')[0] ? 'page' : undefined}
           >
             {MAIN_CTA.label}
           </a>

@@ -16,7 +16,8 @@ main .register {
   z-index: 1;
   min-width: 0;
 }
-/* Two buttons, Register Now and Event Enquiry. Phones: they share one row and split the width. */
+/* Two buttons, Join us as a Volunteer and Event Enquiry. Phones: they share one row and split the width,
+   and the longer one wraps onto two centred lines. */
 .register .cta__actions {
   width: 100%;
   flex-wrap: nowrap;
@@ -28,7 +29,8 @@ main .register {
   min-height: 50px;
   padding-inline: 0.9rem;
   font-size: 0.92rem;
-  white-space: nowrap;
+  line-height: 1.15;
+  text-align: center;
 }
 
 @media (min-width: 641px) {

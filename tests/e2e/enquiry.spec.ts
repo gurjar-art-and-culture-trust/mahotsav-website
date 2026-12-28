@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 /* The enquiry form lives on /join; "Event Enquiry" (Join section) goes there. The header's main button,
-   "Register Now", goes to the /register page. The Vercel function is not served in tests, so /api/enquiry is stubbed; its logic has unit tests. */
+   "Join us as a Volunteer", opens it with the Volunteer chip picked. The Vercel function is not served in tests, so /api/enquiry is stubbed; its logic has unit tests. */
 const form = (page: Page) => page.locator('#join-form');
 
 const fill = async (page: Page) => {
@@ -24,13 +24,13 @@ test.describe('enquiry form', () => {
     await expect(form(page)).toBeVisible();
   });
 
-  test('"Register Now" in the header opens the registration page', async ({ page, isMobile }) => {
+  test('"Join us as a Volunteer" in the header opens the form with Volunteer picked', async ({ page, isMobile }) => {
     await page.goto('/');
     /* Phones: the link is in the menu. */
     if (isMobile) await page.getByRole('button', { name: 'Menu' }).click();
-    await page.locator('#primary-nav').getByRole('link', { name: 'Register Now' }).click();
-    await expect(page).toHaveURL(/\/register\/?$/);
-    await expect(page.locator('[data-register]')).toBeVisible();
+    await page.locator('#primary-nav').getByRole('link', { name: 'Join us as a Volunteer' }).click();
+    await expect(page).toHaveURL(/\/join\/?\?role=Volunteer$/);
+    await expect(form(page).locator('input[name="role"][value="Volunteer"]')).toBeChecked();
   });
 
   test('shows field errors and does not send an incomplete form', async ({ page }) => {

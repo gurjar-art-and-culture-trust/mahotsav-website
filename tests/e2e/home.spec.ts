@@ -104,8 +104,8 @@ test.describe('home page', () => {
     const join = page.locator('#register');
     await expect(join.getByRole('heading', { level: 2 })).toHaveText('Bring Your Family. Celebrate Your Roots.');
     /* Two buttons on every screen, as in the hero; the Donate band further down asks for support. */
-    await expect(join.getByRole('link')).toHaveText(['Register Now', 'Event Enquiry']);
-    await expect(join.getByRole('link', { name: 'Register Now' })).toHaveAttribute('href', '/register');
+    await expect(join.getByRole('link')).toHaveText(['Join us as a Volunteer', 'Event Enquiry']);
+    await expect(join.getByRole('link', { name: 'Join us as a Volunteer' })).toHaveAttribute('href', '/join?role=Volunteer');
     await expect(join.getByRole('link', { name: 'Event Enquiry' })).toHaveAttribute('href', '/join');
     await expect(join.locator('a[href="/donate"]')).toHaveCount(0);
     /* Nothing in the section is wider than the screen. */

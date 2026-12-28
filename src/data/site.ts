@@ -214,7 +214,7 @@ export const SECTIONS = {
     title: 'Bring Your Family. Celebrate Your Roots.',
     lead: 'Come as a visitor, volunteer, artist, exhibitor or partner.',
     actions: [
-      { label: 'Register Now', href: '/register', primary: true, arrow: true },
+      { label: 'Join us as a Volunteer', href: '/join?role=Volunteer', primary: true, arrow: true },
       { label: 'Event Enquiry', href: '/join' }, // the full form on its own page (it replaced the old pop-up)
       // Two buttons only, as in the hero: the Donate band further down the page asks for support.
     ],
@@ -530,7 +530,7 @@ export const NAV = [
 ] as const;
 
 /** The header's "Visitors" dropdown (a group of tiles in the phone menu): the forms and desks besides
-    Register, which is the header's own button. Tones match each page's colour. `hi`: its plain Hindi name,
+    the header's own button (MAIN_CTA). Tones match each page's colour. `hi`: its plain Hindi name,
     shown over the English on the footer's signposts. */
 export const NAV_VISITORS = {
   label: 'Visitors', // UI
@@ -549,9 +549,11 @@ export const FOOTER_NAV = [
   { href: '/organisers', label: 'Mahotsav Team' },
   { href: '/news', label: 'News & Clippings' },
   { href: '#gallery', label: 'Gallery' },
-  { href: '/register', label: 'Register' },
+  { href: '/join?role=Volunteer', label: 'Volunteer' },
   // Help Desk, Feedback and Donate are on the signposts beside the footer logo.
 ] as const;
 
-/** The site's main call to action: the header button and the 2026 step of the Legacy timeline. */
-export const MAIN_CTA = { label: 'Register Now', href: '/register' } as const;
+/** The site's main call to action: the header button, the hero and the 2026 step of the Legacy timeline.
+    The festival is over, so it asks for volunteers in place of "Register Now" (Shakti, 2026-12-28): /join with
+    the Volunteer chip picked. /register stays up for the printed QR codes. */
+export const MAIN_CTA = { label: 'Join us as a Volunteer', href: '/join?role=Volunteer' } as const;
