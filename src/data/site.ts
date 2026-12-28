@@ -458,7 +458,13 @@ export const SUPPORTERS = {
   title: 'Sponsors &', // UI
   titleEm: 'Well-wishers', // UI
   lead: 'Gurjar Mahotsav 2026 is made possible by the people and partners who stand behind it.', // UI
-  main: { name: 'ACE Charitable Foundation', tier: 'Main sponsor', line: 'Gurjar Mahotsav 2026', logo: '' },
+  /* ACE's logo from the client on 2026-12-28 (its black frame trimmed off). */
+  main: {
+    name: 'ACE Charitable Foundation',
+    tier: 'Main sponsor',
+    line: 'Gurjar Mahotsav 2026',
+    logo: 'sponsors/ace-charitable-foundation.png',
+  },
   partners: [
     { name: 'Supreme Hospital', tier: 'Medical partner', line: 'Faridabad', tone: 'green', logo: 'sponsors/supreme-hospital.png' },
     {
