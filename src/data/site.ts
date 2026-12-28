@@ -470,7 +470,20 @@ export const SUPPORTERS = {
       tone: 'sky',
       logo: 'sponsors/blue-angels-global-school.png',
     },
-    { name: 'Drishti Creation', tier: 'Sponsor', line: 'With us again', tone: 'orange', logo: '' },
+  ],
+  /* The sponsors' logo grid, under the cards, A to Z. A line is only what the sponsor's own logo or card says
+     (place or trade); leave it '' when there is none. A sponsor without a logo yet shows its initials. */
+  sponsorsTitle: 'Sponsors', // UI
+  sponsorsTitleHi: 'प्रायोजक',
+  sponsors: [
+    { name: 'AKS Marketing Co.', line: 'Chandni Chowk · Gandhi Nagar', logo: 'sponsors/aks-marketing-co.png' },
+    { name: 'Bhoomi Trading Co.', line: 'Gandhi Nagar, Delhi', logo: 'sponsors/bhoomi-trading-co.png' },
+    { name: 'Drishti Creations', line: 'With us again', logo: 'sponsors/drishti-creations.png' },
+    { name: 'J&R Fashion', line: '', logo: 'sponsors/jr-fashion.png' },
+    { name: 'MJ Traders', line: 'Gandhi Nagar', logo: 'sponsors/mj-traders.png' },
+    { name: 'Nandika Creations', line: 'Suits · Sarees · Lehengas', logo: 'sponsors/nandika-creations.png' },
+    { name: 'Pratihar Fashion', line: 'A unit of Pratihar Enterprises', logo: 'sponsors/pratihar-fashion.png' },
+    { name: 'S.S. Traders', line: '', logo: 'sponsors/ss-traders.png' },
   ],
   leadersTitle: 'With the support of', // UI
   leadersTitleHi: 'शुभचिंतक',
