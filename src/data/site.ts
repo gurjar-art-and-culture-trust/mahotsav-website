@@ -501,7 +501,7 @@ export const SUPPORTERS = {
       image: 'people/krishan-pal-gurjar.jpg',
       focus: '50% 30%',
     },
-    { name: 'Shri Rajesh Nagar', role: 'Minister of State, Government of Haryana', image: 'people/rajesh-nagar.jpg', focus: '50% 22%' },
+    { name: 'Shri Rajesh Nagar', role: 'MLA, Haryana', image: 'people/rajesh-nagar.jpg', focus: '50% 22%' },
     { name: 'Shri Manmohan Bhadana', role: 'MLA, Samalkha', image: 'people/manmohan-bhadana.jpg', focus: '50% 25%' },
     { name: 'Shri Vijay Pratap Singh', role: 'Congress leader, Faridabad', image: 'people/vijay-pratap.jpg', focus: '50% 40%' },
   ],
