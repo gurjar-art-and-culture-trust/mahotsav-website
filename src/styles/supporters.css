@@ -1,9 +1,9 @@
 /* Sponsors & well-wishers (home, after the organisers; design canvas: Supporters A, "Ivory honour roll",
-   made compact so the section stays short). Phones: the cards as slim rows, one under another, and the
-   sponsors' logos two across. From 641px the main sponsor across the top and the other three (the
-   technology partner last) side by side, each standing with its logo on top, and the logos four across;
-   from 901px the leaders three across, each a standing card with the photo large on top; from 1081px all
-   four cards in one row, the main sponsor's dark card a little wider. */
+   made compact so the section stays short). The main sponsor, the partners and the technology partner on
+   slim cards, the logo beside the name: one under another on phones, two across from 641px, all four in
+   one row from 1081px (the main sponsor's dark card a little wider). Then the sponsors' logos on two rails
+   gliding in opposite directions, and the donors on one rail of slim cards; the rails run edge to edge and
+   glide, loop and swipe (scripts/people-row.ts), and simply scroll and snap for reduced motion. */
 .supporters {
   padding-block: clamp(3.5rem, 7vw, 5.5rem);
   background: #f7eedf;
@@ -11,7 +11,7 @@
 }
 .supporters__inner {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 .supporters__head {
   display: grid;
@@ -41,10 +41,9 @@
 }
 
 /* Sponsors: slim cards, a logo tile (or the initials until the logo arrives) beside the name */
-.sp-sponsors,
-.sp-leaders__list {
+.sp-sponsors {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.6rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -53,10 +52,10 @@
   --sp-tone: var(--leaf-orange-deep);
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.8rem;
   min-width: 0;
-  padding: 0.75rem 1rem 0.75rem 0.75rem;
-  border-radius: 18px;
+  padding: 0.6rem 0.9rem 0.6rem 0.6rem;
+  border-radius: 16px;
   background: #fff;
   border: 1px solid #ead9c2;
   box-shadow: 0 14px 28px -24px rgb(58 26 8 / 0.6);
@@ -112,11 +111,11 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 4rem;
-  height: 4rem;
-  padding: 0.35rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0.3rem;
   box-sizing: border-box;
-  border-radius: 14px;
+  border-radius: 12px;
   background: #fbf5ec;
   border: 1px solid #ead9c2;
 }
@@ -130,10 +129,10 @@
 }
 /* The main sponsor's logo is a wide wordmark (ACE): a wide white tile, not a square. */
 .sp-card--main .sp-logo:has(img) {
-  width: 8.5rem;
-  height: 3.75rem;
-  padding: 0.4rem 0.55rem;
-  border-radius: 12px;
+  width: 6.75rem;
+  height: 3.25rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 10px;
 }
 .sp-logo img {
   max-width: 100%;
@@ -145,8 +144,8 @@
 .sp-logo__mark {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
   background: var(--sp-tone);
   color: #fff;
@@ -170,7 +169,7 @@
   border-radius: 999px;
   background: var(--sp-tone);
   color: #fff;
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -182,12 +181,12 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.1rem;
+  font-size: 1rem;
   line-height: 1.2;
 }
 .sp-card__line {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   line-height: 1.3;
   color: #6b4e3d;
 }
@@ -195,82 +194,18 @@
   color: #f2d9b8;
 }
 
-/* The sponsors' logos: white tiles, the logo large, the name and (if any) the place or trade under it */
+/* The sponsors and the donors: a heading over each, then the rails, edge to edge */
 .sp-wall,
 .sp-leaders {
   display: grid;
-  gap: 0.9rem;
-  margin-top: 0.5rem;
+  gap: 0.4rem;
+  margin-top: 2rem;
 }
-.sp-wall__list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.sp-tile {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: 0.3rem;
-  min-width: 0;
-  padding: 0.9rem 0.75rem 1rem;
-  border-radius: 18px;
-  background: #fff;
-  border: 1px solid #ead9c2;
-  box-shadow: 0 14px 28px -24px rgb(58 26 8 / 0.6);
-  text-align: center;
-}
-/* A flex box, so the logo's max-height is measured against the box's own fixed height. */
-.sp-tile__logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 6.5rem;
-  margin-bottom: 0.4rem;
-}
-.sp-tile__logo img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-}
-.sp-tile__mark {
-  display: grid;
-  place-items: center;
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: 50%;
-  background: #b8532a;
-  color: #fff;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.3rem;
-  letter-spacing: 0.04em;
-}
-.sp-tile__name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1rem;
-  line-height: 1.25;
-}
-.sp-tile__line {
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.3;
-  color: #6b4e3d;
-}
-
-/* The heading over the logos and over the leaders: words, then a thin rule to the edge */
 .sp-subhead {
   display: flex;
   align-items: center;
   gap: 1rem;
+  margin-bottom: 0.5rem;
 }
 .sp-subhead h3 {
   margin: 0;
@@ -289,13 +224,123 @@
   height: 1px;
   background: #d9c3a5;
 }
+
+/* A rail: scrolls sideways with no bar; the cards fade out at both ends. While it glides it does not snap;
+   a mouse can grab and drag it. */
+.sp-rail {
+  --sp-fade: 1.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, transparent, #000 var(--sp-fade), #000 calc(100% - var(--sp-fade)), transparent);
+}
+.sp-rail::-webkit-scrollbar {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sp-rail {
+    cursor: grab;
+  }
+}
+.sp-rail.is-looping,
+.sp-rail.is-dragging {
+  scroll-snap-type: none;
+}
+.sp-rail.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+.sp-rail.is-dragging * {
+  pointer-events: none;
+}
+.sp-rail img {
+  -webkit-user-drag: none;
+}
+.sp-rail:focus-visible {
+  outline: 3px solid #c8171e;
+  outline-offset: -3px;
+}
+.sp-rail__track {
+  display: flex;
+  gap: 0.7rem;
+  width: max-content;
+  margin: 0;
+  padding: 0.2rem var(--gutter) 0.8rem;
+  list-style: none;
+}
+.sp-rail__track > li {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+/* A sponsor: a small white tile, the logo on top, the name and (if any) the place or trade under it */
+.sp-tile {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.15rem;
+  width: 8.5rem;
+  padding: 0.6rem 0.55rem 0.65rem;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #ead9c2;
+  box-shadow: 0 12px 24px -20px rgb(58 26 8 / 0.6);
+  text-align: center;
+}
+/* A flex box, so the logo's max-height is measured against the box's own fixed height. */
+.sp-tile__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 3.5rem;
+  margin-bottom: 0.25rem;
+}
+.sp-tile__logo img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.sp-tile__mark {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: #b8532a;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+}
+.sp-tile__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.86rem;
+  line-height: 1.2;
+}
+.sp-tile__line {
+  margin: 0;
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: #6b4e3d;
+}
+
+/* A donor: a slim card in one of three deep tones, the round photo beside the name and role */
 .sp-leader {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
-  min-width: 0;
-  padding: 0.8rem 1.1rem 0.8rem 0.8rem;
-  border-radius: 18px;
+  gap: 0.8rem;
+  width: 16.5rem;
+  padding: 0.6rem 0.9rem 0.6rem 0.6rem;
+  border-radius: 16px;
   background: #6e1a33;
   color: #fff;
 }
@@ -305,13 +350,16 @@
 .sp-leader--2 {
   background: #8a3a1a;
 }
+.sp-leader > div {
+  min-width: 0;
+}
 .sp-leader__photo {
   flex: 0 0 auto;
-  width: 6.5rem;
-  height: 6.5rem;
+  width: 3.75rem;
+  height: 3.75rem;
   border-radius: 50%;
   object-fit: cover;
-  border: 3px solid #f2c66b;
+  border: 2px solid #f2c66b;
 }
 .sp-leader__photo--none {
   display: grid;
@@ -321,43 +369,57 @@
   color: #f2c66b;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.6rem;
+  font-size: 1.1rem;
 }
 .sp-leader__name {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 1.15rem;
+  font-size: 1rem;
   line-height: 1.2;
 }
 .sp-leader__role {
   margin: 0.15rem 0 0;
-  font-size: 0.85rem;
-  line-height: 1.35;
+  font-size: 0.78rem;
+  line-height: 1.3;
   color: #fbe6d6;
 }
 
 @media (min-width: 641px) {
   .sp-sponsors {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  /* Four cards: the main sponsor across the top, the other three side by side, each standing. */
-  .sp-card--main {
-    grid-column: 1 / -1;
-  }
-  .sp-card:not(.sp-card--main) {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
-    padding: 1rem;
   }
-  .sp-wall__list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
+  .sp-rail {
+    --sp-fade: 3rem;
+  }
+  .sp-rail__track {
+    gap: 0.9rem;
+  }
+  .sp-tile {
+    width: 10rem;
   }
   .sp-tile__logo {
-    height: 7.5rem;
+    height: 4.25rem;
+  }
+  .sp-tile__name {
+    font-size: 0.95rem;
+  }
+  .sp-tile__line {
+    font-size: 0.76rem;
+  }
+  .sp-leader {
+    width: 19rem;
+  }
+  .sp-leader__photo {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+  .sp-leader__name {
+    font-size: 1.05rem;
+  }
+  .sp-leader__role {
+    font-size: 0.82rem;
   }
 }
 
@@ -369,66 +431,16 @@
   }
 }
 
-@media (min-width: 901px) {
-  .sp-leaders__list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-  }
-  /* Three across: each leader stands as a card, the photo large on top. */
-  .sp-leader {
-    flex-direction: column;
-    gap: 0.9rem;
-    padding: 1.5rem 1.25rem 1.4rem;
-    text-align: center;
-  }
-  .sp-leader__photo {
-    width: 9.5rem;
-    height: 9.5rem;
-    border-width: 4px;
-  }
-  .sp-leader__photo--none {
-    font-size: 2.2rem;
-  }
-  .sp-leader__name {
-    font-size: 1.25rem;
-  }
-  .sp-leader__role {
-    font-size: 0.9rem;
-  }
-}
-
 @media (min-width: 1081px) {
-  .supporters__inner {
-    gap: 1.75rem;
-  }
   /* All four cards in one row, the main sponsor's first and a little wider. */
   .sp-sponsors {
-    grid-template-columns: 1.15fr repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-  }
-  .sp-card--main {
-    grid-column: auto;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 1.1rem;
-    padding: 1.5rem 1.6rem;
-  }
-  .sp-card--main .sp-logo {
-    width: 5rem;
-    height: 5rem;
-  }
-  .sp-card--main .sp-logo:has(img) {
-    width: 11rem;
-    height: 4.75rem;
-    padding: 0.5rem 0.7rem;
-  }
-  .sp-card--main .sp-logo__mark {
-    width: 3.5rem;
-    height: 3.5rem;
-    font-size: 1.25rem;
+    grid-template-columns: 1.2fr repeat(3, minmax(0, 1fr));
+    gap: 0.9rem;
   }
   .sp-card--main .sp-card__name {
-    font-size: 1.5rem;
+    font-size: 1.1rem;
+  }
+  .sp-rail {
+    --sp-fade: 5rem;
   }
 }

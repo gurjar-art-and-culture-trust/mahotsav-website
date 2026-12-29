@@ -1,5 +1,7 @@
-/* People rows (Key Speakers, Organisers): a row of cards that scrolls sideways.
-   - It glides on its own, slowly and without stopping, and loops: copies of the cards follow the last
+/* People rows (Key Speakers, Organisers) and the sponsors' and donors' rails: a row of cards that scrolls
+   sideways. The cards are the children of `.people-row__track`, or of `[data-row-track]`.
+   - It glides on its own, slowly and without stopping, and loops (leftwards; `data-row-dir="back"` glides
+     the other way, for the second of two rails): copies of the cards follow the last
      one (hidden from screen readers and the keyboard), and when the row has moved one full set along it
      jumps back by exactly that much, which looks the same, so it never reaches an end.
    - It pauses while the mouse is over it, while it is pressed or dragged, while it has keyboard focus,
@@ -20,7 +22,8 @@ const SETTLE_MAX = 900; // ms to wait for a settle before snapping is switched b
 const EDGE = 2; // px from either end that counts as being at that end
 
 document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
-  const track = row.querySelector<HTMLElement>('.people-row__track');
+  const track = row.querySelector<HTMLElement>('.people-row__track, [data-row-track]');
+  const glide = row.dataset.rowDir === 'back' ? -1 : 1;
   /* The row is itself a <section>, so look for the arrows from its parent up. */
   const section = row.parentElement?.closest('section');
   const prev = section?.querySelector<HTMLButtonElement>('[data-row-prev]');
@@ -196,7 +199,7 @@ document.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
     last = t;
     /* Something else moved the row (a swipe, the arrows): carry on from where it is now. */
     if (Math.abs(row.scrollLeft - at) > 2) at = row.scrollLeft;
-    at = wrapped(at + (SPEED * Math.min(1, (t - began) / RAMP) * dt) / 1000);
+    at = wrapped(at + (glide * SPEED * Math.min(1, (t - began) / RAMP) * dt) / 1000);
     row.scrollLeft = at;
   };
   const play = (): void => {

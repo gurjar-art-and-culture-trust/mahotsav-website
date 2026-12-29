@@ -553,7 +553,7 @@
     "role": "Educationist and Social Worker",
     "group": "speaker",
     "image": "people/charanjit-bhadana.jpg",
-    "featured": 7,
+    "featured": 9,
     "source": "https://www.instagram.com/gurjarmahotsav/p/DhJ2xtATfoX/"
   },
   {
@@ -700,13 +700,23 @@
     "source": "https://www.instagram.com/gurjarmahotsav/"
   },
   {
+    "id": "raksha-khadse",
+    "name": "Raksha Khadse",
+    "category": "Guest",
+    "role": "Minister of State, Youth Affairs & Sports, Government of India",
+    "group": "speaker",
+    "image": "people/raksha-khadse.jpg",
+    "featured": 3,
+    "source": "https://www.instagram.com/gurjarmahotsav/"
+  },
+  {
     "id": "javed-ahmed-rana",
     "name": "Javed Ahmed Rana",
     "category": "Guest",
     "role": "Cabinet Minister, Jammu & Kashmir",
     "group": "speaker",
     "image": "people/javed-ahmed-rana.jpg",
-    "featured": 3,
+    "featured": 4,
     "source": "https://www.instagram.com/gurjarmahotsav/"
   },
   {
@@ -716,16 +726,17 @@
     "role": "Minister of State for Home, Rajasthan",
     "group": "speaker",
     "image": "people/jawahar-singh-bedham.jpg",
-    "featured": 4,
+    "featured": 5,
     "source": "https://www.instagram.com/gurjarmahotsav/"
   },
   {
     "id": "ramesh-bidhuri",
     "name": "Ramesh Bidhuri",
     "category": "Guest",
+    "role": "Former MP, South Delhi",
     "group": "speaker",
     "image": "people/ramesh-bidhuri.jpg",
-    "featured": 5,
+    "featured": 6,
     "source": "https://www.instagram.com/gurjarmahotsav/"
   },
   {
@@ -735,7 +746,17 @@
     "role": "MLA, Samalkha, Haryana",
     "group": "speaker",
     "image": "people/manmohan-bhadana.jpg",
-    "featured": 6,
+    "featured": 7,
+    "source": "https://www.instagram.com/gurjarmahotsav/"
+  },
+  {
+    "id": "rajesh-nagar",
+    "name": "Rajesh Nagar",
+    "category": "Guest",
+    "role": "Member of Legislative Assembly, Haryana",
+    "group": "speaker",
+    "image": "people/rajesh-nagar.jpg",
+    "featured": 8,
     "source": "https://www.instagram.com/gurjarmahotsav/"
   },
   {
